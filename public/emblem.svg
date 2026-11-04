@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#ffffff">
+  <!-- Placeholder emblem: replace with official OAK logo -->
+  <defs>
+    <path id="arc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/>
+  </defs>
+  <circle cx="100" cy="100" r="96" stroke-width="4"/>
+  <circle cx="100" cy="100" r="62" stroke-width="3"/>
+  <text font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#ffffff" stroke="none">
+    <textPath href="#arc" startOffset="2%">OLIY ATTESTATSIYA KOMISSIYASI ★ OAK ★</textPath>
+  </text>
+  <!-- stars -->
+  <g fill="#ffffff" stroke="none">
+    <circle cx="80" cy="56" r="2.5"/><circle cx="90" cy="52" r="2.5"/><circle cx="100" cy="50" r="2.5"/><circle cx="110" cy="52" r="2.5"/><circle cx="120" cy="56" r="2.5"/>
+  </g>
+  <!-- mortarboard -->
+  <path d="M72 76 L100 64 L128 76 L100 88 Z" fill="#ffffff" stroke="none"/>
+  <path d="M84 82 v10 c10 6 22 6 32 0 v-10" stroke-width="4"/>
+  <!-- laurel -->
+  <path d="M58 92 c-4 20 4 40 24 52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M142 92 c4 20 -4 40 -24 52" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#ffffff" stroke="none">
+    <ellipse cx="58" cy="104" rx="3" ry="7" transform="rotate(-20 58 104)"/>
+    <ellipse cx="62" cy="120" rx="3" ry="7" transform="rotate(-35 62 120)"/>
+    <ellipse cx="70" cy="134" rx="3" ry="7" transform="rotate(-50 70 134)"/>
+    <ellipse cx="142" cy="104" rx="3" ry="7" transform="rotate(20 142 104)"/>
+    <ellipse cx="138" cy="120" rx="3" ry="7" transform="rotate(35 138 120)"/>
+    <ellipse cx="130" cy="134" rx="3" ry="7" transform="rotate(50 130 134)"/>
+  </g>
+  <!-- open book -->
+  <path d="M74 112 c10 -4 20 -4 26 2 c6 -6 16 -6 26 -2 v30 c-10 -4 -20 -4 -26 2 c-6 -6 -16 -6 -26 -2 Z" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 114 v30" stroke-width="3"/>
+</svg>

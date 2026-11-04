@@ -1,0 +1,42 @@
+import Icon from './Icon';
+import Reveal from './Reveal';
+import { PUBLICATIONS, SERVICES } from '../data/content';
+
+export default function Services() {
+  return (
+    <section className="section section--pattern">
+      <div className="container container--narrow services-wrap">
+        <div className="pubs">
+          <h2 className="section__title">Nashrlar</h2>
+          <Reveal className="pubs__card">
+            <a href={PUBLICATIONS.allHref} className="pubs__cover">
+              <img src={PUBLICATIONS.cover} alt="OAK Byulleteni muqovasi" className="pubs__book" />
+            </a>
+            <h3><a href={PUBLICATIONS.allHref}>{PUBLICATIONS.title}</a></h3>
+            {PUBLICATIONS.items.map((p) => (
+              <a key={p.title} href={p.href} className="pubs__item" target="_blank" rel="noopener noreferrer">
+                <span className="pubs__icon"><Icon name="file" /></span>
+                <span>
+                  <strong>{p.title}</strong>
+                  <u>Yuklab olish (PDF) <Icon name="download" size="sm" /></u>
+                </span>
+              </a>
+            ))}
+          </Reveal>
+        </div>
+
+        <div className="services">
+          <h2 className="section__title">Interaktiv xizmatlar</h2>
+          <div className="services__grid">
+            {SERVICES.map((s, i) => (
+              <Reveal as="a" key={s.title} href={s.href} className="scard" delay={i * 50}>
+                <span className="scard__icon"><Icon name={s.icon} /></span>
+                <span>{s.title}</span>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

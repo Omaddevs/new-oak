@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="276" viewBox="0 0 160 276">
+  <defs>
+    <!-- Izometrik kub konturi: olti burchak + ustki romb + o'rta vertikal -->
+    <g id="c" fill="none" stroke="#2a6fe0" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M80 0 L160 46 L160 138 L80 184 L0 138 L0 46 Z"/>
+      <path d="M0 46 L80 92 L160 46 M80 92 L80 184"/>
+    </g>
+  </defs>
+  <use href="#c" x="0" y="0"/>
+  <use href="#c" x="0" y="276"/>
+  <use href="#c" x="80" y="138"/>
+  <use href="#c" x="-80" y="138"/>
+  <use href="#c" x="80" y="-138"/>
+  <use href="#c" x="-80" y="-138"/>
+</svg>

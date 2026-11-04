@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round">
+  <!-- Loyiha naqshi asosidagi medalyon: romblar va doiralar -->
+  <circle cx="60" cy="60" r="57"/>
+  <circle cx="60" cy="60" r="51" stroke-width="1" stroke-dasharray="2 3"/>
+  <path d="M60 4 L75 32 L60 60 L45 32Z M4 60 L32 45 L60 60 L32 75Z M60 60 L88 45 L116 60 L88 75Z M60 60 L75 88 L60 116 L45 88Z"/>
+  <path d="M20 20 L44 36 L60 60 L36 44Z M100 20 L84 36 L60 60 L76 44Z M20 100 L36 76 L60 60 L44 84Z M100 100 L76 84 L60 60 L84 76Z" stroke-width="1.1"/>
+  <circle cx="60" cy="60" r="22"/>
+  <path d="M60 44 L71 49 L76 60 L71 71 L60 76 L49 71 L44 60 L49 49Z" stroke-width="1.2"/>
+  <circle cx="60" cy="60" r="6"/>
+</svg>
