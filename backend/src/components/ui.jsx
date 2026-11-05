@@ -1,6 +1,7 @@
 'use client';
 
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import * as S from '@fortawesome/free-solid-svg-icons';
 
@@ -144,7 +145,8 @@ export function Modal({ title, onClose, children, size = 'md' }) {
       prev?.focus?.();
     };
   }, []);
-  return (
+  // body'ga chiqariladi: sticky yon panel kabi qatlamlar ichida qolib, menyu ostiga tushmasligi uchun
+  return createPortal(
     <div className="a-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`a-modal__box a-modal__box--${size}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <header className="a-modal__head">
@@ -153,7 +155,8 @@ export function Modal({ title, onClose, children, size = 'md' }) {
         </header>
         <div className="a-modal__body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

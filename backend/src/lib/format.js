@@ -22,7 +22,7 @@ export const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : 
 /** Saytning public/ dagi rasmi admin panelda /site-assets orqali ko'rinadi */
 export const assetUrl = (src) => {
   if (!src) return '';
-  if (/^https?:/i.test(src) || src.startsWith('/uploads/') || src.startsWith('/site-assets/')) return src;
+  if (/^https?:/i.test(src) || /^\/(uploads|site-assets|oak-fayl)\//.test(src)) return src;
   return src.startsWith('/') ? `/site-assets${src}` : src;
 };
 

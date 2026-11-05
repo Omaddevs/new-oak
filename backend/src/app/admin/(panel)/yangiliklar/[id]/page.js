@@ -3,7 +3,8 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdmin } from '@/components/AdminShell';
-import { FileField, GalleryField } from '@/components/MediaPicker';
+import CoverField from '@/components/CoverField';
+import { GalleryField } from '@/components/MediaPicker';
 import { Field, Icon, LoadState, PageHead, SaveButton, api, useDirtyGuard, useFeedback } from '@/components/ui';
 import { fmtDateTime, todayIso } from '@/lib/format';
 
@@ -140,9 +141,10 @@ export default function NewsEditPage({ params }) {
             {meta && <p className="a-meta">Oxirgi o‘zgarish: {fmtDateTime(meta.updated_at)}</p>}
           </section>
           <section className="a-card a-section a-stack">
-            <Field label="Asosiy rasm">
-              <FileField value={form.image} onChange={set('image')} />
-            </Field>
+            <div className="a-field">
+              <span className="a-cover__label">Asosiy rasm (cover)</span>
+              <CoverField value={form.image} onChange={set('image')} />
+            </div>
             <Field label="Manba havolasi" hint="To‘liq matn bo‘lmasa, sayt shu havolani ko‘rsatadi">
               <input value={form.source_url} onChange={set('source_url')} placeholder="https://oak.uz/pages/…" />
             </Field>
