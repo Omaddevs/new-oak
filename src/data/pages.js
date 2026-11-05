@@ -20,9 +20,23 @@
 //   apply    — bosqichma-bosqich yo'riqnoma (havola / yuklab olish tugmasi bilan)
 //   docs     — normativ hujjatlar ro'yxati: tur belgisi + nom + "To'liq matn" havolasi
 //   faq      — savol-javoblar: qidiruv, mavzu filtri, yig'iladigan ro'yxat (#savol-N havolalari)
+//   councils — ilmiy kengashlar: muassasa bo'yicha guruhlangan shifrlar, qidiruv, DSc/PhD filtri
+//   regulation — nizom matni: boblar (I, II…), uzluksiz raqamlangan bandlar, mundarija, PDF tugmasi.
+//               Band — qismlar massivi: matn | { ul, tone? } | { steps } | { dl: [[atama, ta'rif]] }
+//   defense  — himoya e'lonlari: oak.uz/page/{list} dan /api/elonlar orqali jonli yuklanadi
+//   hotlines — murojaat kanallari: telefon/e-mail kartalari, ish vaqti, reglament PDF
+//   schedule — rahbariyat qabul jadvali (hafta kunlari bo'yicha)
+//   stats    — murojaatlar statistikasi: guruhlar, rows: [[nom, son]], birinchi qator — jami
+//   contacts — mas'ul xodimlar / devonxona aloqa kartalari
+//   corruption — korrupsiya holatlari bo'yicha murojaat formasi (/api/corruption ga yuboriladi)
+//   table    — jadval: columns, rows, ixtiyoriy search va pageSize; katakda [matn](havola) va **qalin** ishlaydi
+//   symbol   — davlat ramzi: rasm, matn, ixtiyoriy nota, she'r bandlari va audio
+//   sitemap  — sayt xaritasi: menyudan avtomatik quriladi
 //
 // `plain: true` — sahifa umumiy oq kartasiz chiqadi (bloklarning o'zi karta bo'lsa)
 // =====================================================================
+
+import { EXTRA_PAGES } from './pages-extra.js';
 
 export const PAGES = {
   // Manba: https://oak.uz/pages/16
@@ -115,7 +129,7 @@ export const PAGES = {
             icon: 'eye',
             title: 'Ochiqlik va oshkoralik',
             text: 'Oliy malakali ilmiy va ilmiy-pedagog kadrlarni attestatsiyadan o‘tkazishda ochiqlik va oshkoralikni ta’minlash maqsadida OAK faoliyati masalalari OAK veb-saytida va «OAK Byulleteni» jurnalida yoritiladi.',
-            link: { title: '«OAK Byulleteni»', href: 'https://oak.uz/pages/28' },
+            link: { title: '«OAK Byulleteni»', href: '/oak-byulleteni' },
           },
         ],
       },
@@ -695,6 +709,461 @@ export const PAGES = {
     ],
   },
 
+  // Manba: https://oak.uz/pages/127 — "ОАК давлат хизматлари рўйхати (30.05.2019)"
+  // (asl matn kirill yozuvida; xizmat nomlari lotin yozuviga o'girilgan)
+  'davlat-xizmatlari-royxati': {
+    oakId: 127,
+    section: 'Raqamli hukumat',
+    title: 'Davlat xizmatlari ro‘yxati',
+    heading: 'OAK davlat xizmatlari ro‘yxati',
+    description:
+      'Oliy attestatsiya komissiyasi tomonidan interaktiv.oak.uz orqali ko‘rsatiladigan davlat xizmatlari va ularning ma’muriy reglamentlari.',
+    updated: '30.05.2019',
+    lead:
+      'Quyidagi davlat xizmatlari OAKning interaktiv xizmatlar portali (interaktiv.oak.uz) orqali elektron shaklda ko‘rsatiladi. Har bir xizmat uchun uni ko‘rsatish tartibini belgilovchi reglamentni yuklab olishingiz mumkin.',
+    facts: [
+      { value: '6 ta', label: 'OAK davlat xizmatlari' },
+      { value: 'PhD · DSc', label: 'Ilmiy darajalar berish' },
+      { value: 'Onlayn', label: 'interaktiv.oak.uz orqali' },
+    ],
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'list',
+        title: 'Davlat xizmatlari',
+        items: [
+          {
+            kind: 'Daraja',
+            title: 'Falsafa doktori (Doctor of Philosophy, PhD) ilmiy darajasini berish',
+            links: [
+              { href: 'https://interaktiv.oak.uz/', action: 'Xizmatdan foydalanish' },
+              { href: 'https://oak.uz/userfiles/files/1%20Davlat%20xizmati%20reglamenti%20(PhD).pdf', action: 'Reglament', pdf: true },
+            ],
+          },
+          {
+            kind: 'Daraja',
+            title: 'Fan doktori (Doctor of Science, DSc) ilmiy darajasini berish',
+            links: [
+              { href: 'https://interaktiv.oak.uz/', action: 'Xizmatdan foydalanish' },
+              { href: 'https://oak.uz/userfiles/files/2%20Davlat%20xizmati%20reglamenti%20(DSc).pdf', action: 'Reglament', pdf: true },
+            ],
+          },
+          {
+            kind: 'Unvon',
+            title: 'Dotsent ilmiy unvonini berish',
+            links: [
+              { href: 'https://interaktiv.oak.uz/', action: 'Xizmatdan foydalanish' },
+              { href: 'https://oak.uz/userfiles/files/4%20Davlat%20xizmati%20reglamenti%20(Dotsent).pdf', action: 'Reglament', pdf: true },
+            ],
+          },
+          {
+            kind: 'Unvon',
+            title: 'Katta ilmiy xodim ilmiy unvonini berish',
+            links: [
+              { href: 'https://interaktiv.oak.uz/', action: 'Xizmatdan foydalanish' },
+              { href: 'https://oak.uz/userfiles/files/5%20Davlat%20xizmati%20reglamenti%20(Katta%20ilmiy%20xodim).pdf', action: 'Reglament', pdf: true },
+            ],
+          },
+          {
+            kind: 'Unvon',
+            title: 'Professor ilmiy unvonini berish',
+            links: [
+              { href: 'https://interaktiv.oak.uz/', action: 'Xizmatdan foydalanish' },
+              { href: 'https://oak.uz/userfiles/files/3%20Davlat%20xizmati%20reglamenti%20(Professor).pdf', action: 'Reglament', pdf: true },
+            ],
+          },
+          {
+            kind: 'Nostrifikatsiya',
+            title: 'Xorijiy davlatlarda ilmiy daraja olganlik to‘g‘risidagi hujjatlarni tan olish va nostrifikatsiyalash (ekvivalentligini qayd etish)',
+            links: [
+              { href: 'https://interaktiv.oak.uz/', action: 'Xizmatdan foydalanish' },
+              { href: 'https://oak.uz/userfiles/files/6%20Davlat%20xizmati%20reglamenti%20(Nostrifikatsiya).pdf', action: 'Reglament', pdf: true },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/131 — "Очиқ маълумотлар (18.02.2020)".
+  // Ma'lumotlar to'plami nomlari asl kirill yozuvida qoldirilgan; fayllar data.egov.uz dan.
+  // `kind` — mavzu bo'yicha guruh (oak.uz da yo'q, sahifani o'qishni yengillatish uchun).
+  'ochiq-malumotlar-toplami': {
+    oakId: 131,
+    section: 'Raqamli hukumat',
+    title: 'Ochiq ma’lumotlar to‘plami',
+    heading: 'Ochiq ma’lumotlar',
+    description:
+      'Oliy attestatsiya komissiyasining data.egov.uz ochiq ma’lumotlar portalida e’lon qilingan ma’lumotlar to‘plamlari (CSV, JSON, XML).',
+    updated: '15.07.2026',
+    lead:
+      'OAKning ochiq ma’lumotlari O‘zbekiston Respublikasi ochiq ma’lumotlar portalida (data.egov.uz) joylashtirilgan. Har bir to‘plamni CSV, JSON yoki XML formatida yuklab olishingiz mumkin.',
+    facts: [
+      { value: '17 ta', label: 'Ochiq ma’lumotlar to‘plami' },
+      { value: 'CSV · JSON · XML', label: 'Yuklab olish formatlari' },
+      { value: 'data.egov.uz', label: 'Ochiq ma’lumotlar portali' },
+    ],
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'database',
+        title: 'Ochiq ma’lumotlar ro‘yxati',
+        lead: 'Barcha to‘plamlar: data.egov.uz/organizations/395',
+        leadHref: 'https://data.egov.uz/organizations/395',
+        items: [
+          {
+            kind: 'Tashkilot',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Раҳбарият билан боғланиш маълумотлари ва уларнинг қабул қилиш вақти',
+            links: [
+              { href: 'https://data.egov.uz/data/6111267bdb32b99538e08284', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=6111267bdb32b99538e08284&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=6111267bdb32b99538e08284&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=6111267bdb32b99538e08284&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Ташкилотнинг номи, манзили ва жойлашув маълумотлари',
+            links: [
+              { href: 'https://data.egov.uz/data/611126b7db32b99538e08286', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=611126b7db32b99538e08286&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=611126b7db32b99538e08286&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=611126b7db32b99538e08286&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Ташкилот таркибига кирувчи муассасалар рўйхати, уларнинг манзиллари ва бошқа алоқа маълумотлари',
+            links: [
+              { href: 'https://data.egov.uz/data/61112708db32b99538e08288', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61112708db32b99538e08288&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61112708db32b99538e08288&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61112708db32b99538e08288&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Мавжуд бўш иш ўринлари ҳақида маълумот',
+            links: [
+              { href: 'https://data.egov.uz/data/61112749db32b99538e0828a', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61112749db32b99538e0828a&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61112749db32b99538e0828a&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61112749db32b99538e0828a&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Олий малакали илмий ва илмий-педагог кадрлар ихтисосликлари рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/6111284edb32b99538e08290', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=6111284edb32b99538e08290&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=6111284edb32b99538e08290&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=6111284edb32b99538e08290&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Фан доктори (DSc) ва фалсафа доктори (PhD) илмий даражасини берувчи илмий кенгашлар рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/611127eddb32b99538e0828e', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=611127eddb32b99538e0828e&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=611127eddb32b99538e0828e&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=611127eddb32b99538e0828e&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Илмий даража ва илмий унвонларда тасдиқланганлар сони',
+            links: [
+              { href: 'https://data.egov.uz/data/61112898db32b99538e08292', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61112898db32b99538e08292&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61112898db32b99538e08292&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61112898db32b99538e08292&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Murojaat',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Фуқароларнинг мурожаатларини кўриб чиқиш натижалари ва мурожаат каналлари бўйича маълумот (телефон, ёзма равишда, веб-сайт ва электрон почта орқали)',
+            links: [
+              { href: 'https://data.egov.uz/data/61112785db32b99538e0828c', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61112785db32b99538e0828c&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61112785db32b99538e0828c&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61112785db32b99538e0828c&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Фан доктори (DSc) илмий даражасида тасдиқланганлар рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/611128dbdb32b99538e08294', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=611128dbdb32b99538e08294&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=611128dbdb32b99538e08294&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=611128dbdb32b99538e08294&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Фалсафа доктори (PhD) илмий даражасида тасдиқланганлар рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/61112935db32b99538e08296', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61112935db32b99538e08296&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61112935db32b99538e08296&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61112935db32b99538e08296&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Профессор илмий унвонида тасдиқланганлар рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/6111297ddb32b99538e08298', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=6111297ddb32b99538e08298&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=6111297ddb32b99538e08298&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=6111297ddb32b99538e08298&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Доцент илмий унвонида тасдиқланганлар рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/611129b8db32b99538e0829a', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=611129b8db32b99538e0829a&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=611129b8db32b99538e0829a&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=611129b8db32b99538e0829a&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Attestatsiya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Катта илмий ходим илмий унвонида тасдиқланганлар рўйхати',
+            links: [
+              { href: 'https://data.egov.uz/data/611129f7db32b99538e0829c', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=611129f7db32b99538e0829c&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=611129f7db32b99538e0829c&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=611129f7db32b99538e0829c&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Хизмат автотранспорт воситалари тўғрисидаги маълумотлар',
+            links: [
+              { href: 'https://data.egov.uz/data/61443494ba3615f6f07cc7e8', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61443494ba3615f6f07cc7e8&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61443494ba3615f6f07cc7e8&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61443494ba3615f6f07cc7e8&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Мансабдор шахсларнинг хизмат сафарлари тўғрисидаги маълумотлар',
+            links: [
+              { href: 'https://data.egov.uz/data/61443437ba3615f6f07cc7e6', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=61443437ba3615f6f07cc7e6&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=61443437ba3615f6f07cc7e6&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=61443437ba3615f6f07cc7e6&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Moliya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Давлат харидлари тўғрисидаги маълумотлар',
+            links: [
+              { href: 'https://data.egov.uz/data/614433c9ba3615f6f07cc7e4', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=614433c9ba3615f6f07cc7e4&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=614433c9ba3615f6f07cc7e4&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=614433c9ba3615f6f07cc7e4&lang=1', action: 'XML', format: true },
+            ],
+          },
+          {
+            kind: 'Moliya',
+            icon: 'database',
+            date: '15.07.2026',
+            title: 'Таслиқланган йиллик ҳаражатлар сметаси ва унинг ижроси',
+            links: [
+              { href: 'https://data.egov.uz/data/63a3eb174a29670481b348e7', action: 'Portalda ko‘rish' },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=4&id=63a3eb174a29670481b348e7&lang=1', action: 'CSV', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=1&id=63a3eb174a29670481b348e7&lang=1', action: 'JSON', format: true },
+              { href: 'https://data.egov.uz/apiData/MainData/GetByFile?fileType=2&id=63a3eb174a29670481b348e7&lang=1', action: 'XML', format: true },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+
+  // Manba: https://oak.uz/pages/6820 — PF-6247 Farmoni 1-ilovasi bo'yicha ochiq ma'lumotlar (02.07.2021).
+  // Band matnlari asl kirill yozuvida qoldirilgan; fayllar oak.uz/userfiles dan.
+  // `kind` — mavzu bo'yicha guruh, `Izoh` — OAKga taalluqli bo'lmagan bandlar (havolasiz).
+  'ochiq-malumotlar-pf-6247': {
+    oakId: 6820,
+    section: 'Raqamli hukumat',
+    title: 'Ochiq ma’lumotlar PF-6247',
+    heading: 'Ijtimoiy ahamiyatga molik ochiq ma’lumotlar',
+    description:
+      'Prezidentning 2021-yil 16-iyundagi PF-6247-son Farmoni 1-ilovasiga muvofiq OAK tomonidan ochiq ma’lumot sifatida joylashtiriladigan ijtimoiy ahamiyatga molik ma’lumotlar ro‘yxati.',
+    updated: '02.07.2021',
+    lead:
+      'Ўзбекистон Республикаси Президентининг 2021 йил 16 июндаги ПФ-6247-сон “Давлат органлари ва ташкилотларининг фаолияти очиқлигини таъминлаш, шунингдек, жамоатчилик назоратини самарали амалга оширишга доир қўшимча чора-тадбирлар тўғрисида”ги Фармони 1-иловаси билан тасдиқланган ОАК томонидан Очиқ маълумотлар сифатида жойлаштирилиши керак бўлган ижтимоий аҳамиятга молик маълумотлар РЎЙХАТИ',
+    facts: [
+      { value: '14 ta', label: '1-ilova bandlari' },
+      { value: '10 ta', label: 'E’lon qilingan hujjatlar' },
+      { value: 'PDF', label: 'Yuklab olish formati' },
+    ],
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'file',
+        title: 'Ochiq ma’lumotlar ro‘yxati',
+        items: [
+          {
+            kind: 'Hisobot',
+            icon: 'file',
+            title: 'Давлат органлари ва ташкилотларининг ўз фаолиятига оид ҳисоботи (давлат сирлари ва хизматда фойдаланиш учун мўлжалланган маълумотлар бундан мустасно).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 1-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/Hisobot_2026_II.pdf.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Moliya',
+            icon: 'file',
+            title: 'Давлат харидлари тўғрисидаги маълумотлар, шу жумладан давлат харидларини амалга оширувчи шахслар томонидан тўғридан-тўғри шартномалар бўйича харид қилинадиган товарлар (ишлар, хизматлар).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 3-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/3-band_2026-2-kvartal_Davlat_xaridlari.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Moliya',
+            icon: 'file',
+            title: 'Мансабдор шахсларнинг хизмат сафарлари ва хориждан ташриф буюрган меҳмонларни кутиб олиш харажатлари (хизмат сафарининг ёки ташрифнинг мақсади, суткалик пул, транспорт ва яшаш билан боғлиқ харажатлар (давлат сирлари ва хизматда фойдаланиш учун мўлжалланган маълумотлар бундан мустасно).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 4-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/4-band_Xizmat_safarlari_II_2026.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Moliya',
+            icon: 'file',
+            title: 'Давлат бюджети, давлат мақсадли жамғармалари ҳамда бюджет ташкилотларининг бюджетдан ташқари жамғармалари ҳисобига харид қилиниши режалаштирилган товарлар (ишлар, хизматлар) тўғрисидаги маълумотлар (харид эълон қилинишидан камида 6 ой олдин).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 5-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/5-band_uchun_2026_II_chorak.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'file',
+            title: 'Давлат харидлари ва инвестиция лойиҳалари доирасида ҳамда рухсат этиш хусусиятига эга ҳужжатларни бериш бўйича ташкил этиладиган харид комиссияларининг таркиби тўғрисидаги маълумотлар, шу жумладан: харид комиссияси таркибини тасдиқлаш ҳақидаги қарор; харид комиссияси аъзоларининг маълумотлари (фамилияси, исми ва отасининг исми, иш жойи ва эгаллаб турган лавозими).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 6-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/1-ilova_6-band_2026-2.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Moliya',
+            icon: 'file',
+            title: 'Тасдиқланган йиллик харажатлар сметаси билан бир қаторда, унинг ижроси, шу жумладан объектларни қуриш, реконструкция қилиш ва капитал таъмирлаш ишлари, автомототранспорт воситаларини сотиб олиш ва сақлаш харажатлари тўғрисидаги маълумотлар.',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 14-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/14-band_2026-2-kvartal_Harajatlar_ijrosi.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'file',
+            title: 'Давлат органлари ва ташкилотлари тасарруфидаги хизмат автомототранспорт воситалари, хизмат уйлари ва бошқа кўчмас мулклар тўғрисидаги маълумотлар (тезкор-қидирув, ҳарбий ва бошқа махсус хизматларда фойдаланиладиган ашёлар бундан мустасно).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 15-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/15_band_Xizmat_avtotransport_vositalari_II_2026.pdf', action: 'Yuklab olish', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2403_01-13_2403.pdf', action: 'Ma’lumotnoma', pdf: true },
+            ],
+          },
+          {
+            kind: 'Izoh',
+            icon: 'alert',
+            title: 'ОАКда лицензия ва рухсат этиш хусусиятига эга ҳужжатларни бериш ваколатлари мавжуд эмас.',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 16-band' }],
+          },
+          {
+            kind: 'Izoh',
+            icon: 'alert',
+            title: 'ОАКда лицензия ва рухсат этиш хусусиятига эга ҳужжатларни бериш ваколатлари мавжуд эмас.',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 17-band' }],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'file',
+            title: 'Давлат органлари ва ташкилотлари ҳузуридаги жамоатчилик кенгашлари тўғрисидаги маълумотлар, шу жумладан: жамоатчилик кенгашининг тасдиқланган аъзолари ҳақидаги маълумотлар билан бир қаторда уларнинг алоқа маълумотлари (телефон, почта ва электрон манзиллари).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 29-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/Jamoatchilik_kengashi_saytga_2023-III.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Reja',
+            icon: 'file',
+            title: 'Давлат органлари ва ташкилотларининг тасдиқланган ярим йиллик ва (ёки) йиллик иш режалари (давлат сирлари ва хизматда фойдаланиш учун мўлжалланган маълумотлар бундан мустасно).',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 30-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2026_I_yarim_yillik.pdf', action: 'Yuklab olish (2026-yil I yarim yillik)', pdf: true },
+            ],
+          },
+          {
+            kind: 'Tashkilot',
+            icon: 'file',
+            title: 'Давлат органларига доимий фойдаланиш учун берилган ер майдонлари ва бошқа мол-мулкларни давлат-хусусий шериклик асосида олган юридик ва жисмоний шахслар тўғрисидаги маълумотлар.',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 31-band' }],
+            links: [
+              { href: 'https://oak.uz/userfiles/files/%2B31-band_malumot.pdf', action: 'Yuklab olish', pdf: true },
+            ],
+          },
+          {
+            kind: 'Izoh',
+            icon: 'alert',
+            title: 'ОАКда инвестициялар дастурлари мавжуд эмас.',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 32-band' }],
+          },
+          {
+            kind: 'Izoh',
+            icon: 'alert',
+            title: 'ОАК таркибига кирувчи давлат муассасалари мавжуд эмас.',
+            notes: [{ label: 'Asos', text: 'PF-6247, 1-ilova 34-band' }],
+          },
+        ],
+      },
+    ],
+  },
   // Manba: https://oak.uz/pages/126 — "Ko‘p beriladigan savollar" (lotin yozuvidagi versiya).
   // Javob qismlari: matn (string) | { ul: [...] } | { ol: [...], start?, title? }
   //   ol elementi string yoki { text, ul } (ichki ro'yxat bilan) bo'lishi mumkin.
@@ -1123,6 +1592,354 @@ export const PAGES = {
     ],
   },
 
+  // Manba: https://oak.uz/pages/25539 (hujjat nomi asl kirill yozuvida qoldirilgan)
+  'tanlovlar-va-tenderlar': {
+    oakId: 25539,
+    section: 'Faoliyat',
+    title: 'Tanlovlar va tenderlar',
+    description:
+      'OAKning davlat byudjeti hamda byudjetdan tashqari rivojlantirish jamg‘armasi hisobiga xarid qilinishi rejalashtirilgan tovarlar (ishlar, xizmatlar) ro‘yxati.',
+    updated: '30.10.2025',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'clipboard',
+        title: 'Xarid qilinishi rejalashtirilgan tovarlar (ishlar, xizmatlar)',
+        items: [
+          {
+            kind: 'Reja',
+            date: '30.10.2025',
+            title: 'ОАКнинг давлат бюджети ҳамда бюджетдан ташқари ривожлантириш жамғармаси ҳисобига харид қилиниши режалаштирилган товарлар (ишлар, хизматлар)',
+            href: 'https://oak.uz/userfiles/files/5-band_uchun_2025_III_chorak.pdf',
+            pdf: true,
+            action: 'Yuklab olish',
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/25540 (hujjat nomi asl kirill yozuvida qoldirilgan)
+  'davlat-xaridlari': {
+    oakId: 25540,
+    section: 'Faoliyat',
+    title: 'Davlat xaridlari',
+    description:
+      'Davlat xaridlari to‘g‘risidagi ma’lumotlar, shu jumladan davlat xaridlarini amalga oshiruvchi shaxslar tomonidan to‘g‘ridan-to‘g‘ri shartnomalar bo‘yicha xarid qilinadigan tovarlar (ishlar, xizmatlar).',
+    updated: '30.10.2025',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'clipboard',
+        title: 'Davlat xaridlari to‘g‘risidagi ma’lumotlar',
+        items: [
+          {
+            kind: 'Hisobot',
+            date: '30.10.2025',
+            title: 'Давлат харидлари тўғрисидаги маълумотлар, шу жумладан давлат харидларини амалга оширувчи шахслар томонидан тўғридан-тўғри шартномалар бўйича харид қилинадиган товарлар (ишлар, хизматлар)',
+            href: 'https://oak.uz/userfiles/files/3-band_2025-3-kvartal_Davlat_xaridlari.pdf',
+            pdf: true,
+            action: 'Yuklab olish',
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/8754 — "Бюджет жараёни очиқлиги (14.07.2026)".
+  // Hisobot nomlari asl kirill yozuvida qoldirilgan; fayllar 2026-yil III chorak uchun.
+  'byudjet-jarayoni-ochiqligi': {
+    oakId: 8754,
+    section: 'Raqamli hukumat',
+    title: 'Byudjet jarayoni ochiqligi',
+    description:
+      'Moliya vazirining 2021-yil 27-apreldagi 26-son buyrug‘i asosida OAK tomonidan ochiq ma’lumotlar sifatida joylashtiriladigan moliyaviy hisobotlar.',
+    updated: '14.07.2026',
+    lead:
+      'Ўзбекистон Республикаси Молия вазирининг 2021 йил 27 апрелдаги 26-сон “Бюджет жараёнининг очиқлигини таъминлаш мақсадида расмий веб-сайтларда маълумотларни жойлаштириш тартиби тўғрисидаги низомни тасдиқлаш ҳақида”ги буйруғи юзасидан ОАК томонидан Очиқ маълумотлар сифатида жойлаштирилиши керак бўлган молиявий ҳисоботлар РЎЙХАТИ',
+    facts: [
+      { value: '7 ta', label: 'Moliyaviy hisobot' },
+      { value: '2026 · III chorak', label: 'Hisobot davri' },
+      { value: '26-son', label: 'Moliya vazirining 2021-yil 27-apreldagi buyrug‘i' },
+    ],
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'chart',
+        title: 'Moliyaviy hisobotlar ro‘yxati',
+        items: [
+          {
+            kind: 'Hisobot',
+            title: 'Баланс',
+            href: 'https://oak.uz/userfiles/files/1_2026-3-kvartal_Balans.pdf',
+            pdf: true,
+          },
+          {
+            kind: 'Hisobot',
+            title: 'Харажатлар сметасининг ижроси ҳақидаги ҳисобот',
+            href: 'https://oak.uz/userfiles/files/2_2026-3-kvartal_Harajatlar_ijrosi.pdf',
+            pdf: true,
+          },
+          {
+            kind: 'Hisobot',
+            title: 'Бюджет ташкилотларининг бюджетдан ташқари жамғармалари бўйича пул маблағлари ҳаракати тўғрисидаги ҳисобот',
+            href: 'https://oak.uz/userfiles/files/3_2026-3-kvartal_Byudjetdan_tashqari.pdf',
+            pdf: true,
+          },
+          {
+            kind: 'Hisobot',
+            icon: 'file',
+            title: 'Ўзбекистон Республикаси Давлат бюджети ва бюджет ташкилотларининг бюджетдан ташқари маблағлари ҳисобидан мавжуд дебиторлик ва кредиторлик қарзлари тўғрисидаги маълумот',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/4_2026-3_kvartal_debitor.pdf', action: 'Debitor', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/4_2026-3_kvartal_kreditor.pdf', action: 'Kreditor', pdf: true },
+            ],
+          },
+          {
+            kind: 'Hisobot',
+            title: 'Давлат мақсадли жамғармаларининг ҳамда Ўзбекистон Республикаси Тикланиш ва тараққиёт жамғармасининг даромадлари ҳамда харажатлари ижроси ҳақидаги маълумотлар',
+            href: 'https://oak.uz/userfiles/files/6_2026-3-kvartal_Davlat_xaridlari_.pdf',
+            pdf: true,
+          },
+          {
+            kind: 'Hisobot',
+            title: 'Бюджет ташкилотларининг тармоқ, штатлар ва контингентлар режаларининг бажарилиши тўғрисидаги ҳисоботлар',
+            href: 'https://oak.uz/userfiles/files/7_2026-3_kvartal_Shtatlar_kontingenti.pdf',
+            pdf: true,
+          },
+          {
+            kind: 'Ilova',
+            icon: 'database',
+            title: 'Бюджет жараёнининг очиқлигини таъминлаш мақсадида расмий веб-сайтларда маълумотларни жойлаштириш тартиби тўғрисидаги низомнинг 1-6-иловалари',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/8_2026-3_kvartal_1-6-ilovalar.xlsx', action: 'XLSX', format: true },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/10780 — "Давлат хизматларини кўрсатиш бўйича очиқ маълумотлар реестри (27.09.2022)".
+  // Nomlar asl kirill yozuvida qoldirilgan; ro'yxatlar oak.uz da jonli yuritiladi, shu sababli faqat havola beriladi.
+  'davlat-xizmatlari-reestri': {
+    oakId: 10780,
+    section: 'Raqamli hukumat',
+    title: 'Davlat xizmatlari reestri',
+    description:
+      'Ilmiy daraja va ilmiy unvon berish hamda xorijda olingan ilmiy darajani tan olish va nostrifikatsiyalash bo‘yicha davlat xizmatlarining ochiq ma’lumotlar reestri.',
+    updated: '27.09.2022',
+    lead:
+      'Илмий даражалар (фалсафа доктори (PhD), фан доктори (DSc)) ва илмий унвонлар (профессор, доцент, катта илмий ходим) бериш ҳамда хорижий давлатларда илмий даража олганлик тўғрисидаги ҳужжатларни тан олиш ва нострификациялаш (эквивалентлигини қайд этиш) бўйича давлат хизматларини амалга ошириш тўғрисида маълумотлар реестри',
+    facts: [
+      { value: '3 ta', label: 'Davlat xizmati' },
+      { value: '12 ta', label: 'Ochiq reestr ro‘yxati' },
+    ],
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'list',
+        title: 'Davlat xizmatlari bo‘yicha reestrlar',
+        items: [
+          {
+            kind: 'Daraja',
+            icon: 'cap',
+            title: 'Илмий даражалар (фалсафа доктори (Doctor of Philosophy, PhD), фан доктори (Doctor of Science, DSc)) бериш давлат хизмати бўйича',
+            links: [
+              { href: 'https://oak.uz/open-data-degree/1', action: 'Кўриш жараёнидаги ишлар' },
+              { href: 'https://oak.uz/open-data-degree/2', action: 'Кўришдан тўхтатилган ишлар' },
+              { href: 'https://oak.uz/open-data-degree/3', action: 'Рад этилган ишлар' },
+              { href: 'https://oak.uz/open-data-degree/4', action: 'Илмий даражаларда тасдиқланганлар' },
+            ],
+          },
+          {
+            kind: 'Unvon',
+            icon: 'award',
+            title: 'Илмий унвонлар (профессор, доцент, катта илмий ходим) бериш давлат хизмати бўйича',
+            links: [
+              { href: 'https://oak.uz/open-data-rank/1', action: 'Кўриш жараёнидаги ишлар' },
+              { href: 'https://oak.uz/open-data-rank/2', action: 'Кўришдан тўхтатилган ишлар' },
+              { href: 'https://oak.uz/open-data-rank/3', action: 'Рад этилган ишлар' },
+              { href: 'https://oak.uz/open-data-rank/4', action: 'Илмий унвонларда тасдиқланганлар' },
+            ],
+          },
+          {
+            kind: 'Nostrifikatsiya',
+            icon: 'globe',
+            title: 'Хорижий давлатларда илмий даража олганлик тўғрисидаги ҳужжатларни тан олиш ва нострификациялаш (эквивалентлигини қайд этиш) давлат хизмати бўйича',
+            links: [
+              { href: 'https://oak.uz/open-data-nostrification/1', action: 'Кўриш жараёнидаги ишлар' },
+              { href: 'https://oak.uz/open-data-nostrification/2', action: 'Кўришдан тўхтатилган ишлар' },
+              { href: 'https://oak.uz/open-data-nostrification/3', action: 'Рад этилган ишлар' },
+              { href: 'https://oak.uz/open-data-nostrification/4', action: 'Илмий даража олганлик тўғрисидаги ҳужжатлари нострификацияланганлар' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/28 — "«Ўзбекистон Республикаси Олий аттестация комиссияси Бюллетени»".
+  // Matn asl kirill yozuvida qoldirilgan. 2017-yil 3 va 4-sonlari bitta faylda chiqqan.
+  // oak.uz dagi sana (04.04.2019) ko'rsatilmaydi: sahifada 2026-yil sonlari ham bor.
+  'oak-byulleteni': {
+    oakId: 28,
+    section: 'Axborot xizmati',
+    title: 'OAK Byulleteni',
+    heading: '«Ўзбекистон Республикаси Олий аттестация комиссияси Бюллетени»',
+    description:
+      'Oliy attestatsiya komissiyasining «OAK Byulleteni» jurnali: 2016–2026-yillarda chop etilgan sonlarni PDF formatida yuklab olish.',
+    lead:
+      'Ўзбекистон Республикаси Олий аттестация комиссияси олий малакали илмий ва илмий-педагог кадрларни аттестациядан ўтказиш масалалари бўйича «ОАК Бюллетени» журналини нашр этади.',
+    facts: [
+      { value: '42 ta', label: 'Jurnal soni' },
+      { value: '2016–2026', label: 'Nashr yillari' },
+      { value: '2026 · 2-son', label: 'So‘nggi son' },
+    ],
+    intro: [
+      '«ОАК Бюллетени» журналида изланувчиларнинг диссертация тадқиқотлари мавзулари, диссертация аннотацияси билан биргаликда докторлик диссертациялари ҳимоя қилиниши, талабгорларга илмий даражалар берилиши ҳамда илмий унвонлар берилиши тўғрисидаги ахборот ва бошқа маълумотлар ҳам берилади. «ОАК Бюллетени» журнали ўз харажатларини ўзи қоплаш асосида нашр этилади.',
+      'Олий малакали илмий ва илмий-педагог кадрларни аттестациядан ўтказишда очиқлик ва ошкораликни таъминлаш мақсадида ОАК фаолияти масалалари ОАК веб-сайтида ва «ОАК Бюллетени» журналида ёритилади.',
+    ],
+    blocks: [
+      {
+        type: 'covers',
+        icon: 'image',
+        title: 'Jurnal muqovalari',
+        items: [
+          { src: '/byulleten.jpg', caption: '2019-yil, 1-son' },
+          { src: '/byulleten-2018-4.jpg', caption: '2018-yil, 4-son' },
+          { src: '/byulleten-2016-4.jpg', caption: '2016-yil, 4-son' },
+          { src: '/byulleten-2016-1.jpg', caption: '2016-yil, 1-son' },
+        ],
+      },
+      {
+        type: 'docs',
+        icon: 'book',
+        title: 'Jurnal sonlari',
+        items: [
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2026-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2026-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2026-2-son.pdf', action: '2-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2025-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2025-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2025-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2025-3-son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2025-4-son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2024-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2024-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2024-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2024-3-son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2024-4-son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2023-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2023-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2023-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2023-3-son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2023-4-son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2022-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2022-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2022-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2022-3.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2022-4.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2021-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2021-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2021-2-soni.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2021-3-son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2021-4-son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2020-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2020-1.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2020-2.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2020-3.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2020-4.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2019-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2019-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2019-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2019-3-son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2019-4-son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2018-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2018-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2018-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2018-3%20son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2018-4%20son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2017-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2017-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2017-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2017-3-4-son.pdf', action: '3–4-son', pdf: true },
+            ],
+          },
+          {
+            kind: 'Jurnal',
+            icon: 'book',
+            title: '2016-yil',
+            links: [
+              { href: 'https://oak.uz/userfiles/files/2016-1-son.pdf', action: '1-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2016-2-son.pdf', action: '2-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2016-3%20son.pdf', action: '3-son', pdf: true },
+              { href: 'https://oak.uz/userfiles/files/2016-4-son.pdf', action: '4-son', pdf: true },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
   // Manba: https://oak.uz/pages/21 (hujjat nomlari asl kirill yozuvida qoldirilgan)
   'ozbekiston-respublikasi-qonunlari': {
     oakId: 21,
@@ -1275,6 +2092,1505 @@ export const PAGES = {
       },
     ],
   },
+
+  // Manba: https://oak.uz/pages/26 (hujjat nomlari asl kirill yozuvida qoldirilgan)
+  'vazirlar-mahkamasi-qarorlari': {
+    oakId: 26,
+    section: 'Hujjatlar',
+    title: 'O‘zbekiston Respublikasi Vazirlar Mahkamasi qarorlari',
+    description:
+      'Oliy attestatsiya komissiyasi faoliyatiga oid O‘zbekiston Respublikasi Vazirlar Mahkamasining qarorlari — 1992-yildagi 421-son qarordan 2026-yildagi 161-son qarorgacha.',
+    updated: '31.03.2019',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'scale',
+        title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси қарорлари',
+        items: [
+          {
+            kind: 'Qaror',
+            title: '“Бинар (иккиталик) ҳимоя тизими асосида талабгорларга фан доктори (DSc) ва фалсафа доктори (РhD) илмий даражаларини беришни ташкил қилиш чора-тадбирлари тўғрисида”ги қарор (2020 йил 10 февралдаги 74-сонли)',
+            href: 'https://lex.uz/docs/4730279',
+          },
+          {
+            kind: 'Qaror',
+            title: '“Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси фаолиятини ташкил этиш масалалари” (1992 йил 9 сентябрдаги 421-сонли)',
+            href: 'https://lex.uz/docs/495108',
+          },
+          {
+            kind: 'Qaror',
+            title: '“Олий ўқув юртидан кейинги таълим ҳамда олий малакали илмий ва илмий-педагог кадрларни аттестациядан ўтказиш тизимини такомиллаштириш чора-тадбирлари тўғрисида”ги қарор (2012 йил 28 декабрдаги 365-сонли)',
+            href: 'https://lex.uz/docs/2111824',
+          },
+          {
+            kind: 'Qaror',
+            title: '“Олий ўқув юртидан кейинги таълим тизимини янада такомиллаштириш чора-тадбирлари тўғрисида”ги қарор (2017 йил 22 майдаги 304-сонли)',
+            href: 'https://lex.uz/docs/3213410',
+          },
+          {
+            kind: 'Qaror',
+            title: '“Олий малакали илмий ва илмий-педагог кадрларни тайёрлаш ва аттестациядан ўтказиш тартибини янада такомиллаштириш чора-тадбирлари тўғрисида”ги қарор (2017 йил 22 ноябрдаги 937-сонли)',
+            href: 'https://lex.uz/docs/3422662',
+          },
+          {
+            kind: 'Qaror',
+            title: '“Хорижий давлатларда илмий даража олганлик тўғрисидаги ҳужжатларни тан олиш бўйича давлат хизматини кўрсатишнинг маъмурий регламентини тасдиқлаш ҳақида”ги қарор (2026 йил 9 апрелдаги 161-сонли)',
+            href: 'https://lex.uz/uz/docs/8128883',
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/page/15 (ro'yxat sahifasi; hujjat nomlari asl kirill yozuvida qoldirilgan).
+  // oakId berilmagan: oak.uz dagi /pages/15 boshqa sahifa, /page/15 esa ro'yxat manzili.
+  'hujjat-loyihalari': {
+    section: 'Hujjatlar',
+    title: 'Hujjat loyihalari',
+    description:
+      'Oliy attestatsiya komissiyasi tomonidan ishlab chiqilgan normativ-huquqiy hujjatlar loyihalari — Prezident, Vazirlar Mahkamasi va OAK Rayosati qarorlari loyihalari.',
+    updated: '01.11.2022',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'clipboard',
+        title: 'Ҳужжат лойиҳалари',
+        items: [
+          {
+            kind: 'Qaror loyihasi',
+            date: '01.11.2022',
+            title: 'Ўзбекистон Республикаси Президенти "Олий малакали илмий ва илмий-педагог кадрларни аттестациядан ўтказиш тизимини янада такомиллаштириш чора-тадбирлари тўғрисида"ги Қарори лойиҳаси',
+            href: 'https://oak.uz/pages/12775',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '11.06.2022',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси "Хорижий давлатларда илмий даражалар олганлик тўғрисидаги ҳужжатларни тан олиш тартибини такомиллаштириш ва давлат хизматини кўрсатишдан фойдаланиш имкониятларини кенгайтириш тўғрисида"ги Қарори лойиҳаси',
+            href: 'https://oak.uz/pages/12774',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '28.05.2022',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси "Илмий даража ва илмий унвон бўйича давлат намунасидаги ҳужжатларни тақдим этиш давлат хизматини кўрсатишнинг маъмурий регламентини тасдиқлаш тўғрисида"ги Қарори лойиҳаси',
+            href: 'https://oak.uz/pages/12773',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '04.03.2022',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси Раёсатининг “Илмий даражалар бериш тартиби тўғрисидаги низомга ўзгартиришлар киритиш ҳақида”ги қарори лойиҳаси',
+            href: 'https://oak.uz/pages/8967',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '04.03.2022',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси Раёсатининг “Илмий унвонлар бериш тартиби тўғрисидаги низомга ўзгартириш киритиш ҳақида”ги қарори лойиҳаси',
+            href: 'https://oak.uz/pages/8966',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '04.11.2021',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси Раёсатининг “Илмий даражалар берувчи илмий кенгаш тўғрисидаги низомга ўзгартиришлар киритиш ҳақида”ги қарори лойиҳаси',
+            href: 'https://oak.uz/pages/8965',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '04.07.2020',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг “Хорижий давлатларда илмий унвонлар олганлик тўғрисидаги ҳужжатларни тан олиш тартиби тўғрисидаги низомни тасдиқлаш ҳақида”ги қарори лойиҳаси',
+            href: 'https://oak.uz/pages/8964',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '04.11.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг “Хорижий давлатларда илмий даража ва унвонлар олганлик тўғрисидаги ҳужжатларни тан олиш тартиби тўғрисидаги низоми” қарори лойиҳаси',
+            href: 'https://oak.uz/pages/8963',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '15.10.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг "Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси низомлари" қарори лойиҳаси',
+            href: 'https://oak.uz/pages/8962',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror loyihasi',
+            date: '23.05.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг "Олий малакали илмий ва илмий-педагог кадрлар аттестацияси тизимини янада такомиллаштириш чора-тадбирлари тўғрисидаги" Қарори лойиҳаси',
+            href: 'https://oak.uz/pages/109',
+            action: 'Batafsil',
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/page/13 (ro'yxat sahifasi; hujjat nomlari asl kirill yozuvida qoldirilgan).
+  // oakId berilmagan: /page/13 — ro'yxat manzili, /pages/13 emas.
+  'kuchini-yoqotgan-meyoriy-hujjatlar': {
+    section: 'Hujjatlar',
+    title: 'Kuchini yo‘qotgan me’yoriy hujjatlar',
+    description:
+      'Keyingi qabul qilingan normativ-huquqiy hujjatlar bilan o‘z kuchini yo‘qotgan deb topilgan nizomlar va Vazirlar Mahkamasi qarorlari.',
+    updated: '20.08.2026',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'clipboard',
+        title: 'Кучини йўқотган меъёрий ҳужжатлар',
+        items: [
+          {
+            kind: 'Nizom',
+            date: '20.08.2026',
+            title: 'Хорижий давлатларда илмий даража олганлик тўғрисидаги ҳужжатларни тан олиш ва нострификациялаш (эквивалентлигини қайд этиш) тартиби тўғрисида низом',
+            href: 'https://oak.uz/pages/31994',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Nizom',
+            date: '15.04.2019',
+            title: 'Талабгорларнинг илмий ва илмий-педагогик фаолиятга лаёқатини аниқлаш бўйича тест ўтказиш тартиби тўғрисидаги низом',
+            href: 'https://oak.uz/pages/41',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror',
+            date: '04.04.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг 1998 йил 4 июлдаги “Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси Раёсати ва илмий кенгаши таркибини тасдиқлаш тўғрисида”ги 282-сон қарори',
+            href: 'https://oak.uz/pages/8956',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror',
+            date: '05.03.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг 1995 йил 25 июлдаги “Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси Президиуми ва Илмий кенгаши таркиблари тўғрисида” ги 288-сон қарори',
+            href: 'https://oak.uz/pages/8957',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror',
+            date: '04.03.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамасининг 1994 йил 31 мартдаги “Диссертация ишларининг ҳимояси ва экспертизаси билан боғлиқ бўлган молиявий харажатлар ҳақида”ги 176-сон қарори',
+            href: 'https://oak.uz/pages/8958',
+            action: 'Batafsil',
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/page/12 (ro'yxat sahifasi, 2 bet / 17 ta hujjat; nomlar asl kirill yozuvida qoldirilgan).
+  // oakId berilmagan: /page/12 — ro'yxat manzili, /pages/12 emas.
+  'meyoriy-texnik-hujjatlar': {
+    section: 'Hujjatlar',
+    title: 'Me’yoriy-texnik hujjatlar',
+    description:
+      'Ilmiy nashrlar va maqolalarga qo‘yiladigan texnik talablar, ixtisosliklar pasporti, impakt-faktor mezonlari hamda OAK faoliyatiga oid tartib va qoidalar.',
+    updated: '15.06.2026',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'clipboard',
+        title: 'Меъёрий-техник ҳужжатлар',
+        items: [
+          {
+            kind: 'Talablar',
+            date: '15.06.2026',
+            title: 'Илмий фаолият натижаларини нашр этиш учун тавсия этилган нашрлар рўйхатига киритиш учун илмий нашрларга қўйиладиган илмий этикет талаблари ҳамда илмий журналларда чоп этиладиган илмий мақолалар мазмуни ва сифатига бўлган умумий техник талаблар',
+            href: 'https://oak.uz/pages/30616',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qaror',
+            date: '10.05.2025',
+            title: 'Ихтисослик рўйхатига ўзгартириш киритиш тўғрисида',
+            href: 'https://oak.uz/pages/22843',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Pasport',
+            date: '10.01.2024',
+            title: 'Олий малакали илмий ва илмий-педагог кадрлар ихтисосликлари паспорти',
+            links: [
+              { href: 'https://oak.uz/pages/16484', action: 'Batafsil' },
+              { href: 'https://oak.uz/userfiles/files/Ixtisosliklar%20pasporti.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Qaror',
+            date: '09.01.2024',
+            title: 'Диссертация ҳимояси тўғрисидаги маълумотлар бўйича оммавий ахборот воситаларида эълон бериш ҳақида',
+            href: 'https://oak.uz/pages/16285',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Ro‘yxat',
+            date: '02.12.2023',
+            title: 'Диссертация автореферати юборилиши шарт бўлган ташкилотлар рўйхати',
+            href: 'https://oak.uz/pages/15875',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Yo‘riqnoma',
+            date: '15.01.2023',
+            title: 'Веб-сайтда олий малакали илмий ва илмий-педагог кадрлар аттестацияси бўйича атамалар маъносидан фойдаланиш бўйича йўриқнома',
+            href: 'https://oak.uz/pages/13083',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Reja',
+            date: '11.11.2021',
+            title: 'Ўзбекистон Республикаси Олий аттестация комиссиясида “Яшил макон” умуммиллий лойиҳасини амалга ошириш чора-тадбирлари тўғрисида',
+            href: 'https://oak.uz/pages/8826',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Mezon',
+            date: '04.12.2020',
+            title: 'Иқтисодиёт фанлари бўйича халқаро илмий-техник базалар рўйхатидаги ихтисослашган илмий нашрлар импакт-факторининг тегишли даражаси тўғрисида',
+            href: 'https://oak.uz/pages/12961',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Mezon',
+            date: '06.09.2020',
+            title: 'Физика, кимё ва биология фанлари бўйича халқаро илмий-техник базалар рўйхатидаги ихтисослашган илмий нашрлар импакт-факторининг тегишли даражаси тўғрисида',
+            href: 'https://oak.uz/pages/12960',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Dastur',
+            date: '05.08.2020',
+            title: '“Эл-юрт умиди” жамғармаси ва Олий аттестация комиссиясининг қўшма ҳаракатлар дастури',
+            href: 'https://oak.uz/pages/8825',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Tartib',
+            date: '23.05.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси фаолияти бўйича маълумотларни олиш ТАРТИБИ',
+            href: 'https://oak.uz/pages/101',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Tartib',
+            date: '23.05.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси коллегиал органлари очиқ мажлисларида ахборотдан фойдаланувчиларнинг ҳозир бўлиши ТАРТИБИ',
+            href: 'https://oak.uz/pages/100',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Qoidalar',
+            date: '23.05.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси хизмат сири ҳисобланган материаллар ва уларни ошкор этмаслик тўғрисидаги қоидалар',
+            href: 'https://oak.uz/pages/99',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Tartib',
+            date: '23.05.2019',
+            title: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси фаолияти бўйича ахборот олиш тўғрисидаги сўровларни кўриб чиқиш тартиби',
+            href: 'https://oak.uz/pages/98',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Mezon',
+            date: '23.05.2019',
+            title: 'Математика ихтисосликлар гуруҳи бўйича халқаро тизимга кирган илмий журналлар импакт-факторининг тегишли даражаси тўғрисида',
+            href: 'https://oak.uz/pages/91',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Tushuntirish',
+            date: '20.07.2017',
+            title: '«Илмий даражалар бериш тартиби тўғрисидаги низом» 5-бандига тушунтириш (4-, 5-, 7-сўзбошлари)',
+            href: 'https://oak.uz/pages/4567',
+            action: 'Batafsil',
+          },
+          {
+            kind: 'Tushuntirish',
+            date: '12.07.2017',
+            title: '«Илмий даражалар бериш тартиби тўғрисидаги низом» 5-бандига тушунтириш',
+            href: 'https://oak.uz/pages/4566',
+            action: 'Batafsil',
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/27 (hujjat nomlari va izohlar asl kirill yozuvida qoldirilgan)
+  'idoraviy-normativ-huquqiy-hujjatlar': {
+    oakId: 27,
+    section: 'Hujjatlar',
+    title: 'Idoraviy normativ-huquqiy hujjatlar',
+    description:
+      'OAK Rayosati tomonidan tasdiqlangan va O‘zbekiston Respublikasi Adliya vazirligidan ro‘yxatdan o‘tkazilgan idoraviy normativ hujjatlar: nizomlar, qoidalar va uslubiy ko‘rsatmalar.',
+    updated: '31.03.2019',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'scale',
+        title: 'Адлия вазирлигидан рўйхатдан ўтказилган меъёрий ҳужжатлар',
+        items: [
+          {
+            kind: 'Nizom',
+            title: '“Илмий даражалар берувчи илмий кенгаш тўғрисида”ги низом',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'Ўзбекистон Республикаси Вазирлар Маҳкамаси ҳузуридаги Олий аттестация комиссияси (ОАК) Раёсатининг 2017 йил 31 майдаги 239/3-сон қарори билан тасдиқланган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2017 йил 23 июнда 2893 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/3244188', action: 'To‘liq matn' },
+              { href: 'https://oak.uz/userfiles/files/1_%203-47.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Nizom',
+            title: '“Илмий даражалар бериш тартиби тўғрисида”ги низом',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'ОАК Раёсатининг 2017 йил 31 майдаги 239/4-сон қарори билан тасдиқланган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2017 йил 23 июнда 2894 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/3244217', action: 'To‘liq matn' },
+              { href: 'https://oak.uz/userfiles/files/2_%2048-66.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Nizom',
+            title: '“Илмий унвонлар бериш тартиби тўғрисида”ги низом',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'ОАК Раёсатининг 2016 йил 28 апрелдаги 224/8-сон қарори билан тасдиқланган.' },
+              { label: 'O‘zgartirishlar', text: 'ОАК Раёсатининг 2016 йил 9 сентябрдаги 227/5-сон, 2017 йил 31 майдаги 239/5-сон ҳамда 2017 йил 29 августдаги 241/4-сон қарорлари билан қўшимчалар киритилган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2016 йил 3 июнда 2793 рақам, 2016 йил 27 сентябрдаги 2793-1 рақам, 2017 йил 23 июнда 2793-2 рақам ҳамда 2017 йил 12 сентябрдаги 2793-3 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/2971437', action: 'To‘liq matn (№ 2793)' },
+              { href: 'https://lex.uz/acts/3035901', action: 'To‘liq matn (№ 2793-1)' },
+              { href: 'https://lex.uz/docs/3244508', action: 'To‘liq matn (№ 2793-2)' },
+              { href: 'https://lex.uz/acts/3343480', action: 'To‘liq matn (№ 2793-3)' },
+              { href: 'https://oak.uz/userfiles/files/3_%2067-89.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Nizom',
+            title: '“Малакавий имтиҳонларни ўтказиш тартиби тўғрисида”ги низом',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'ОАК Раёсатининг 2016 йил 28 январдаги 220/2-сон қарори билан тасдиқланган.' },
+              { label: 'O‘zgartirishlar', text: 'ОАК Раёсатининг 2017 йил 31 майдаги 239/6-сон қарорлари билан қўшимчалар киритилган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2016 йил 17 февралда 2764 рақам ҳамда 2017 йил 23 июнда 2764-1 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/2903347', action: 'To‘liq matn (№ 2764)' },
+              { href: 'https://lex.uz/acts/3244475', action: 'To‘liq matn (№ 2764-1)' },
+              { href: 'https://oak.uz/userfiles/files/4_%2090-99.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Nizom',
+            title: '“Эксперт кенгаши тўғрисида”ги низом',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'ОАК Раёсатининг 2013 йил 31 январдаги 195/5-сон қарори билан тасдиқланган.' },
+              { label: 'O‘zgartirishlar', text: 'ОАК Раёсатининг 2016 йил 28 январдаги 220/3-сон ҳамда 2017 йил 31 майдаги 239/7-сон қарорлари билан ўзгартиришлар киритилган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2013 йил 25 мартдаги 2443 рақам ва 2016 йил 25 февралдаги 2443-1 рақам ҳамда 2017 йил 23 июндаги 2443-2 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/2147160', action: 'To‘liq matn (№ 2443)' },
+              { href: 'https://lex.uz/acts/2906043', action: 'To‘liq matn (№ 2443-1)' },
+              { href: 'https://lex.uz/acts/3246897', action: 'To‘liq matn (№ 2443-2)' },
+              { href: 'https://oak.uz/userfiles/files/5_%20100-110.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Qoidalar',
+            title: 'Диссертация ва диссертация авторефератини расмийлаштириш қоидалари',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'ОАК Раёсатининг 2015 йил 20 мартдаги 214/8-сон қарори билан тасдиқланган.' },
+              { label: 'O‘zgartirishlar', text: 'ОАК Раёсатининг 2017 йил 31 майдаги 239/8-сон қарори билан ўзгартириш ва қўшимчалар киритилган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2015 йил 14 апрелдаги 2665 рақам ҳамда 2017 йил 23 июндаги 2665-1 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/2622518', action: 'To‘liq matn (№ 2665)' },
+              { href: 'https://lex.uz/acts/3244430', action: 'To‘liq matn (№ 2665-1)' },
+              { href: 'https://oak.uz/userfiles/files/6_%20Amaliyot.pdf', pdf: true },
+            ],
+          },
+          {
+            kind: 'Ko‘rsatma',
+            title: 'Диссертациялар илмий натижаларининг амалиётга жорий қилинишини баҳолаш бўйича услубий кўрсатмалар',
+            notes: [
+              { label: 'Tasdiqlangan', text: 'ОАК Раёсатининг 2015 йил 20 мартдаги 214/9-сон қарори билан тасдиқланган.' },
+              { label: 'O‘zgartirishlar', text: 'ОАК Раёсатининг 2017 йил 31 майдаги 239/9-сон қарори билан ўзгартиришлар ва қўшимчалар киритилган.' },
+              { label: 'Ro‘yxatga olingan', text: 'Ўзбекистон Республикаси Адлия вазирлиги томонидан 2015 йил 14 апрелдаги 2666 рақам ҳамда 2017 йил 23 июндаги 2666-1 рақам билан рўйхатдан ўтказилган.' },
+            ],
+            links: [
+              { href: 'https://lex.uz/acts/2622958', action: 'To‘liq matn (№ 2666)' },
+              { href: 'https://lex.uz/acts/3244447', action: 'To‘liq matn (№ 2666-1)' },
+              { href: 'https://oak.uz/userfiles/files/7_%2019-29.pdf', pdf: true },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/8820 (hujjat nomi asl kirill yozuvida qoldirilgan)
+  'hukumat-bitim-va-xalqaro-shartnomalari': {
+    oakId: 8820,
+    section: 'Hujjatlar',
+    title: 'O‘zbekiston Respublikasi Hukumatining bitim va xalqaro shartnomalari',
+    description:
+      'O‘zbekiston Respublikasi Hukumati tomonidan tuzilgan, ta’lim, malaka va ilmiy darajalarni o‘zaro tan olishga oid bitim va xalqaro shartnomalar.',
+    updated: '15.02.2022',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'scale',
+        title: 'Ўзбекистон Республикаси Ҳукуматининг битим ва халқаро шартномалари',
+        items: [
+          {
+            kind: 'Bitim',
+            date: '30.05.2019',
+            title: 'Ўзбекистон Республикаси Ҳукумати билан Россия Федерацияси Ҳукумати ўртасида “Таълим, малака ва илмий даражаларни ўзаро тан олиш тўғрисида”ги Битим (2019 йил 30 май)',
+            href: 'https://lex.uz/docs/4374996',
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/38 (muassasa nomlari va ta'rif asl kirill yozuvida qoldirilgan)
+  'tibbiyot-fanlari-yonalishi': {
+    oakId: 38,
+    section: 'Ilmiy kengash',
+    title: 'Tibbiyot fanlari yo‘nalishi',
+    description:
+      'Tibbiyot fanlari yo‘nalishi bo‘yicha ilmiy darajalar beruvchi ilmiy kengashlar ro‘yxati — muassasalar va kengash shifrlari.',
+    lead:
+      'Илмий кенгаш – муайян фан тармоғининг (тармоқларининг) тегишли ихтисосликлари йўналишида талабгорлар учун кўзда тутилган аттестация тадбирларини амалга оширишни ташкил этиш юзасидан Ўзбекистон Республикаси Олий аттестация комиссияси (бундан буён матнда ОАК деб юритилади) қарори билан етакчи олий таълим ёки илмий-тадқиқот муассасаси ҳузурида муайян муддат давомида жамоатчилик асосида фаолият кўрсатиш учун тузилган илмий-ташкилий тузилма.',
+    plain: true,
+    blocks: [
+      {
+        type: 'councils',
+        icon: 'heart',
+        title: 'Тиббиёт фанлари йўналиши бўйича илмий кенгашлар',
+        field: 'Тиббиёт фанлари',
+        items: [
+          { org: 'Академик В.Воҳидов номидаги Республика ихтисослаштирилган хирургия ИАТМ', code: 'DSc.06/2025.27.12.Tib.08.01' },
+          { org: 'Андижон давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.02.01' },
+          { org: 'Андижон давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.02.02' },
+          { org: 'Андижон давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.02.03' },
+          { org: 'Андижон давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.02.04' },
+          { org: 'Болалар миллий тиббиёт маркази', code: 'DSc.06/2025.27.12.Tib.07.01' },
+          { org: 'Болалар онкологияси, гематологияси ва иммунологияси ИАТМ', code: 'DSc.06/2025.27.12.Tib.06.01' },
+          { org: 'Бухоро давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.05.01' },
+          { org: 'Бухоро давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.05.02' },
+          { org: 'Бухоро давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.05.03' },
+          { org: 'Бухоро давлат тиббиёт институти', code: 'DSc.06/2025.27.12.Tib.05.04' },
+          { org: 'Иммунология ва инсон геномикаси институти', code: 'DSc.05/2025.27.12.Tib.26.01' },
+          { org: 'Қорақалпоғистон тиббиёт институти', code: 'PhD.06/2025.27.12.Tib.26.01' },
+          { org: 'Қорақалпоғистон тиббиёт институти', code: 'PhD.06/2025.27.12.Tib.26.02' },
+          { org: 'Миллий тиббиёт маркази', code: 'DSc.06/2025.27.12.Tib.13.01' },
+          { org: 'Республика ихтисослаштирилган аллергология ва иммунология ИАТМ', code: 'DSc.06/2025.27.12.Tib.04.01' },
+          { org: 'Республика ихтисослаштирилган кардиология ИАТМ', code: 'DSc.06/2025.27.12.Tib.09.01' },
+          { org: 'Республика ихтисослаштирилган кўз микрохирургияси ИАТМ', code: 'DSc.06/2025.27.12.Tib.12.01' },
+          { org: 'Республика ихтисослаштирилган нейрохирургия ИАТМ', code: 'DSc.06/2025.27.12.Tib.14.01' },
+          { org: 'Республика ихтисослаштирилган она ва бола саломатлиги ИАТМ', code: 'DSc.06/2025.27.12.Tib.03.01' },
+          { org: 'Республика ихтисослаштирилган онколгия ва радиология ИАТМ', code: 'DSc.06/2025.27.12.Tib.15.01' },
+          { org: 'Республика ихтисослаштирилган руҳий саломатлик ИАТМ', code: 'DSc.06/2025.27.12.Tib.16.01' },
+          { org: 'Республика ихтисослаштирилган травматология ва ортопедия ИАТМ', code: 'DSc.06/2025.27.12.Tib.19.01' },
+          { org: 'Республика ихтисослаштирилган фтизиатрия ва пулмонология ИАТМ', code: 'DSc.06/2025.27.12.Tib.22.01' },
+          { org: 'Республика ихтисослаштирилган эндокринология илмий-амалий тиббиёт маркази', code: 'DSc.06/2025.27.12.Tib.10.01' },
+          { org: 'Республика спорт тиббиёти ИАТМ', code: 'PhD.35/2025.27.12.Tib.01.01' },
+          { org: 'Республика шошилинч тиббий ёрдам ИМ', code: 'DSc.06/2025.27.12.Tib.18.01' },
+          { org: 'Самарқанд давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.17.01' },
+          { org: 'Самарқанд давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.17.02' },
+          { org: 'Самарқанд давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.17.03' },
+          { org: 'Самарқанд давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.17.04' },
+          { org: 'Самарқанд давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.17.05' },
+          { org: 'Тиббиёт ходимларининг касбий малакасини ривожлантириш маркази', code: 'DSc.06/2025.27.12.Tib.11.01' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.02' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.03' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.04' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.05' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.06' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.07' },
+          { org: 'Тошкент давлат тиббиёт университети', code: 'DSc.06/2025.27.12.Tib.01.08' },
+          { org: 'Тошкент давлат тиббиёт университети, Республика ихтисослаштирилган эпидемиология, микробиология, юқумли ва паразитар касалликлар илмий - амалий тиббиёт маркази', code: 'DSc.06/2025.27.12.Tib.01.01' },
+          { org: 'Тошкент Кимё халқаро университети', code: 'DSc.03/2025.27.12.Tib.29.01' },
+          { org: 'Урганч давлат тиббиёт институти', code: 'PhD.06/2025.27.12.Tib.20.01' },
+          { org: 'Фарғона жамоат саломатлиги тиббиёт институти', code: 'PhD.06/2025.27.12.Tib.21.01' },
+          { org: 'Фарғона жамоат саломатлиги тиббиёт институти', code: 'PhD.06/2025.27.12.Tib.21.02' },
+          { org: 'Ҳарбий хавфсизлик ва Мудофаа университетининг Ҳарбий тиббиёт институти', code: 'DSc.33/2025.27.12.Tib.01.01' },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/37 (29.01.2026 holati; muassasa nomlari, fan tarmoqlari va ta'rif
+  // asl kirill yozuvida qoldirilgan; shifrlardagi ortiqcha bo'shliqlar olib tashlangan)
+  'ijtimoiy-gumanitar-fanlar-yonalishi': {
+    oakId: 37,
+    section: 'Ilmiy kengash',
+    title: 'Ijtimoiy-gumanitar fanlar yo‘nalishi',
+    description:
+      'Ijtimoiy-gumanitar fanlar yo‘nalishi bo‘yicha ilmiy darajalar beruvchi ilmiy kengashlar ro‘yxati — muassasalar, kengash shifrlari va fan tarmoqlari.',
+    lead:
+      'Илмий кенгаш – муайян фан тармоғининг (тармоқларининг) тегишли ихтисосликлари йўналишида талабгорлар учун кўзда тутилган аттестация тадбирларини амалга оширишни ташкил этиш юзасидан Ўзбекистон Республикаси Олий аттестация комиссияси қарори билан етакчи олий таълим ёки илмий-тадқиқот муассасаси ҳузурида муайян муддат давомида жамоатчилик асосида фаолият кўрсатиш учун тузилган илмий-ташкилий тузилма.',
+    updated: '29.01.2026',
+    plain: true,
+    blocks: [
+      {
+        type: 'councils',
+        icon: 'globe',
+        title: 'Ижтимоий-гуманитар фанлар йўналиши бўйича илмий кенгашлар',
+        fields: [
+          'Тарих фанлари', 'Иқтисодиёт фанлари', 'Фалсафа фанлари', 'Филология фанлари', 'Юридик фанлар',
+          'Педагогика фанлари', 'Санъатшунослик фанлари', 'Архитектура', 'Психология фанлари',
+          'Социология фанлари', 'Сиёсий фанлар', 'Исломшунослик фанлари',
+        ],
+        items: [
+          { org: 'Андижон давлат университети', code: 'DSc.03/2025.27.12.Tar.07.01', fields: ['Тарих фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'DSc.03/2025.27.12.Tar.08.01', fields: ['Тарих фанлари'] },
+          { org: 'Қарши давлат университети', code: 'DSc.03/2025.27.12.Tar.11.01', fields: ['Тарих фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'DSc.03/2025.27.12.Tar.04.04', fields: ['Тарих фанлари'] },
+          { org: 'Миллий археология маркази (Антропология институти)', code: 'DSc.05/2025.27.12.Tar.04.01', fields: ['Тарих фанлари'] },
+          { org: 'Низомий номидаги Ўзбекистон миллий педагогика университети', code: 'DSc.01/2025.27.12.Tar.03.01', fields: ['Тарих фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.Tar.09.01', fields: ['Тарих фанлари'] },
+          { org: 'Тарих институти', code: 'DSc.05/2025.27.12.Tar.05.01', fields: ['Тарих фанлари'] },
+          { org: 'Термиз давлат университети', code: 'PhD.03/2025.27.12.Tar.12.01', fields: ['Тарих фанлари'] },
+          { org: 'Термиз иқтисодиёт ва сервис университети', code: 'PhD.03/2025.27.12.Tar.13.01', fields: ['Тарих фанлари'] },
+          { org: 'Тошкент давлат шарқшунослик университети', code: 'DSc.03/2025.27.12.Tar.05.01', fields: ['Тарих фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.Tar.01.01', fields: ['Тарих фанлари'] },
+          { org: 'Ўзбекистон тарихи давлат музейи', code: 'PhD.05/2025.27.12.Tar.07.01', fields: ['Тарих фанлари'] },
+          { org: 'Урганч давлат университети', code: 'DSc.03/2025.27.12.Tar.06.01', fields: ['Тарих фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'PhD.03/2025.27.12.Tar.10.01', fields: ['Тарих фанлари'] },
+          { org: 'Шарқшунослик институти', code: 'DSc.05/2025.27.12.Tar.06.01', fields: ['Тарих фанлари'] },
+          { org: 'Я. Ғуломов номидаги Самарқанд археология институти', code: 'DSc.13/2025.27.12.Tar.02.01', fields: ['Тарих фанлари'] },
+          { org: '“Ипак йўли” туризм ва маданий мерос халқаро университети', code: 'DSc.22/2025.27.12.I.01.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: '«Alfraganus University» НОТТ', code: 'PhD.03/2025.27.12.I.31.03', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Андижон давлат университети', code: 'DSc.03/2025.27.12.I.07.02', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Андижон қишлоқ хўжалиги ва агротехнологиялар институти', code: 'PhD.08/2025.27.12.I.03.03', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Бизнес ва тадбиркорлик олий мактаби', code: 'DSc.16/2025.27.12.I.01.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Бухоро давлат техника университети', code: 'DSc.03/2025.27.12.I.16.06', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'DSc.03/2025.27.12.I.08.03', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Г.В.Плеханов номидаги Россия иқтисодиёт университетининг Тошкент шаҳридаги филиали', code: 'DSc.03/2025.27.12.I.24.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Давлат сиёсати ва бошқаруви академияси', code: 'DSc.04/2025.27.12.I.01.03', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Кадрлар малакасини ошириш ва статистик тадқиқотлар институти', code: 'DSc.23/2025.27.12.I.01.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Қарши давлат университети', code: 'DSc.03/2025.27.12.I.11.03', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.I.04.12', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Қўқон университети', code: 'PhD.03/2025.27.12.I.25.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Макроиқтисодий ва ҳудудий тадқиқотлар институти', code: 'DSc.16/2025.27.12.I.02.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'PhD.03/2025.27.12.I.15.07', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Самарқанд агроинновациялар ва тадқиқотлар институти', code: 'DSc.08/2025.27.12.I.07.02', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Самарқанд иқтисодиёт ва сервис институти', code: 'DSc.03/2025.27.12.I.27.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Сингапур менежментни ривожлантириш институти', code: 'DSc.03/2025.27.12.I.44.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Термиз давлат университети', code: 'PhD.03/2025.27.12.I.12.02', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат иқтисодиёт университети', code: 'DSc.03/2025.27.12.I.23.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат иқтисодиёт университети', code: 'DSc.03/2025.27.12.I.23.02', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат иқтисодиёт университети', code: 'DSc.03/2025.27.12.I.23.03', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат иқтисодиёт университети', code: 'DSc.03/2025.27.12.I.23.04', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат иқтисодиёт университети', code: 'DSc.03/2025.27.12.I.23.05', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат техника университети', code: 'DSc.03/2025.27.12.I.02.05', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'DSc.10/2025.27.12.I.01.09', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент Кимё халқаро университети', code: 'DSc.03/2025.27.12.I.29.02', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент тўқимачилик ва енгил саноат институти', code: 'PhD.03/2025.27.12.I.21.02', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент халқаро университети', code: 'DSc.03/2025.27.12.I.30.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Тошкент шаҳридаги Халқаро Вестминстер университети', code: 'DSc.03/2025.27.12.I.28.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Туризмни ривожлантириш илмий-тадқиқот институти', code: 'PhD.22/2025.27.12.I.02.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.I.01.10', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Урганч давлат университети', code: 'DSc.03/2025.27.12.I.06.04', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Фарғона давлат техника университети', code: 'DSc.03/2025.27.12.I.19.05', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Халқаро қишлоқ хўжалиги университети', code: 'PhD.08/2025.27.12.I.15.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Халқаро Нордик университети', code: 'DSc.03/2025.27.12.I.26.01', fields: ['Иқтисодиёт фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'DSc.03/2025.27.12.F.08.02', fields: ['Фалсафа фанлари'] },
+          { org: 'Наманган давлат университети', code: 'PhD.03/2025.27.12.F.22.01', fields: ['Фалсафа фанлари'] },
+          { org: 'Республика Маънавият ва маърифат маркази Ижтимоий-маънавий тадқиқотлар институти', code: 'DSc.21/2025.27.12.F.01.01', fields: ['Фалсафа фанлари'] },
+          { org: 'Самарқанд давлат педагогика институти', code: 'DSc.01/2025.27.12.F.10.02', fields: ['Фалсафа фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.F.01.07', fields: ['Фалсафа фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.F.01.08', fields: ['Фалсафа фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'PhD.03/2025.27.12.F.10.02', fields: ['Фалсафа фанлари'] },
+          { org: '«Alfraganus University» НОТТ', code: 'PhD.03/2025.27.12.Fil.31.02', fields: ['Филология фанлари'] },
+          { org: 'Андижон давлат университети', code: 'DSc.03/2025.27.12.Fil.07.03', fields: ['Филология фанлари'] },
+          { org: 'Андижон давлат чeт тиллари институти', code: 'DSc.03/2025.27.12.Fil.32.02', fields: ['Филология фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'DSc.03/2025.27.12.Fil.08.07', fields: ['Филология фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'DSc.03/2025.27.12.Fil.08.08', fields: ['Филология фанлари'] },
+          { org: 'Гулистон давлат университети', code: 'PhD.03/2025.27.12.Fil.38.01', fields: ['Филология фанлари'] },
+          { org: 'Жиззах давлат педагогика университети', code: 'PhD.01/2025.27.12.Fil.06.02', fields: ['Филология фанлари'] },
+          { org: 'Қарши давлат университети', code: 'DSc.03/2025.27.12.Fil.11.05', fields: ['Филология фанлари'] },
+          { org: 'Қорақалпоқ гуманитар фанлар ИТИ', code: 'DSc.05/2025.27.12.Fil.16.01', fields: ['Филология фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'DSc.03/2025.27.12.Fil.04.06', fields: ['Филология фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.Fil.04.07', fields: ['Филология фанлари'] },
+          { org: 'Қўқон давлат унверситети', code: 'PhD.03/2025.27.12.Fil.34.02', fields: ['Филология фанлари'] },
+          { org: 'Қўқон университети', code: 'PhD.03/2025.27.12.Fil.25.03', fields: ['Филология фанлари'] },
+          { org: 'Навоий давлат университети', code: 'DSc.03/2025.27.12.Fil.40.01', fields: ['Филология фанлари'] },
+          { org: 'Наманган давлат университети', code: 'PhD.03/2025.27.12.Fil.22.03', fields: ['Филология фанлари'] },
+          { org: 'Наманган давлат университети', code: 'PhD.03/2025.27.12.Fil.22.04', fields: ['Филология фанлари'] },
+          { org: 'Наманган давлат чет тиллари институти', code: 'PhD.03/2025.27.12.Fil.35.02', fields: ['Филология фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.Fil.09.07', fields: ['Филология фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.Fil.09.08', fields: ['Филология фанлари'] },
+          { org: 'Самарқанд давлат чет тиллар институти', code: 'PhD.03/2025.27.12.Fil.37.02', fields: ['Филология фанлари'] },
+          { org: 'Термиз давлат университети', code: 'PhD.03/2025.27.12.Fil.12.04', fields: ['Филология фанлари'] },
+          { org: 'Термиз иқтисодиёт ва сервис университети', code: 'PhD.03/2025.27.12.Fil.13.02', fields: ['Филология фанлари'] },
+          { org: 'Тошкент давлат ўзбек тили ва адабиёти университети', code: 'DSc.03/2025.27.12.Fil.41.01', fields: ['Филология фанлари'] },
+          { org: 'Тошкент давлат шарқшунослик университети', code: 'DSc.03/2025.27.12.Fil.05.03', fields: ['Филология фанлари'] },
+          { org: 'Турон университети (Қарши)', code: 'PhD.03/2025.27.12.Fil.39.01', fields: ['Филология фанлари'] },
+          { org: 'Ўзбек тили, адабиёти ва фольклори институти', code: 'DSc.05/2025.27.12.Fil.15.01', fields: ['Филология фанлари'] },
+          { org: 'Ўзбек тили, адабиёти ва фольклори институти', code: 'DSc.05/2025.27.12.Fil.15.02', fields: ['Филология фанлари'] },
+          { org: 'Ўзбек тили, адабиёти ва фольклори институти', code: 'DSc.05/2025.27.12.Fil.15.03', fields: ['Филология фанлари'] },
+          { org: 'Ўзбекистон журналистика ва оммавий коммуникациялар университети', code: 'DSc.03/2025.27.12.Fil.03.01', fields: ['Филология фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.Fil.01.11', fields: ['Филология фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.Fil.01.12', fields: ['Филология фанлари'] },
+          { org: 'Урганч давлат университети', code: 'PhD.03/2025.27.12.Fil.06.05', fields: ['Филология фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'DSc.03/2025.27.12.Fil.10.05', fields: ['Филология фанлари'] },
+          { org: 'Инсон ҳуқуқлари бўйича Ўзбекистон Республикаси Миллий маркази', code: 'DSc.26/2025.27.12.Yu/S.01.01', fields: ['Юридик фанлар', 'Социология фанлари'] },
+          { org: 'Жамоат хавфсизлиги университети', code: 'DSc.25/2025.27.12.Yu.01.01', fields: ['Юридик фанлар'] },
+          { org: 'Жамоат хавфсизлиги университети', code: 'DSc.25/2025.27.12.Yu.01.02', fields: ['Юридик фанлар'] },
+          { org: 'Жаҳон иқтисодиёти ва дипломатия университети', code: 'DSc.14/2025.27.12.Yu.01.01', fields: ['Юридик фанлар'] },
+          { org: 'Ички ишлар вазирлиги академияси', code: 'DSc.20/2025.27.12.Yu.02.02', fields: ['Юридик фанлар'] },
+          { org: 'Ички ишлар вазирлиги академияси', code: 'DSc.20/2025.27.12.Yu.02.01', fields: ['Юридик фанлар'] },
+          { org: 'Ички ишлар вазирлиги Малака ошириш институти', code: 'PhD.20/2025.27.12.Yu.01.02', fields: ['Юридик фанлар'] },
+          { org: 'Криминология тадқиқот институти', code: 'DSc.20/2025.27.12.Yu.03.01', fields: ['Юридик фанлар'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.Yu.04.05', fields: ['Юридик фанлар'] },
+          { org: 'Судьялар олий кенгаши Одил судлов академияси', code: 'DSc.27/2025.27.12.Yu.01.01', fields: ['Юридик фанлар'] },
+          { org: 'Судьялар олий кенгаши Одил судлов академияси', code: 'PhD.27/2025.27.12.Yu.01.02', fields: ['Юридик фанлар'] },
+          { org: 'Тошкент давлат юридик университети', code: 'DSc.07/2025.05.12.Yu.01.01', fields: ['Юридик фанлар'] },
+          { org: 'Тошкент давлат юридик университети', code: 'DSc.07/2025.27.12.Yu.01.02', fields: ['Юридик фанлар'] },
+          { org: 'Тошкент давлат юридик университети', code: 'DSc.07/2025.27.12.Yu.01.03', fields: ['Юридик фанлар'] },
+          { org: 'Тошкент давлат юридик университети', code: 'DSc.07/2025.27.12.Yu.01.04', fields: ['Юридик фанлар'] },
+          { org: 'Х.Сулаймонова номидаги Республика суд экспертизаси маркази', code: 'DSc.07/2025.27.12.Yu.03.01', fields: ['Юридик фанлар'] },
+          { org: 'Ҳуқуқни муҳофаза қилиш Академияси', code: 'DSc.24/2025.27.12.Yu.01.01', fields: ['Юридик фанлар'] },
+          { org: 'Юристлар малакасини ошириш маркази', code: 'DSc.07/2025.27.12.Yu.02.01', fields: ['Юридик фанлар'] },
+          { org: '“Оила ва гендер” ИТИ', code: 'PhD.29/2025.27.12.Ped.01.01', fields: ['Педагогика фанлари'] },
+          { org: '«Alfraganus University» НОТТ', code: 'PhD.03/2025.27.12.Ped.31.01', fields: ['Педагогика фанлари'] },
+          { org: 'А.Авлоний номидаги педагогик маҳорат миллий институти', code: 'DSc.01/2025.27.12.Ped.01.01', fields: ['Педагогика фанлари'] },
+          { org: 'Андижон давлат педагогика институти', code: 'PhD.01/2025.27.12.Ped.05.01', fields: ['Педагогика фанлари'] },
+          { org: 'Андижон давлат чeт тиллари институти', code: 'PhD.03/2025.27.12.Ped.32.01', fields: ['Педагогика фанлари'] },
+          { org: 'Бухоро давлат педагогика институти', code: 'DSc.01/2025.27.12.Ped.13.01', fields: ['Педагогика фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'PhD.03/2025.27.12.Ped.08.04', fields: ['Педагогика фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'PhD.03/2025.27.12.Ped.08.05', fields: ['Педагогика фанлари'] },
+          { org: 'Жиззах давлат педагогика университети', code: 'PhD.01/2025.27.12.Ped.06.01', fields: ['Педагогика фанлари'] },
+          { org: 'Жисмоний тарбия ва спорт илмий тадқиқотлар институти', code: 'DSc.28/2025.27.12.Ped.01.01', fields: ['Педагогика фанлари'] },
+          { org: 'Касбий таълимни ривожлантириш институти', code: 'DSc.02/2025.27.12.Ped.01.01', fields: ['Педагогика фанлари'] },
+          { org: 'Қарши давлат университети', code: 'PhD.03/2025.27.12.Ped.11.04', fields: ['Педагогика фанлари'] },
+          { org: 'Қори Ниёзий номидаги Тарбия педагогикаси миллий институти', code: 'DSc.01/2025.27.12.Ped.02.01', fields: ['Педагогика фанлари'] },
+          { org: 'Қори Ниёзий номидаги Тарбия педагогикаси миллий институти', code: 'DSc.01/2025.27.12.Ped.02.02', fields: ['Педагогика фанлари'] },
+          { org: 'Қўқон давлат унверситети', code: 'PhD.03/2025.27.12.Ped.34.01', fields: ['Педагогика фанлари'] },
+          { org: 'Қўқон университети', code: 'PhD.03/2025.27.12.Ped.25.02', fields: ['Педагогика фанлари'] },
+          { org: 'Мактабгача таълим ташкилотлари директор ва мутахассисларини қайта тайёрлаш ва уларнинг малакасини ошириш институти', code: 'PhD.01/2025.27.12.Ped.07.01', fields: ['Педагогика фанлари'] },
+          { org: 'Наманган давлат педагогика институти', code: 'PhD.01/2025.27.12.Ped.08.01', fields: ['Педагогика фанлари'] },
+          { org: 'Наманган давлат университети', code: 'PhD.03/2025.27.12.Ped.22.02', fields: ['Педагогика фанлари'] },
+          { org: 'Наманган давлат чет тиллари институти', code: 'PhD.03/2025.27.12.Ped.35.01', fields: ['Педагогика фанлари'] },
+          { org: 'Низомий номидаги Ўзбекистон миллий педагогика университети', code: 'DSc.01/2025.27.12.Ped.03.03', fields: ['Педагогика фанлари'] },
+          { org: 'Низомий номидаги Ўзбекистон миллий педагогика университети', code: 'DSc.01/2025.27.12.Ped.03.04', fields: ['Педагогика фанлари'] },
+          { org: 'Низомий номидаги Ўзбекистон миллий педагогика университети', code: 'DSc.01/2025.27.12.Ped.03.05', fields: ['Педагогика фанлари'] },
+          { org: 'Нукус давлат педагогика институти', code: 'DSc.01/2025.27.12.Ped.09.01', fields: ['Педагогика фанлари'] },
+          { org: 'Олий таълим тизими кадрларини қайта тайёрлаш ва уларнинг малакасини ошириш институти', code: 'PhD.03/2025.27.12.Ped.33.01', fields: ['Педагогика фанлари'] },
+          { org: 'Ориентал университети', code: 'PhD.03/2025.27.12.Ped.36.01', fields: ['Педагогика фанлари'] },
+          { org: 'Самарқанд давлат педагогика институти', code: 'PhD.01/2025.27.12.Ped.10.01', fields: ['Педагогика фанлари'] },
+          { org: 'Самарқанд давлат чет тиллар институти', code: 'PhD.03/2025.27.12.Ped.37.01', fields: ['Педагогика фанлари'] },
+          { org: 'Термиз давлат педагогика институти', code: 'PhD.01/2025.27.12.Ped.11.01', fields: ['Педагогика фанлари'] },
+          { org: 'Термиз давлат университети', code: 'PhD.03/2025.27.12.Ped.12.03', fields: ['Педагогика фанлари'] },
+          { org: 'Ўзбекистон давлат жисмоний тарбия ва спорт университети', code: 'DSc.28/2025.27.12.Ped.02.01', fields: ['Педагогика фанлари'] },
+          { org: 'Урганч давлат педагогика институти', code: 'PhD.01/2025.27.12.Ped.12.01', fields: ['Педагогика фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'PhD.03/2025.27.12.Ped.10.03', fields: ['Педагогика фанлари'] },
+          { org: 'Чирчиқ давлат педагогика университети', code: 'DSc.01/2025.27.12.Ped.04.02', fields: ['Педагогика фанлари'] },
+          { org: 'Чирчиқ давлат педагогика университети', code: 'PhD.01/2025.27.12.Ped.04.03', fields: ['Педагогика фанлари'] },
+          { org: 'Миллий рассомлик ва дизайн институти', code: 'PhD.12/2025.27.12.San.01.01', fields: ['Санъатшунослик фанлари'] },
+          { org: 'Ўзбекистон давлат консерваторияси', code: 'PhD.11/2025.27.12.San.01.01', fields: ['Санъатшунослик фанлари'] },
+          { org: 'Ўзбекистон давлат санъат ва маданият институти', code: 'PhD.11/2025.27.12.San.02.01', fields: ['Санъатшунослик фанлари'] },
+          { org: 'Ўзбекистон давлат санъат музейи', code: 'PhD.13/2025.27.12.San.01.01', fields: ['Санъатшунослик фанлари'] },
+          { org: 'Юнус Ражабий номидаги Ўзбек миллий мусиқа санъати институти', code: 'PhD.11/2025.27.12.San.03.01', fields: ['Санъатшунослик фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.A.04.01', fields: ['Архитектура'] },
+          { org: 'Бухоро давлат университети', code: 'DSc.03/2025.27.12.P.08.10', fields: ['Психология фанлари'] },
+          { org: 'Бухоро халқаро университети', code: 'PhD.03/2025.27.12.P.43.01', fields: ['Психология фанлари'] },
+          { org: 'Низомий номидаги Ўзбекистон миллий педагогика университети', code: 'DSc.01/2025.27.12.P.03.02', fields: ['Психология фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'PhD.03/2025.27.12.P.01.18', fields: ['Психология фанлари'] },
+          { org: 'Давлат сиёсати ва бошқаруви академияси', code: 'DSc.04/2025.27.12.S.01.02', fields: ['Социология фанлари'] },
+          { org: 'Давлат сиёсати ва бошқаруви академияси', code: 'DSc.04/2025.27.12.Ss.01.01', fields: ['Сиёсий фанлар'] },
+          { org: 'Ички ишлар вазирлиги Малака ошириш институти', code: 'DSc.20/2025.27.12.Ss.01.01', fields: ['Сиёсий фанлар'] },
+          { org: 'Санъатшунослик институти', code: 'DSc.05/2025.27.12.San.03.01', fields: ['Сиёсий фанлар'] },
+          { org: 'Тошкент давлат шарқшунослик университети', code: 'DSc.03/2025.27.12.Ss.05.02', fields: ['Сиёсий фанлар'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.Ss.01.09', fields: ['Сиёсий фанлар'] },
+          { org: 'Ўзбекистон халқаро исломшунослик академияси', code: 'DSc.15/2025.27.12.Isl/Tar.01.01', fields: ['Исломшунослик фанлари', 'Тарих фанлари'] },
+          { org: 'Ўзбекистондаги Ислом цивилизацияси маркази', code: 'DSc.16/2025.27.12.Isl/Tar.03.01', fields: ['Исломшунослик фанлари', 'Тарих фанлари'] },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/72 (27.04.2019; asl matn kirill yozuvida)
+  'matbuot-xizmati-bilan-boglanish': {
+    oakId: 72,
+    section: 'Axborot xizmati',
+    title: 'Matbuot xizmati bilan bog‘lanish',
+    description:
+      'O‘zbekiston Respublikasi OAK matbuot xizmati bilan bog‘lanish: matbuot kotibi, qabul kunlari va vaqti, telefon va elektron pochta.',
+    updated: '27.04.2019',
+    plain: true,
+    lead: 'Ўзбекистон Республикаси Олий таълим, фан ва инновациялар вазирлиги ҳузуридаги Олий аттестация комиссияси раисининг ахборот сиёсати масалалари бўйича маслаҳатчиси - матбуот котиби:',
+    blocks: [
+      {
+        type: 'leaders',
+        title: 'Matbuot xizmati',
+        items: [
+          {
+            featured: true,
+            name: 'Жовлиев Баходир Хасанович',
+            position: 'ОАК раисининг ахборот сиёсати масалалари бўйича маслаҳатчиси - матбуот котиби',
+            photo: '/leaders/jovliev.jpg',
+            phone: '(+99871) 233-78-05',
+            phoneHref: 'tel:+998712337805',
+            email: ['info@oak.uz', 'oak@exat.uz'],
+            reception: 'Сешанба, жума 10:00-17:00',
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/73
+  'murojaatlar-bilan-ishlash': {
+    oakId: 73,
+    section: 'Axborot xizmati',
+    title: 'Murojaatlar bilan ishlash',
+    heading: 'Жисмоний ва юридик шахслар мурожаатлари билан ишлаш',
+    description:
+      'OAKga jismoniy va yuridik shaxslar murojaati: yagona telefon va ishonch telefoni raqamlari, rahbariyat qabul jadvali, murojaatlar statistikasi va huquqiy asoslar.',
+    updated: '27.04.2019',
+    blocks: [
+      {
+        type: 'hotlines',
+        icon: 'phone',
+        title: 'Мурожаатларни қабул қилиш',
+        items: [
+          {
+            icon: 'phone',
+            label: 'Жисмоний ва юридик шахслар мурожаатларини қабул қилиш телефон рақами (Қабулхона)',
+            phone: '(+99895) 146-28-83',
+          },
+          {
+            icon: 'phone',
+            label: 'Ўзбекистон Республикаси ОАК Ягона телефон рақами',
+            phone: '(+99871) 200-02-07',
+            hours: 'Ишлаш вақти: 10:00 – 19:00',
+            file: {
+              href: '/files/yagona-telefon-reglamenti.pdf',
+              title: 'Ўзбекистон Республикаси ОАК "Ягона телефони"га фуқаролардан келиб тушган мурожаатларини қабул қилиш, расмийлаштириш ва ижроси тўғрисидаги Регламент',
+            },
+          },
+          {
+            icon: 'shield',
+            accent: true,
+            label: 'Ўзбекистон Республикаси ОАК "Ишонч телефони" рақами',
+            phone: '(+99895) 193-11-43',
+            hours: 'Ишлаш вақти: 10:00 – 19:00',
+            file: {
+              href: '/files/ishonch-telefoni-reglamenti.pdf',
+              title: 'Ўзбекистон Республикаси ОАК "Ишонч телефони"га фуқаролардан келиб тушган мурожаатларини қабул қилиш, расмийлаштириш ва ижроси тўғрисидаги Регламент',
+            },
+          },
+          {
+            icon: 'mail',
+            label: 'e-mail',
+            email: ['info@oak.uz', 'oak@exat.uz'],
+          },
+        ],
+      },
+      {
+        type: 'schedule',
+        icon: 'calendar',
+        title: 'Ўзбекистон Республикаси Олий аттестация комиссияси раҳбарияти томонидан жисмоний ва юридик шахсларни қабул қилиш жадвали',
+        leadersLabel: 'Қабулга масъул раҳбар',
+        leaders: [
+          { name: 'А.Юсупов', role: 'ОАК раиси' },
+          { name: 'А.Шермухамедов', role: 'ОАК бош илмий котиби' },
+        ],
+        timeLabel: 'Қабул қилиш вақти',
+        time: 'Ҳар куни 10:00 – 17:00',
+        dayLabel: 'Қабул қилиш куни',
+        staffLabel: 'Қабулни ташкил қилишга масъул ходимлар',
+        rows: [
+          { day: 'Душанба', who: [{ name: 'С.Зулунов' }] },
+          { day: 'Сешанба', who: [{ name: 'А.Хўжакулов', role: 'Бош инспектор' }] },
+          { day: 'Чоршанба', who: [{ name: 'А.Зуфаров', role: 'Бош инспектор' }] },
+          { day: 'Пайшанба', who: [{ name: 'Ю.Юлдашов', role: 'Бош инспектор' }] },
+          { day: 'Жума', who: [{ name: 'З.Таджиходжаев' }, { name: 'О.Махманов' }] },
+        ],
+        note: 'Ўзбекистон Республикаси Олий аттестация комиссиясида (ОАК) жисмоний ва юридик шахсларни қабул қилиш ОАК биносида раҳбарият томонидан тасдиқланган жадвал асосида ташкил этилади.',
+      },
+      {
+        type: 'stats',
+        icon: 'chart',
+        title: 'Статистика',
+        groups: [
+          {
+            title: 'Мурожаатлар статистикаси',
+            rows: [
+              ['ЖАМИ', 140],
+              ['Жараёнда', 0],
+              ['Муддати ўтказилганлари', 0],
+              ['Рад этилганлари', 0],
+              ['Кўриб чиқилганлари', 140],
+              ['Муддати ўтказилиб кўриб чиқилганлари', 0],
+            ],
+          },
+          {
+            title: 'Ишонч телефонига келиб тушган мурожаатлар статистикаси',
+            rows: [
+              ['ЖАМИ', 0],
+              ['Жараёнда', 0],
+              ['Муддати ўтказилганлари', 0],
+              ['Рад этилганлари', 0],
+              ['Кўриб чиқилганлари', 0],
+              ['Муддати ўтказилиб кўриб чиқилганлари', 0],
+            ],
+          },
+        ],
+      },
+      {
+        type: 'contacts',
+        icon: 'users',
+        title: 'Масъул ходимлар',
+        items: [
+          {
+            title: 'Ўзбекистон Республикаси ОАК девонхонаси',
+            name: 'Қорабоев Муслим',
+            hours: 'Қабул кунлари ва вақти: Душанба - жума 10:00-19:00',
+            phones: [
+              { value: '(+99895) 146-28-83' },
+              { value: '(+99895) 193-11-43', note: 'ОАК ишонч телефон рақами, Душанба - жума 10:00-19:00' },
+            ],
+            email: ['info@oak.uz', 'oak@exat.uz'],
+          },
+          {
+            title: 'Ўзбекистон Республикаси ОАК расмий веб-сайтига ахборотларни жойлаштириш ва ўзгартиришлар киритиш бўйича масъул ходим',
+            phones: [{ value: '(+99895) 193-11-43' }],
+            email: ['stat@oak.uz'],
+          },
+        ],
+      },
+      {
+        type: 'docs',
+        icon: 'book',
+        title: 'Ҳуқуқий асос',
+        lead: 'Мурожаатлар қуйидаги ҳужжатлар асосида кўриб чиқилади ва тақдим этилади:',
+        items: [
+          {
+            kind: 'Qonun',
+            title: '"Жисмоний ва юридик шахсларнинг мурожаатлари тўғрисида"ги Ўзбекистон Республикасининг Қонуни, 2017 йил 11 сентябрь, ЎРҚ-445-сон',
+            href: 'https://lex.uz/docs/3336169',
+          },
+          {
+            kind: 'Qonun',
+            title: 'Ўзбекистон Республикасининг "Ахборот эркинлиги принциплари ва кафолатлари тўғрисида"ги Қонуни',
+            href: 'https://lex.uz/docs/52268',
+          },
+          {
+            kind: 'Qonun',
+            title: 'Ўзбекистон Республикасининг "Ахборот олиш кафолатлари ва эркинлиги тўғрисида"ги Қонуни',
+            href: 'https://lex.uz/docs/1319',
+          },
+          {
+            kind: 'Tartib',
+            title: 'ОАКда таклиф, ариза ва шикоятларни кўриб чиқиш тартиби',
+            href: '/files/murojaatlarni-korib-chiqish-tartibi.pdf',
+            pdf: true,
+          },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/25537 (30.10.2025; asl matn kirill yozuvida, o'zgartirilmagan)
+  'veb-saytni-yuritish': {
+    oakId: 25537,
+    section: 'Axborot xizmati',
+    title: 'Veb-saytni yuritish',
+    description:
+      'OAK rasmiy veb-saytini yuritish uchun mas’ul shaxslar: matbuot kotibi va veb-saytga ma’lumotlarni joylashtirish uchun mas’ul xodim, telefon va elektron pochta.',
+    updated: '30.10.2025',
+    plain: true,
+    lead: 'Расмий веб-сайтга ахборотларни жойлаштириш ва янгилаш бўйича масъул шахслар:',
+    blocks: [
+      {
+        type: 'leaders',
+        title: 'Mas’ul shaxslar',
+        items: [
+          {
+            featured: true,
+            name: 'Жовлиев Баходир Хасанович',
+            position:
+              'Ўзбекистон Республикаси Олий таълим, фан ва инновациялар вазирлиги ҳузуридаги Олий аттестация комиссияси раисининг ахборот сиёсати масалалари бўйича маслаҳатчиси - матбуот котиби',
+            photo: '/leaders/jovliev.jpg',
+            phone: ['(+99895) 193-11-43', '(+99871) 233-78-05'],
+            email: ['info@oak.uz', 'oak@exat.uz'],
+          },
+          {
+            name: 'Маҳманов Ориф',
+            position: 'Расмий веб-сайтга ахборотларни жойлаштириш ва янгилаш учун масъул шахс',
+            phone: '(+99895) 193-11-43',
+            email: ['info@oak.uz', 'oak@exat.uz'],
+          },
+        ],
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/63 (24.04.2019; asl matn kirill yozuvida, o'zgartirilmagan).
+  // PDF nusxasi public/files/ ga ko'chirilgan (asli: oak.uz/userfiles/files/Akkreditaciyadan_otkazish.pdf).
+  'oav-vakillarini-akkreditatsiya-qilish': {
+    oakId: 63,
+    section: 'Axborot xizmati',
+    title: 'OAV vakillarini akkreditatsiya qilish',
+    description:
+      'OAKda ommaviy axborot vositalari vakillarini akkreditatsiyadan o‘tkazish tartibi to‘g‘risidagi Nizom: buyurtmanoma, attestatsiya, guvohnoma, muxbirlarning huquq va majburiyatlari.',
+    updated: '24.04.2019',
+    plain: true,
+    blocks: [
+      {
+        type: 'regulation',
+        kind: 'Низом',
+        title:
+          'Ўзбекистон Республикаси Олий аттестация комиссиясида аккредитациядан ўтказилаётган оммавий ахборот воситалари вакилларини аккредитациядан ўтказиш тартиби тўғрисидаги НИЗОМ',
+        approved: 'Ўзбекистон Республикаси ОАК Раёсатининг 2018 йил 30 майдаги 253/8-сон қарори билан тасдиқланган',
+        facts: [
+          { icon: 'clock', value: '1 ой', label: 'буюртманомани кўриб чиқиш' },
+          { icon: 'award', value: '2 йил', label: 'гувоҳноманинг амал қилиш муддати' },
+          { icon: 'calendar', value: '1 ой олдин', label: 'янги муддатга буюртманома' },
+        ],
+        file: { title: 'Akkreditaciyadan_otkazish.pdf', meta: '149 Kb', href: '/files/akkreditatsiya-nizomi.pdf' },
+        chapters: [
+          {
+            n: 'I',
+            title: 'Умумий қоидалар',
+            items: [
+              ['Ўзбекистон Республикаси Олий аттестация комиссияси (ОАК) фаолиятини ўз вақтида ва холисона ёритиш учун зарур шарт-шароитлар яратиш мақсадида Ўзбекистон Республикаси оммавий ахборот воситалари вакиллари аккредитация қилинади.'],
+              ['Оммавий ахборот воситаларининг аккредитация қилинган вакилларининг (кейинги ўринларда "мухбирлар" деб аталади) ҳуқуқий мақоми ва касб фаолияти принциплари Ўзбекистон Республикаси Конституцияси, “Оммавий ахборот воситалари тўғрисида”, “Ахборот эркинлиги принциплари ва кафолатлари тўғрисида”ги Ўзбекистон Республикаси қонунлари, мазкур Низом ҳамда аккредитация қиладиган органларнинг низомлари билан белгиланади.'],
+            ],
+          },
+          {
+            n: 'II',
+            title: 'Аккредитация қилишнинг асосий тушунчалари ва принциплари',
+            items: [
+              [
+                'Мазкур Низомда қуйидаги тушунчалардан фойдаланилади:',
+                {
+                  dl: [
+                    ['мухбир', 'меҳнат шартномалари ва бошқа шартномавий муносабатлар асосида оммавий ахборот воситалари таҳририятлари учун хабарлар ва материалларни қидириш, тўплаш, қайта ишлаш ва тайёрлаш касби билан шуғулланадиган жисмоний шахс;'],
+                    ['аккредитация', 'мухбирнинг ваколатларини ОАК томонидан эътироф этиш тартиботи бўлиб, унинг натижаларига кўра ОАК фаолиятини оммавий ахборот воситаларида ёритиш учун оммавий ахборот воситаси (кейинги ўринларда “таҳририят” деб аталади) вакилининг ўз соҳасини билишини тасдиқловчи аккредитация қилиш тўғрисидаги гувоҳномани беради;'],
+                    ['аккредитация қилувчи орган', 'аккредитация тартиботини ташкил этадиган, аккредитацияни ўтказадиган Ўзбекистон Республикаси Олий аттестация комиссияси.'],
+                  ],
+                },
+              ],
+              [
+                'Аккредитация уни ўтказишга жалб этилган мутахассисларнинг ўз ишини пухта билиши ва мухбирларнинг мустақиллиги принципларига асосланади.',
+                'Аккредитацияни ўтказишда ўз ишини пухта билиш кадрларни тегишли равишда танлаш, аккредитация тартиботида қатнашадиган экспертларни тайёрлаш тизими ва, зарурият бўлганда, билимларнинг алоҳида соҳалари бўйича мутахассисларни жалб этиш йўли билан таъминланади.',
+              ],
+              ['Мухбирнинг аккредитация қилинишида унинг ўз ишини пухта билишини аниқлаш мезони ОАК ва оммавий ахборот воситалари вакили фаолиятининг ўзига хослиги ҳисобга олинган ҳолда, ОАКнинг норматив ҳужжатлари билан белгиланади.'],
+              ['ОАК ҳузурида ўз мухбирини аккредитация қилиш ҳуқуқига расмий равишда рўйхатдан ўтказилган оммавий ахборот воситалари эгадир.'],
+            ],
+          },
+          {
+            n: 'III',
+            title: 'Мухбирларни аккредитация қилиш',
+            items: [
+              ['ОАК ҳузурида оммавий ахборот воситаси мухбирини аккредитация қилиш учун таҳририят ўзининг расмий бланкасида бош муҳаррирининг имзоси қўйилган, муҳр билан тасдиқланган буюртманома тақдим этади.'],
+              [
+                'Таҳририятнинг буюртманомасида қуйидагилар кўрсатилиши керак:',
+                {
+                  ul: [
+                    'оммавий ахборот воситасининг номи ва тури;',
+                    'ихтисослашуви;',
+                    'тарқалиш ҳудуди;',
+                    'электрон почта манзили;',
+                    'таҳририятнинг телефонлари ва факслари рақамлари;',
+                    'аккредитацияга тақдим этилган мухбирнинг фамилияси, исми ва отасининг исми;',
+                    'касб вазифаларини бажариш учун ушбу мухбир ўзи билан бирга олиб юриши зарур бўлган аппаратлар.',
+                  ],
+                },
+                'Буюртманомага батафсил маълумотлар (мухбирнинг хизмат мавқеи, паспортига оид маълумотлар, дипломи нусхаси, электрон почта манзили, телефон ва факс рақами) мавжуд бўлган маълумотнома ҳамда белгиланган шаклдаги тўртта фотосурат илова қилинади.',
+              ],
+              ['Мухбирни аккредитация қилиш тўғрисидаги буюртманома ОАК томонидан тегишли мурожаат олинган кундан бошлаб бир ой мобайнида кўриб чиқилади.'],
+              ['Аккредитация қилинадиган мухбирлар сони таҳририят томонидан ОАК билан биргаликда белгиланади.'],
+              [
+                'Аккредитация тартиботи қуйидаги асосий тадбирлардан иборат бўлади:',
+                {
+                  steps: [
+                    'буюртманомани ва тақдим этилган ҳужжатларни кўриб чиқиш;',
+                    'мухбирларни аттестациядан ўтказиш;',
+                    'аккредитация қилиш тўғрисида ёки аккредитация қилишни рад этиш тўғрисида қарор қабул қилиш, аккредитация тўғрисидаги гувоҳномани расмийлаштириш ва бериш.',
+                  ],
+                },
+              ],
+              ['Оммавий ахборот воситаси таҳририяти томонидан тақдим этилган буюртманомалар ва ҳужжатларни кўриб чиқишни ОАК тузадиган эксперт гуруҳи амалга оширади. Ҳужжатларни кўриб чиқиш натижалари ариза тушган пайтдан бошлаб ўн кун муддатда эксперт хулосаси билан расмийлаштирилади.'],
+              [
+                'Аттестацияни ОАК томонидан расмий равишда тузиладиган комиссия ўтказади. Комиссия таркиби ва аттестацияни ўтказиш муддатлари таҳририят билан келишилиши керак. Таҳририят комиссиянинг айрим аъзолари иштирок этиши ва аттестация ўтказилиши муддатлари юзасидан эътироз сабабларини асослаган ҳолда таклиф билдиришга ҳақлидир.',
+                'Комиссия аттестацияни ОАК тасдиқлаган дастурга мувофиқ ўтказади. Мухбирнинг касбий сифатлари ва лаёқатини тавсифлаш бўйича тақдим этилган ҳужжатларни кўриб чиқиш натижалари тўғрисидаги эксперт хулосаси, шунингдек экспертиза ва аттестация жараёнида олинган бошқа ахборотлар аттестация комиссиясининг қарор қабул қилиши учун асос ҳисобланади. Аттестация натижалари аттестация далолатномаси билан расмийлаштирилади.',
+              ],
+              [
+                'ОАК аттестация далолатномасини кўриб чиқиш натижалари асосида мухбирни аккредитация қилиш ёки аккредитация қилишни рад этиш тўғрисида қарор қабул қилади.',
+                'Оммавий ахборот воситалари мухбирларини аккредитация қилиш тўғрисидаги буюртманома мазкур Низомнинг 1-иловасига мувофиқ схемага биноан кўриб чиқилади.',
+              ],
+              ['Ижобий қарор чиқарилган тақдирда ОАК қарор қабул қилингандан кейин бир ҳафта муддатда мазкур Низомнинг 2-иловасига мувофиқ шакл бўйича Ўзбекистон Республикаси оммавий ахборот воситаси мухбирини аккредитация қилиш тўғрисидаги гувоҳномани расмийлаштиради ва беради.'],
+              [
+                'ОАК аккредитация қилинган мухбирга 2 йил муддатда амал қиладиган аккредитация тўғрисида гувоҳнома беради.',
+                'Аккредитация қилиш тўғрисидаги гувоҳнома ОАК реестрида рўйхатдан ўтказилган санадан бошлаб амал қилади.',
+              ],
+              ['Аккредитацияга тааллуқли барча ҳужжатлар (буюртманомалар, қарорлар, далолатномалар, аккредитация қилиш тўғрисидаги гувоҳнома ва шу кабилар) давлат тилида расмийлаштирилади.'],
+              ['ОАК Ўзбекистон Республикасининг тегишли қонунлари ёки мазкур Низом асосида журналистни аккредитация қилишни рад этиши мумкин. ОАК бундай қарорнинг сабаблари тўғрисида уч кун муддатда оммавий ахборот воситаси таҳририятини ёзма шаклда хабардор қилади.'],
+              ['Зарур ҳолларда ОАК ҳузурида вақтинчалик ёхуд доимий мухбирлик пунктлари ташкил этилиши мумкин.'],
+            ],
+          },
+          {
+            n: 'IV',
+            title: 'Аккредитация қилинган мухбирларнинг асосий ҳуқуқлари ва мажбуриятлари',
+            items: [
+              [
+                'Аккредитация қилинган мухбирлар касб фаолияти даврида Ўзбекистон Республикаси қонун ҳужжатларида назарда тутилган ҳуқуқлардан фойдаланадилар ва мажбуриятларни бажарадилар.',
+                'ОАК мухбирни мажлислар, кенгашлар ва бошқа тадбирлар тўғрисида олдиндан хабардор қилади, стенограммалар, протоколлар ва бошқа ҳужжатлар билан таъминлайди.',
+              ],
+              ['Аккредитация мухбирнинг расмий шахслар ташрифлари давридаги тадбирларда бевосита қатнашишини кафолатламайди. Ўзбекистон Республикасининг ёки хорижий давлатларнинг расмий шахслари ташрифлари вақтида мухбирларни махсус аккредитация қилиш тартиби қонун ҳужжатлари, шунингдек ушбу тадбирни тайёрлаш ва ўтказиш учун масъул хизматлар талабларига биноан белгиланади.'],
+              [
+                'Аккредитация қилинган мухбир қуйидаги ҳуқуқларга эга:',
+                {
+                  tone: 'ok',
+                  ul: [
+                    'бўлажак мажлислар, кенгашлар ва бошқа тадбирлар тўғрисида олдиндан ахборот олиш;',
+                    'ОАКнинг бинолари (хоналари) ва объектларига тегишли гувоҳнома (рухсатнома) асосида, ОАК томонидан белгиланган тартибда кириш;',
+                    'уни ОАК томонидан ўтказиладиган мажлислар, йиғилишлар, брифинглар (матбуот конференциялари) ва бошқа тадбирларда қатнашиш, ёпиқ тадбир ўтказилиши тўғрисида қарор қабул қилинган ҳоллар бундан мустасно;',
+                    'ОАКнинг масъул шахсларидан зарур ҳужжатлар ва материалларни сўраш ва олиш, кириш эркин бўлган тадбирларнинг ёзувлари билан танишиш ва улардан нусха олиш;',
+                    'ёзувлардан, матнли материаллар тайёрлашда, аккредитация қилинган оммавий ахборот воситаларининг теле-, радиодастурларида фойдаланиш;',
+                    'аудио-, видео- ёки киносуратга олиш, овоз ёзиш учун зарур бўлган техник аппаратлардан, шунингдек компьютер техникаси воситаларидан фақат ОАКнинг фаолиятини ёритиш мақсадларида фойдаланиш.',
+                  ],
+                },
+              ],
+              [
+                'Аккредитация қилинган мухбир қуйидагиларга мажбур:',
+                {
+                  tone: 'warn',
+                  ul: [
+                    'ОАКнинг биносида бўлишда унинг ички тартиб-қоидаларига ва ишларини ташкил этиш талабларига риоя қилиш;',
+                    'ўзи иштирок этаётган тадбирларнинг ўтказилишига аралашмаслик (агар тадбир матбуот учун махсус ташкил этилмаган бўлса);',
+                    'ОАКнинг фаолияти тўғрисида холисона ахборот бериш;',
+                    'махсус тадбирларни ўтказиш қоидаларига риоя қилиш;',
+                    'ОАКнинг фаолиятини оммавий ахборот воситаларида ёритиш тўғрисидаги қонун ҳужжатларига мувофиқ бошқа талабларни бажариш.',
+                  ],
+                },
+              ],
+            ],
+          },
+          {
+            n: 'V',
+            title: 'Мухбирнинг аккредитациясини тўхтатиш ва уни аккредитациядан маҳрум қилиш тартиби',
+            items: [
+              [
+                'Қуйидагилар аккредитациянинг тўхтатилиши учун асос ҳисобланади:',
+                {
+                  ul: [
+                    'мухбирнинг таҳририятдан ишдан бўшатилиши (ушбу ҳолда таҳририят бошқа вакилни аккредитация қилиш тўғрисидаги ариза билан ОАКга мурожаат қилишга ҳақлидир);',
+                    'мухбир вакили бўлган оммавий ахборот воситаси фаолиятининг тўхтатилиши;',
+                    'таҳририят раҳбарияти томонидан мухбирни ОАКнинг фаолиятини ёритишдан четлатиш тўғрисида қарор қабул қилиниши (расмий билдиришнома асосида).',
+                  ],
+                },
+              ],
+              ['Мухбир амалдаги қонун ҳужжатларини ва мазкур Низомни мунтазам равишда бузганда аккредитациядан маҳрум этилиши мумкин.'],
+              [
+                'Мухбирни аккредитациядан маҳрум этиш тўғрисидаги қарор ОАК томонидан қабул қилинади. Қарор асосланган, ёзма шаклда расмийлаштирилган, оммавий ахборот воситалари тўғрисидаги қонун ҳужжатлари билан далилланган бўлиши керак.',
+                'ОАК аккредитациядан маҳрум қилинган мухбирнинг таҳририятига қарор қабул қилинган вақтдан бошлаб беш кун муддатдан кечикмай расмий билдиришнома юборади. Бундай қарор кучга кирган вақтдан бошлаб аккредитация тўғрисидаги гувоҳнома ҳақиқий эмас деб ҳисобланади ва у таҳририят томонидан ОАКга қайтарилиши керак.',
+              ],
+            ],
+          },
+          {
+            n: 'VI',
+            title: 'Янги муддатга аккредитация қилиш',
+            items: [
+              ['Аккредитация қилинган мухбирни янги муддатга аккредитация қилиш аккредитация тўғрисидаги гувоҳноманинг амал қилиш муддати тугагандан кейин таҳририят томонидан тақдим этилган буюртманома асосида ўтказилади.'],
+              [
+                'Таҳририят ОАКга аккредитация тўғрисидаги гувоҳноманинг амал қилиш муддати тугашидан бир ой олдин буюртманома бериши керак.',
+                'Янги муддатга аккредитация қилиш аккредитация қилинган мухбирнинг олдинги аккредитацияси давридаги бенуқсон фаолиятини ҳисобга олган ҳолда соддалаштирилган тартибот бўйича амалга оширилиши мумкин.',
+              ],
+            ],
+          },
+          {
+            n: 'VII',
+            title: 'Техник ходимлар ва хизмат кўрсатувчи ходимлар',
+            items: [
+              ['Таржимонлар, телеоператорлар, фотомухбирлар, теле-, кино- ва видеоаппаратларга, алоқа воситаларига хизмат кўрсатувчи мутахассислар таҳририятнинг мухбирларга бириктирилган техник ходимлари бўлиши мумкин.'],
+              [
+                'Аккредитация қилинган мухбирлар техник ва хизмат кўрсатувчи ходимларни ишга ёллаши мумкин.',
+                'Жалб этиладиган техник ходимларнинг шахсий таркиби ОАК билан келишилади. Уларга ўз фаолиятини амалга оширишлари учун ОАК томонидан тегишли гувоҳнома берилади.',
+              ],
+              ['Аккредитация қилинган мухбирнинг техник ва хизмат кўрсатувчи ходимларига журналистлик фаолияти билан шуғулланиш тақиқланади.'],
+            ],
+          },
+          {
+            n: 'VIII',
+            title: 'Якуний қоидалар',
+            items: [
+              ['ОАК ҳузуридаги аккредитацияни амалга ошириш тартиби билан боғлиқ низоли масалалар пайдо бўлган тақдирда манфаатдор томон қонун ҳужжатларида белгиланган тартибда улар юзасидан судга шикоят қилиши мумкин.'],
+              ['ОАК ва оммавий ахборот воситаларининг мухбирлари мазкур Низом ҳамда оммавий ахборот воситалари соҳасидаги қонун ҳужжатлари талабларига риоя қилиниши учун жавоб берадилар.'],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  // oakId berilmagan: /page/18 — "Matbuot" ro'yxat manzili, /pages/18 esa "Rahbariyat".
+  // Materiallar src/data/press.js da (oak.uz/page/18 ning 7 betidan yig'ilgan).
+  matbuot: {
+    section: 'Axborot xizmati',
+    title: 'Matbuot',
+    description:
+      'Oliy attestatsiya komissiyasining matbuot materiallari: rasmiy bayonot va munosabatlar, matbuot anjumanlari, attestatsiya natijalari va OAK faoliyatiga oid maqolalar.',
+    updated: '19.07.2025',
+    plain: true,
+    blocks: [
+      {
+        type: 'press',
+        list: 18,
+        title: 'Матбуот',
+        source: 'https://oak.uz/page/18',
+      },
+    ],
+  },
+  // oakId berilmagan: /page/27 — ro'yxat manzili, /pages/27 esa "Idoraviy normativ-huquqiy hujjatlar".
+  // Materiallar src/data/press.js dagi OAV_PRESS da (oak.uz/page/27, 4 ta material).
+  'oav-oliy-oquv-yurtidan-keyingi-talim-haqida': {
+    section: 'Axborot xizmati',
+    title: 'OAV oliy o‘quv yurtidan keyingi ta’lim haqida',
+    description:
+      'Ommaviy axborot vositalarida oliy o‘quv yurtidan keyingi ta’lim va OAK faoliyati haqida e’lon qilingan materiallar: matbuot anjumanlari, uchrashuvlar va attestatsiya tizimidagi o‘zgarishlar.',
+    updated: '06.06.2019',
+    plain: true,
+    blocks: [
+      {
+        type: 'press',
+        list: 27,
+        title: 'ОАВ олий ўқув юртидан кейинги таълим ҳақида',
+        source: 'https://oak.uz/page/27',
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/35 (asl matn kirill yozuvida). Ro'yxatning o'zi PDF'da (2025-yil nashri, 168 bet).
+  // Manbadagi muqova rasmi eski nashrniki (Vazirlar Mahkamasi huzuridagi OAK davri), shuning uchun qo'yilmadi.
+  'ixtisosliklar-royxati': {
+    oakId: 35,
+    section: 'Ixtisosliklar ro‘yxati',
+    title: 'Oliy malakali ilmiy va ilmiy-pedagog kadrlar ixtisosliklari ro‘yxati',
+    description:
+      'Oliy malakali ilmiy va ilmiy-pedagog kadrlar ixtisosliklari ro‘yxati (nomenklatura): fan tarmoqlari, ixtisoslik guruhlari va ixtisosliklarning shifrlangan kompleks ro‘yxati. 2025-yil nashri, PDF.',
+    plain: true,
+    lead: 'Олий малакали илмий ва илмий-педагог кадрлар ихтисосликлари рўйхати (номенклатура) – олий малакали илмий ва илмий-педагог кадрларни мақсадли тайёрлаш, уларни аттестациядан ўтказиш, талабгорларнинг илмий даражаси ва илмий унвонларини тасдиқлаш, шунингдек муайян аттестация тадбирларини системали ташкил этиш юзасидан фан тармоқлари, ихтисослик гуруҳлари ва ихтисосликларнинг тизимли равишда шифрланган (рақамланган) комплекс рўйхати.',
+    blocks: [
+      {
+        type: 'docs',
+        icon: 'clipboard',
+        title: 'Yuklab olish',
+        items: [
+          {
+            kind: 'Nomenklatura',
+            icon: 'file',
+            title: 'Олий малакали илмий ва илмий-педагог кадрлар ихтисосликлари рўйхати (2025)',
+            href: 'https://oak.uz/userfiles/files/Ixtisosliklar_ro%27yxati_2025.pdf',
+            pdf: true,
+          },
+        ],
+      },
+    ],
+  },
+  // oakId berilmagan: /page/23 — ro'yxat manzili, /pages/:id yo'naltirishi unga tegishli emas.
+  // Materiallar src/data/press.js dagi JOURNALS_PRESS da (oak.uz/page/23, 18 ta material).
+  'ilmiy-nashrlar-royxati': {
+    section: 'Ilmiy nashrlar',
+    title: 'Ilmiy nashrlar ro‘yxati',
+    description:
+      'Dissertatsiyalar asosiy ilmiy natijalarini chop etish tavsiya etilgan ilmiy nashrlar ro‘yxati, unga kiritilgan o‘zgartirishlar va shubhali nashrlar haqidagi ma’lumotlar.',
+    updated: '03.08.2026',
+    plain: true,
+    blocks: [
+      {
+        type: 'press',
+        list: 23,
+        title: 'Илмий нашрлар',
+        source: 'https://oak.uz/page/23',
+        searchLabel: 'Ilmiy nashrlar ro‘yxatidan izlash',
+      },
+    ],
+  },
+  // oakId berilmagan: /page/9 — ro'yxat manzili, /pages/:id yo'naltirishi unga tegishli emas.
+  // Materiallar src/data/press.js dagi PRESIDIUM_PRESS da (oak.uz/page/9, 37 ta material).
+  'rayosat-majlislari': {
+    section: 'Interaktiv xizmatlar',
+    title: 'Rayosat majlislari',
+    description:
+      'Oliy attestatsiya komissiyasi Rayosati majlislari: majlislarni o‘tkazish rejalari, navbatdagi majlislar sanasi va kun tartibidagi masalalar.',
+    updated: '05.01.2026',
+    plain: true,
+    blocks: [
+      {
+        type: 'press',
+        list: 9,
+        title: 'Раёсат мажлислари',
+        source: 'https://oak.uz/page/9',
+        searchLabel: 'Rayosat majlislaridan izlash',
+      },
+    ],
+  },
+  // Manba: https://oak.uz/page/8 (ro'yxat sahifasi, 3200+ bet; har kuni yangilanadi).
+  // E'lonlar statik saqlanmaydi — server/elonlar.js orqali oak.uz dan jonli olinadi (10 daqiqa kesh).
+  'himoya-elonlari': {
+    section: 'Himoya e’lonlari',
+    title: 'Himoya haqidagi e’lonlar',
+    description:
+      'Falsafa doktori (PhD) va fan doktori (DSc) ilmiy darajalarini olish uchun taqdim etilgan dissertatsiyalar himoyasi haqidagi rasmiy e’lonlar.',
+    plain: true,
+    blocks: [
+      {
+        type: 'defense',
+        list: 8,
+        title: 'Диссертация ҳимояси ҳақидаги эълонлар',
+        source: 'https://oak.uz/page/8',
+      },
+    ],
+  },
+  // Manba: https://oak.uz/page/31 (ro'yxat sahifasi, 100+ bet; har kuni yangilanadi).
+  // E'lonlar statik saqlanmaydi — server/elonlar.js orqali oak.uz dan jonli olinadi (10 daqiqa kesh).
+  'himoya-elonlari-mustaqil-ilmiy-kengash': {
+    section: 'Himoya e’lonlari',
+    title: 'Himoya haqidagi e’lonlar (Mustaqil ilmiy kengash bo‘yicha)',
+    description:
+      'Mustaqil ilmiy kengashlarda bo‘ladigan falsafa doktori (PhD) va fan doktori (DSc) dissertatsiyalari himoyasi haqidagi e’lonlar.',
+    plain: true,
+    blocks: [
+      {
+        type: 'defense',
+        list: 31,
+        title: 'Диссертация ҳимояси ҳақидаги эълонлар',
+        source: 'https://oak.uz/page/31',
+      },
+    ],
+  },
+  // Manba: https://oak.uz/pages/36 (29.01.2026 holati; muassasa nomlari va shifrlar asl kirill yozuvida)
+  'aniq-va-tabiiy-fanlar-yonalishi': {
+    oakId: 36,
+    section: 'Ilmiy kengash',
+    title: 'Aniq va tabiiy fanlar yo‘nalishi',
+    description:
+      'Aniq va tabiiy fanlar yo‘nalishi bo‘yicha ilmiy darajalar beruvchi ilmiy kengashlar ro‘yxati — muassasalar, kengash shifrlari va fan tarmoqlari.',
+    lead:
+      'Илмий кенгаш – муайян фан тармоғининг (тармоқларининг) тегишли ихтисосликлари йўналишида талабгорлар учун кўзда тутилган аттестация тадбирларини амалга оширишни ташкил этиш юзасидан Ўзбекистон Республикаси Олий аттестация комиссияси (бундан буён матнда ОАК деб юритилади) қарори билан етакчи олий таълим ёки илмий-тадқиқот муассасаси ҳузурида муайян муддат давомида жамоатчилик асосида фаолият кўрсатиш учун тузилган илмий-ташкилий тузилма.',
+    updated: '29.01.2026',
+    plain: true,
+    blocks: [
+      {
+        type: 'councils',
+        icon: 'atom',
+        title: 'Аниқ ва табиий фанлар йўналиши бўйича илмий кенгашлар (29.01.2026)',
+        fields: [
+          'Физика-математика фанлари',
+          'Кимё фанлари',
+          'Биология фанлари',
+          'Геология-минералогия фанлари',
+          'Техника фанлари',
+          'Қишлоқ хўжалиги фанлари',
+          'География фанлари',
+          'Фармацевтика фанлари',
+          'Ветеринария фанлари',
+        ],
+        items: [
+          { org: 'Астрономия институти', code: 'DSc.05/2025.27.12.FM.08.01', fields: ['Физика-математика фанлари'] },
+          { org: 'Бухоро давлат техника университети', code: 'PhD.03/2025.27.12.FM/T.16.02', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'PhD.03/2025.27.12.FM.08.06', fields: ['Физика-математика фанлари'] },
+          { org: 'Ион-плазма ва лазер технологиялари институти', code: 'DSc.05/2025.27.12. FM/T.09.01', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Қарши давлат университети', code: 'PhD.03/2025.27.12.FM.11.02', fields: ['Физика-математика фанлари'] },
+          { org: 'Математика институти', code: 'DSc.05/2025.27.12.FM.11.01', fields: ['Физика-математика фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'PhD.03/2025.27.12.FM/T.15.05', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'С.А.Азимов номидаги Физика техника институти', code: 'DSc.05/2025.28.11.FM/T.01.01', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.FM.09.04', fields: ['Физика-математика фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.FM.09.05', fields: ['Физика-математика фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.FM/T.09.03', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Тошкент давлат техника университети', code: 'DSc.03/2025.28.11.FM.02.02', fields: ['Физика-математика фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'PhD.10/2025.27.12.FM/T.01.08', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.FM.01.02', fields: ['Физика-математика фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.FM.01.05', fields: ['Физика-математика фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.FM.01.03', fields: ['Физика-математика фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.FM.01.04', fields: ['Физика-математика фанлари'] },
+          { org: 'Ўзбекистон Миллий университети ҳузуридаги Яримўтказгичлар физикаси ва микроэлектроника ИТИ', code: 'DSc.03/2025.27.12.FM/T.01.06', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Урганч давлат университети', code: 'PhD.03/2025.27.12.FM.06.02', fields: ['Физика-математика фанлари'] },
+          { org: 'Урганч давлат университети', code: 'PhD.03/2025.27.12.FM.06.03', fields: ['Физика-математика фанлари'] },
+          { org: 'Фарғона давлат техника университети', code: 'PhD.03/2025.27.12.FM.19.04', fields: ['Физика-математика фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'PhD.03/2025.27.12.FM.10.04', fields: ['Физика-математика фанлари'] },
+          { org: 'Чирчиқ давлат педагогика университети', code: 'PhD.01/2025.27.12.FM.04.01', fields: ['Физика-математика фанлари'] },
+          { org: 'Ядро физикаси институти', code: 'DSc.05/2025.27.12.FM/T.13.01', fields: ['Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Андижон давлат университети', code: 'DSc.03/2025.27.12.K/T.07.04', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Биоорганик кимё институти', code: 'DSc.05/2025.27.12.K/В.18.01', fields: ['Кимё фанлари', 'Биология фанлари'] },
+          { org: 'Гулистон давлат университети', code: 'DSc.03/2025.27.12.K/B.38.02', fields: ['Кимё фанлари', 'Биология фанлари'] },
+          { org: 'Қўқон давлат унверситети', code: 'PhD.03/2025.27.12.К/Т.34.03', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'DSc.03/2025.27.12.К/Т.15.08', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Полимерлар кимёси ва физикаси институти', code: 'DSc.05/2025.27.12.K/FM/T.17.01.М', fields: ['Кимё фанлари', 'Физика-математика фанлари', 'Техника фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'PhD.03/2025.27.12.K.09.09', fields: ['Кимё фанлари'] },
+          { org: 'Термиз давлат университети', code: 'DSc.03/2025.27.12.К/Т.12.05', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Тошкент кимё-технология илмий-тадқиқот институти', code: 'DSc.30/2025.27.12. К/Т.01.01', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.К.01.13.М', fields: ['Кимё фанлари'] },
+          { org: 'Умумий ва ноорганик кимё институти', code: 'DSc.05/2025.27.12.K/T.19.01', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Ўсимлик моддалари кимёси институти', code: 'DSc.05/2025.27.12.K/T.20.01.М', fields: ['Кимё фанлари', 'Техника фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'PhD.03/2025.27.12.K.10.06', fields: ['Кимё фанлари'] },
+          { org: 'Чирчиқ давлат педагогика университети', code: 'DSc.01/2025.27.12.K.04.04', fields: ['Кимё фанлари'] },
+          { org: 'Ботаника институти', code: 'DSc.05/2025.27.12.B.23.01.М', fields: ['Биология фанлари'] },
+          { org: 'Бухоро давлат университети', code: 'PhD.03/2025.27.12.B.08.09', fields: ['Биология фанлари'] },
+          { org: 'Генетика ва ўсимликлар экспериментал биологияси институти', code: 'DSc.05/2025.27.12.B.24.01', fields: ['Биология фанлари'] },
+          { org: 'Гулистон давлат университети', code: 'PhD.03/2025.27.12.B.38.03', fields: ['Биология фанлари'] },
+          { org: 'Доривор ўсимликларни етиштириш ва қайта ишлаш ИИЧМ', code: 'PhD.32/2025.27.12.В/Qx.01.01', fields: ['Биология фанлари', 'Қишлоқ хўжалиги фанлари'] },
+          { org: 'Зоология институти', code: 'DSc.05/2025.27.12.B.22.01', fields: ['Биология фанлари'] },
+          { org: 'Илғор технологиялар маркази', code: 'DSc.05/2025.27.12.B.27.01', fields: ['Биология фанлари'] },
+          { org: 'Қарши давлат университети', code: 'PhD.03/2025.27.12.B.11.06', fields: ['Биология фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.B.04.09.М', fields: ['Биология фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.B.04.10', fields: ['Биология фанлари'] },
+          { org: 'Қорақалпоқ табиий фанлар ИТИ', code: 'DSc.05/2025.27.12.B.14.02', fields: ['Биология фанлари'] },
+          { org: 'Микробиология институти', code: 'DSc.05/2025.27.12.B.21.01', fields: ['Биология фанлари'] },
+          { org: 'Наманган давлат университети', code: 'PhD.03/2025.27.12.B.22.05', fields: ['Биология фанлари'] },
+          { org: 'Самарқанд давлат ветеринария медицинаси, чорвачилик ва биотехнологиялар университети', code: 'PhD.08/2025.27.12.B.11.02', fields: ['Биология фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'PhD.03/2025.27.12.B.09.10', fields: ['Биология фанлари'] },
+          { org: 'Тошкент давлат аграр университети', code: 'PhD.08/2025.27.12.B.02.04', fields: ['Биология фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.B.01.15', fields: ['Биология фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.В/Qx.01.16', fields: ['Биология фанлари', 'Қишлоқ хўжалиги фанлари'] },
+          { org: 'Ўзбекистон миллий университети Биофизика ва биокимё институти', code: 'DSc.03/2025.27.12.B.01.14.М', fields: ['Биология фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'DSc.03/2025.27.12.B.10.07', fields: ['Биология фанлари'] },
+          { org: 'Фарғона давлат университети', code: 'PhD.03/2025.27.12.B.10.08', fields: ['Биология фанлари'] },
+          { org: 'Хоразм Маъмун академияси', code: 'PhD.05/2025.27.12.B.25.01', fields: ['Биология фанлари'] },
+          { org: 'Чирчиқ давлат педагогика университети', code: 'PhD.01/2025.27.12.B.04.05', fields: ['Биология фанлари'] },
+          { org: 'Геология ва геофизика институти', code: 'DSc.31/2025.27.12.GM.06.01', fields: ['Геология-минералогия фанлари'] },
+          { org: 'Гидрогеология ва инженерлик геологияси институти', code: 'DSc.31/2025.27.12.GM.05.01', fields: ['Геология-минералогия фанлари'] },
+          { org: 'Минерал ресурслар институти ДМ', code: 'DSc.31/2025.27.12.GM.02.01.М', fields: ['Геология-минералогия фанлари'] },
+          { org: 'Нефть ва газ конлари геологияси ҳамда қидируви институти', code: 'DSc.31/2025.27.12.GM.03.01', fields: ['Геология-минералогия фанлари'] },
+          { org: 'Сейсмология институти', code: 'DSc.05/2025.27.12.GM/FM.12.02', fields: ['Геология-минералогия фанлари', 'Физика-математика фанлари'] },
+          { org: '“ЎЗЛИТИНEФТГАЗ” АЖ', code: 'DSc.36/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Андижон давлат техника институти', code: 'PhD.03/2025.27.12.T.18.01', fields: ['Техника фанлари'] },
+          { org: 'Андижон қишлоқ хўжалиги ва агротехнологиялар институти', code: 'PhD.08/2025.27.12.T.03.02', fields: ['Техника фанлари'] },
+          { org: 'Атроф-муҳит ва табиатни муҳофаза қилиш технологиялари ИТИ', code: 'PhD.18/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Бухоро давлат техника университети', code: 'DSc.03/2025.27.12 T.16.05', fields: ['Техника фанлари'] },
+          { org: 'Бухоро давлат техника университети', code: 'PhD.03/2025.27.12.T.16.03', fields: ['Техника фанлари'] },
+          { org: 'Бухоро давлат техника университети', code: 'PhD.03/2025.27.12.T.16.04', fields: ['Техника фанлари'] },
+          { org: 'Бухоро давлат техника университети', code: 'PhD.03/2025.28.11.T.16.01', fields: ['Техника фанлари'] },
+          { org: 'Жиззах политехника институти', code: 'PhD.03/2025.27.12.T.20.01', fields: ['Техника фанлари'] },
+          { org: 'Ирригация ва сув муаммолари ИТИ', code: 'DSc.17/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Камбағалликни қисқартириш ва бандлик вазирлиги ходимларининг малакасини ошириш маркази', code: 'PhD.34/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Қарши давлат техника университети', code: 'PhD.03/2025.27.12.T.17.02', fields: ['Техника фанлари'] },
+          { org: 'Қарши давлат техника университети', code: 'PhD.03/2025.27.12.T.17.03', fields: ['Техника фанлари'] },
+          { org: 'Қарши давлат техника университети', code: 'PhD.03/2025.27.12.T.17.04', fields: ['Техника фанлари'] },
+          { org: 'Қарши давлат техника университети', code: 'PhD.03/2025.28.11.T.17.01', fields: ['Техника фанлари'] },
+          { org: 'Қишлоқ хўжалигини механизациялаш ИТИ', code: 'DSc.08/2025.27.12.T.13.01', fields: ['Техника фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'DSc.03/2025.27.12.T.04.08', fields: ['Техника фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.T.04.02', fields: ['Техника фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.T.04.03', fields: ['Техника фанлари'] },
+          { org: 'Қорақалпоқ табиий фанлар ИТИ', code: 'PhD.05/2025.27.12.T.14.01', fields: ['Техника фанлари'] },
+          { org: 'Механика ва иншоотлар сейсмик мустаҳкамлиги институти', code: 'DSc.05/2025.27.12.T.10.02', fields: ['Техника фанлари'] },
+          { org: 'Механика ва иншоотлар сейсмик мустаҳкамлиги институти', code: 'DSc.05/2025.27.12.T/FM.10.01', fields: ['Техника фанлари', 'Физика-математика фанлари'] },
+          { org: 'Миллий технологик тадқиқотлар университети «МИСиС»нинг Олмалиқ шаҳридаги филиали', code: 'DSc.31/2025.27.12.T.04.01', fields: ['Техника фанлари'] },
+          { org: 'Навоий давлат кончилик ва технологиялар университети', code: 'DSc.31/2025.27.12.Т.01.01', fields: ['Техника фанлари'] },
+          { org: 'Навоий давлат кончилик ва технологиялар университети', code: 'DSc.31/2025.27.12.Т.01.02', fields: ['Техника фанлари'] },
+          { org: 'Навоий давлат кончилик ва технологиялар университети', code: 'DSc.31/2025.27.12.Т.01.03', fields: ['Техника фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'DSc.03/2025.27.12.T.15.02', fields: ['Техника фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'DSc.03/2025.27.12.T.15.03', fields: ['Техника фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'PhD.03/2025.27.12. T.15.06', fields: ['Техника фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'PhD.03/2025.27.12.T.15.01', fields: ['Техника фанлари'] },
+          { org: 'Наманган давлат техника университети', code: 'PhD.03/2025.27.12.T.15.04', fields: ['Техника фанлари'] },
+          { org: 'Рақамли технологиялар ва сунъий интеллектни ривожлантириш ИТИ', code: 'DSc.09/2025.27.12.T.02.01', fields: ['Техника фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'PhD.03/2025.27.12.T.09.06', fields: ['Техника фанлари'] },
+          { org: 'Сейсмология институти', code: 'DSc.05/2025.27.12.T.12.01', fields: ['Техника фанлари'] },
+          { org: 'Термиз давлат муҳандислик ва агротехнологиялар университети', code: 'PhD.03/2025.27.12.T.14.02', fields: ['Техника фанлари'] },
+          { org: 'Толали экинлар илмий тадқиқот институти', code: 'DSc.08/2025.27.12.T.14.01', fields: ['Техника фанлари'] },
+          { org: 'Тошкент ахборот технологиялари университети', code: 'DSc.09/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Тошкент ахборот технологиялари университети', code: 'DSc.09/2025.27.12.T.01.02', fields: ['Техника фанлари'] },
+          { org: 'Тошкент ахборот технологиялари университети', code: 'DSc.09/2025.27.12.T.01.03', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат техника университети «Фан ва тараққиёт» ДМ', code: 'DSc.03/2025.27.12.T.02.06', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат техника университети', code: 'DSc.03/2025.27.12.T.02.03', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат техника университети', code: 'DSc.03/2025.27.12.T.02.04', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат техника университети', code: 'DSc.03/2025.28.11.T.02.01', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат техника университети', code: 'PhD.03/2025.27.12.T.02.07', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'DSc.10/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'DSc.10/2025.27.12.T.01.02', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'DSc.10/2025.27.12.T.01.03', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'DSc.10/2025.27.12.T.01.04', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'DSc.10/2025.27.12.T.01.05', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'PhD.10/2025.27.12.T.01.06', fields: ['Техника фанлари'] },
+          { org: 'Тошкент давлат транспорт университети', code: 'PhD.10/2025.27.12.T.01.07', fields: ['Техника фанлари'] },
+          { org: 'Тошкент кимё-технология институти', code: 'DSc.03/2025.27.12.T.42.01', fields: ['Техника фанлари'] },
+          { org: 'Тошкент тўқимачилик ва енгил саноат институти', code: 'DSc.03/2025.27.12.T.21.01', fields: ['Техника фанлари'] },
+          { org: 'Фавқулодда вазиятлар вазирлиги академияси', code: 'DSc.19/2025.27.12.T.01.01', fields: ['Техника фанлари'] },
+          { org: 'Фарғона давлат техника университети', code: 'DSc.03/2025.27.12.T.19.06', fields: ['Техника фанлари'] },
+          { org: 'Фарғона давлат техника университети', code: 'PhD.03/2025.27.12.T.19.01', fields: ['Техника фанлари'] },
+          { org: 'Фарғона давлат техника университети', code: 'PhD.03/2025.27.12.T.19.02', fields: ['Техника фанлари'] },
+          { org: 'Фарғона давлат техника университети', code: 'PhD.03/2025.27.12.T.19.03', fields: ['Техника фанлари'] },
+          { org: 'Энергетика институти', code: 'DSc.05/2025.28.11.T.02.01', fields: ['Техника фанлари'] },
+          { org: 'Андижон қишлоқ хўжалиги ва агротехнологиялар институти', code: 'PhD.08/2025.27.12.Qх.03.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Дон ва дуккакли экинлар илмий-тадқиқот институти', code: 'PhD.08/2025.27.12.Qх.04.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Ипакчилик ИТИ', code: 'PhD.08/2025.27.12.Qх.08.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Қорақалпоғистон қишлоқ хўжалиги ва агротехнологиялар институти', code: 'PhD.08/2025.27.12.Qх.10.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Лалмикор деҳқончилик илмий-тадқиқот институти', code: 'PhD.08/2025.27.12.Qх.09.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Пахта селекцияси, уруғчилиги ва етиштириш агротехнологиялари ИТИ', code: 'DSc.08/2025.27.12.Qх.01.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Пахта селекцияси, уруғчилиги ва етиштириш агротехнологиялари ИТИ', code: 'DSc.08/2025.27.12.Qх.01.02', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Сабзавот, полиз экинлари ва картошкачилик илмий-тадқиқот институти', code: 'PhD.08/2025.27.12.Qх.05.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Самарқанд агроинновациялар ва тадқиқотлар институти', code: 'PhD.08/2025.27.12.Qх.07.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'PhD.03/2025.27.12.Qх.09.02', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Термиз давлат муҳандислик ва агротехнологиялар университети', code: 'PhD.03/2025.27.12.Qх.14.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Тошкент давлат аграр университети', code: 'DSc.08/2025.27.12.Qх.02.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Тошкент давлат аграр университети', code: 'DSc.08/2025.27.12.Qх.02.02', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Тошкент давлат аграр университети', code: 'PhD.08/2025.27.12.Qх.02.03', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Тупроқшунослик ва агрокимёвий тадқиқотлар институти', code: 'DSc.08/2025.27.12.Qх.06.01', fields: ['Қишлоқ хўжалиги фанлари'] },
+          { org: 'Гидрометеорология ИТИ', code: 'DSc.18/2025.27.12.Gr.02.01', fields: ['География фанлари'] },
+          { org: 'Қорақалпоқ давлат университети', code: 'PhD.03/2025.27.12.Gr.04.11', fields: ['География фанлари'] },
+          { org: 'Самарқанд давлат университети', code: 'DSc.03/2025.27.12.Gr.09.11', fields: ['География фанлари'] },
+          { org: 'Ўзбекистон миллий университети', code: 'DSc.03/2025.27.12.Gr.01.17', fields: ['География фанлари'] },
+          { org: 'Тошкент вакцина ва зардоблар ИТИ', code: 'DSc.06/2025.27.12.Far.24.01', fields: ['Фармацевтика фанлари'] },
+          { org: 'Тошкент фармацевтика институти', code: 'DSc.06/2025.27.12.Far.23.01', fields: ['Фармацевтика фанлари'] },
+          { org: 'Фармацевтика таълим ва тадқиқот институти', code: 'DSc.06/2025.27.12.Far.25.01', fields: ['Фармацевтика фанлари'] },
+          { org: 'Ветеринария илмий-тадқиқот институти', code: 'PhD.08/2025.27.12. V.12.01', fields: ['Ветеринария фанлари'] },
+          { org: 'Самарқанд давлат ветеринария медицинаси, чорвачилик ва биотехнологиялар университети', code: 'DSc.08/2025.27.12. V.11.01', fields: ['Ветеринария фанлари'] },
+        ],
+      },
+    ],
+  },
+
+  // Manba: https://oak.uz/corruption (eski /corruption manzili shu sahifaga yo'naltiriladi)
+  'korrupsiyaga-qarshi-murojaat': {
+    section: 'Antikorrupsiya',
+    title: 'Xodimlar xatti-harakatiga oid korrupsiyani oldini olish bo‘yicha murojaat',
+    heading: 'Korrupsiyaga qarshi kurashish va uning oldini olish borasida Oliy attestatsiya komissiyasi raisining Murojaatnomasi',
+    description:
+      'Oliy attestatsiya komissiyasi raisining korrupsiyaga qarshi kurashish borasidagi Murojaatnomasi va korrupsiya holatlari bo‘yicha onlayn murojaat yuborish formasi.',
+    lead: 'Hurmatli hamkasblar va OAK a’zolari!',
+    intro: [
+      'Korrupsiya – jamiyat taraqqiyotiga to‘siq bo‘layotgan eng xavfli illat va buning oqibati esa jamiyatning har bir bo‘g‘inida o‘zini namoyon etib turadi. Har bir davlatning eng asosiy dushmani, uning buguni va kelajagiga, taraqqiyotiga bolta uradigan illat bu – korrutsiyadur. Biz uzoq yillar davomida bu muammoni tan olmadik, u haqda yetarlicha gapirmadik, muhokama qilmadik, yo‘liga g‘ov bo‘lmadik. Shu bois korrupsiyaga qarshi kurash dunyo hamjamiyati oldida turgan dolzarb masalalardan biriga aylangan.',
+      'Mamlakatimizda korrupsiyaning oldini olish va unga qarshi kurashish, jamiyatning barcha sohalarida korrupsion holatlarni keltirib chiqaruvchi omillarga chek qo‘yishga qaratilgan keng ko‘lamli islohotlar olib borilmoqda. OAK tomonidan ushbu islohotlar doirasida qator chora-tadbirlar amalga oshirilmoqda. Xususan, bu borada korrupsiyaga qarshi kurashish bo‘yicha alohida ishchi guruh tashkil etilib, aniq vazifalar belgilab berildi.',
+      'Hurmatli hamkasblar! Prezidentimiz ta’biri bilan aytganda, jamiyatimizning barcha a’zolari “halollik vaksinasi” bilan emlanmas ekan, o‘z oldimizga qo‘ygan yuksak marralarga erisha olmaymiz. Shuning uchun barchamiz adolat tamoyillari asosida halol mehnat qilishimiz zarur va shart. Zero, har birimiz umid bildirgan kelajak davomchilarimiz faqat bizdan va faqat bizning amallarimizdan andoza oladi.',
+      'Men mazkur murojaatim bilan Sizlarni oliy malakali ilmiy va ilmiy-pedagog kadrlar attestatsiyasi tizimida korrupsion holatlar kuzatilganda yoki shubha tug‘diruvchi va noqonuniy holatlar yuz berganida aloqa kanallarimiz orqali murojaat qilishga chaqirib qolaman.',
+    ],
+    blocks: [
+      { type: 'corruption', icon: 'alert', title: 'Onlayn murojaat yuborish' },
+    ],
+  },
+
+  // Manba: https://oak.uz/pages/27327 — asl sahifada jadval yo'q, faqat sarlavha va izoh bor;
+  // ma'lumot manbasi interaktiv.oak.uz esa tizimga kirishni talab qiladi
+  'himoya-jarayonlari-grafigi-reestri': {
+    oakId: 27327,
+    section: 'Himoya e’lonlari',
+    title: 'Himoya jarayonlari grafigi reestri',
+    heading: 'Himoya jarayonlari grafigi reestri (29.12.2025)',
+    description:
+      'Ilmiy darajalar beruvchi ilmiy kengashlar tomonidan rejalashtirilgan dissertatsiya himoyalari grafigi reestri.',
+    blocks: [
+      { type: 'status', title: 'Reestr ma’lumotlari hozircha joylashtirilmagan' },
+      {
+        type: 'note',
+        title: 'Izoh',
+        text: 'Ma’lumotlar https://interaktiv.oak.uz/ tizimining “Ilmiy darajalar kompleks-tahliliy axborot tizimi”da ilmiy darajalar beruvchi ilmiy kengashlar tomonidan rejalashtirilgan dissertatsiya himoyalari ma’lumotlari asosida taqdim etilmoqda.',
+        link: { title: 'interaktiv.oak.uz tizimiga o‘tish', href: 'https://interaktiv.oak.uz/' },
+      },
+    ],
+  },
+
+  ...EXTRA_PAGES,
 };
 
 /** Slug bo'yicha sahifa */

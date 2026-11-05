@@ -1,13 +1,15 @@
-import { ORG } from '../data/content';
 import SmartLink from './SmartLink';
+import { useA11y } from '../a11y/A11yProvider';
 
-export default function Brand({ className = '' }) {
+// dark — oq fonda (ichki sahifalar headeri) to'q matnli logo
+export default function Brand({ className = '', dark = false }) {
+  // Maxsus imkoniyatlar rang rejimida fon har doim och yoki qora — logo shunga moslanadi
+  const color = useA11y()?.settings.color;
+  if (color === 'contrast' || color === 'sepia') dark = true;
+  else if (color === 'dark') dark = false;
   return (
     <SmartLink href="/" className={`brand ${className}`}>
-      <img src="/logo.gif" alt="OAK gerbi" className="brand__logo" />
-      <span className="brand__text">
-        {ORG.line1}<br />{ORG.line2}<br />{ORG.line3}<br />{ORG.line4}
-      </span>
+      <img src={dark ? '/logo-full.png' : '/logo-full-light.png'} alt="OAK — Oliy attestatsiya komissiyasi" className="brand__logo" />
     </SmartLink>
   );
 }

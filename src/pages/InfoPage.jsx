@@ -1,7 +1,17 @@
 import { useId, useState } from 'react';
 import Icon from '../components/Icon';
+import SmartLink from '../components/SmartLink';
+import Councils from '../components/Councils';
 import PageBanner from '../components/PageBanner';
 import PageAside from '../components/PageAside';
+import DefenseList from '../components/DefenseList';
+import PressList from '../components/PressList';
+import Regulation from '../components/Regulation';
+import { Contacts, Hotlines, Schedule, Stats } from '../components/Appeals';
+import CorruptionForm from '../components/CorruptionForm';
+import DataTable from '../components/DataTable';
+import StateSymbol from '../components/StateSymbol';
+import SiteMap from '../components/SiteMap';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getPage, pageHref } from '../data/pages';
@@ -23,7 +33,7 @@ function Checks({ block }) {
         {block.items.map((t) => (
           <li key={t.slice(0, 48)} className="icheck__item">
             <span className="icheck__box" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+              <Icon name="check" />
             </span>
             <p>{t}</p>
           </li>
@@ -70,9 +80,13 @@ function Topics({ block }) {
               </h3>
               {[].concat(t.text).map((p) => <p key={p.slice(0, 48)}>{p}</p>)}
               {t.link && (
-                <a href={t.link.href} target="_blank" rel="noopener noreferrer" className="itopic__link">
+                <SmartLink
+                  href={t.link.href}
+                  className="itopic__link"
+                  {...(t.link.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                >
                   {t.link.title} <Icon name="chevronR" size="sm" />
-                </a>
+                </SmartLink>
               )}
             </div>
           </article>
@@ -114,7 +128,7 @@ function OrgChart({ block }) {
       <div className="org">
         <div className="org__top">
           {left && <p className="org__adviser">{left}</p>}
-          <div className="org__head"><img src="/logo.gif" alt="" />{block.head}</div>
+          <div className="org__head"><img src="/logo.png" alt="" />{block.head}</div>
           {right && <p className="org__adviser">{right}</p>}
         </div>
 
@@ -169,6 +183,31 @@ function Figure({ block }) {
   );
 }
 
+/** Muqovalar qatori (masalan, jurnal sonlari) */
+function Covers({ block }) {
+  return (
+    <section className="ipage__block">
+      <BlockTitle icon={block.icon}>{block.title}</BlockTitle>
+      <ul className="icovers">
+        {block.items.map((c) => (
+          <li key={c.src}>
+            <figure className="icover">
+              <img src={c.src} alt={`Muqova: ${c.caption}`} loading="lazy" />
+              <figcaption>{c.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** "(+99871) 233-78-05" -> "tel:+998712337805" */
+const telHref = (ph) => `tel:+${ph.replace(/\D/g, '')}`;
+
+/** "Маҳманов Ориф" -> "МО" (rasm yo'q bo'lsa) */
+const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
 /** Bitta rahbar kartasi: rasm + lavozim + aloqa + yig'iladigan biografiya */
 function Leader({ p }) {
   const [open, setOpen] = useState(false);
@@ -177,8 +216,12 @@ function Leader({ p }) {
 
   return (
     <article className={`leader${p.featured ? ' leader--featured' : ''}${open ? ' is-open' : ''}`}>
-      <div className="leader__photo">
-        <img src={p.photo} alt={p.name} loading="lazy" />
+      <div className={`leader__photo${p.photo ? '' : ' leader__photo--empty'}`}>
+        {p.photo ? (
+          <img src={p.photo} alt={p.name} loading="lazy" />
+        ) : (
+          <span className="leader__initials" aria-hidden="true">{initials(p.name)}</span>
+        )}
       </div>
 
       <div className="leader__main">
@@ -186,12 +229,12 @@ function Leader({ p }) {
         <p className="leader__pos">{p.position}</p>
 
         <ul className="leader__contacts">
-          {p.phone && (
-            <li><a href={p.phoneHref}><Icon name="phone" size="sm" />{p.phone}</a></li>
-          )}
-          {p.email && (
-            <li><a href={`mailto:${p.email}`}><Icon name="mail" size="sm" />{p.email}</a></li>
-          )}
+          {[].concat(p.phone ?? []).map((ph, i) => (
+            <li key={ph}><a href={i === 0 && p.phoneHref ? p.phoneHref : telHref(ph)}><Icon name="phone" size="sm" />{ph}</a></li>
+          ))}
+          {[].concat(p.email ?? []).map((e) => (
+            <li key={e}><a href={`mailto:${e}`}><Icon name="mail" size="sm" />{e}</a></li>
+          ))}
           {p.reception && (
             <li title="Qabul kunlari"><Icon name="clock" size="sm" />{p.reception}</li>
           )}
@@ -225,7 +268,7 @@ function Leader({ p }) {
                 {p.duties.map((t) => (
                   <li key={t.slice(0, 48)}>
                     <span className="icheck__box" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+                      <Icon name="check" />
                     </span>
                     <p>{t}</p>
                   </li>
@@ -336,7 +379,7 @@ function Unit({ block }) {
             {block.duties.map((t) => (
               <li key={t.slice(0, 48)}>
                 <span className="icheck__box" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+                  <Icon name="check" />
                 </span>
                 <p>{t}</p>
               </li>
@@ -567,34 +610,81 @@ function Faq({ block }) {
   );
 }
 
-/** Normativ-huquqiy hujjatlar ro'yxati */
+/** Hujjat havolasi tugmasi (lex.uz matni yoki PDF yuklab olish) */
+function DocLink({ link, ghost }) {
+  return (
+    <a
+      href={link.href}
+      className={`idoc__btn${ghost ? ' idoc__btn--ghost' : ''}${link.format ? ' idoc__btn--fmt' : ''}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Icon name={link.pdf || link.format ? 'download' : 'external'} size="sm" />
+      {link.action ?? (link.pdf ? 'Yuklab olish' : 'To‘liq matn')}
+      {link.pdf && <small>PDF</small>}
+    </a>
+  );
+}
+
+/** Normativ-huquqiy hujjatlar ro'yxati.
+ *  Oddiy element: { kind, title, href, pdf?, date?, action? } — bitta tugma.
+ *  Kengaytirilgan: { kind, title, notes: [{ label, text }], links: [{ href, action?, pdf?, format? }] }
+ *  `format: true` — fayl formati tugmasi (CSV/JSON/XML), `icon` — chap ikonka.
+ *  — tasdiqlash/ro'yxatga olish ma'lumotlari va bir nechta havola. */
 function Docs({ block }) {
   return (
     <section className="ipage__block">
       <BlockTitle icon={block.icon}>{block.title}</BlockTitle>
+      {block.lead && (
+        <p className="idocs__lead">
+          {block.leadHref
+            ? <a href={block.leadHref} target="_blank" rel="noopener noreferrer">{block.lead}</a>
+            : block.lead}
+        </p>
+      )}
       <ol className="idocs">
-        {block.items.map((d) => (
-          <li key={d.href} className="idoc">
-            <span className="idoc__ic"><Icon name={d.pdf ? 'file' : 'book'} /></span>
-            <div className="idoc__body">
-              <span className={`idoc__kind idoc__kind--${d.kind.toLowerCase()}`}>{d.kind}</span>
-              <p className="idoc__title">{d.title}</p>
-            </div>
-            <a href={d.href} className="idoc__btn" target="_blank" rel="noopener noreferrer">
-              <Icon name={d.pdf ? 'download' : 'external'} size="sm" />
-              To‘liq matn
-              {d.pdf && <small>PDF</small>}
-            </a>
-          </li>
-        ))}
+        {block.items.map((d) => {
+          const rich = Boolean(d.links || d.notes);
+          return (
+            <li key={`${d.href ?? ''}|${d.title}`} className={`idoc${rich ? ' idoc--rich' : ''}`}>
+              <span className="idoc__ic"><Icon name={d.icon ?? (d.pdf ? 'file' : 'book')} /></span>
+              <div className="idoc__body">
+                <span className="idoc__meta">
+                  <span className={`idoc__kind idoc__kind--${d.kind.toLowerCase()}`}>{d.kind}</span>
+                  {d.date && <span className="idoc__date"><Icon name="calendar" size="sm" />{d.date}</span>}
+                </span>
+                <p className="idoc__title">{d.title}</p>
+                {d.notes && (
+                  <dl className="idoc__notes">
+                    {d.notes.map((n) => (
+                      <div key={n.label} className="idoc__note">
+                        <dt>{n.label}</dt>
+                        <dd>{n.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {d.links && (
+                  <div className="idoc__links">
+                    {d.links.map((l) => <DocLink key={l.href} link={l} ghost={!l.pdf && !l.format} />)}
+                  </div>
+                )}
+              </div>
+              {!d.links && d.href && <DocLink link={d} />}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
 }
 
 const RENDER = {
-  checks: Checks, numbered: Numbered, topics: Topics, orgchart: OrgChart, note: Note, figure: Figure,
+  checks: Checks, numbered: Numbered, topics: Topics, orgchart: OrgChart, note: Note, figure: Figure, covers: Covers,
   leaders: Leaders, unitnav: UnitNav, unit: Unit, status: Status, reqs: Reqs, apply: Apply, faq: Faq, docs: Docs,
+  defense: DefenseList, councils: Councils, press: PressList, regulation: Regulation,
+  hotlines: Hotlines, schedule: Schedule, stats: Stats, contacts: Contacts, corruption: CorruptionForm,
+  table: DataTable, symbol: StateSymbol, sitemap: SiteMap,
 };
 
 /** /:slug — ma'lumot sahifasi (dsba.uz "Akademiya haqida" uslubida) */
@@ -636,7 +726,7 @@ export default function InfoPage({ slug }) {
 
             {page.blocks.map((b) => {
               const Block = RENDER[b.type];
-              return Block ? <Block key={b.id ?? b.title} block={b} page={page} /> : null;
+              return Block ? <Block key={b.id ?? `${b.type}|${b.title}`} block={b} page={page} /> : null;
             })}
 
             {page.updated && (

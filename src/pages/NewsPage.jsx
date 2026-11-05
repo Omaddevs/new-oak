@@ -24,7 +24,7 @@ function NewsCard({ item }) {
           {item.image ? (
             <img src={item.image} alt={item.title} loading="lazy" className="nthumb" />
           ) : (
-            <span className="nthumb nthumb--empty"><img src="/logo.gif" alt="" /></span>
+            <span className="nthumb nthumb--empty"><img src="/logo.png" alt="" /></span>
           )}
         </span>
         <span className="ncard__tag">{typeLabel(item.type)}</span>

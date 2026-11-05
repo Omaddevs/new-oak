@@ -1,9 +1,19 @@
 import Icon from './Icon';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faNewspaper, faCalendarDays, faRectangleList, faBuilding } from '@fortawesome/free-regular-svg-icons';
 import SmartLink from './SmartLink';
 import { HERO_CARDS, HERO_TEXT, HERO_PLATFORMS, PARTNERS, ORG } from '../data/content';
 
 // Fon uchun video qo'shish: public/hero.mp4 faylini joylang va HERO_VIDEO ni '/hero.mp4' qiling
 const HERO_VIDEO = null;
+
+// Hero kartalari ikonkalari (Font Awesome Regular) — HERO_CARDS dagi icon nomi bo'yicha
+const CARD_ICONS = {
+  megaphone: faNewspaper,
+  calendar: faCalendarDays,
+  book: faRectangleList,
+  award: faBuilding,
+};
 
 // Pastki logolar lentasi (oq-qora ko'rinishda) — faqat PNG logolar
 const LOGOS = PARTNERS.filter((p) => p.logo.endsWith('.png'));
@@ -18,7 +28,7 @@ export default function Hero() {
         <div className="hero__bg" />
       )}
       <div className="hero__overlay" />
-      <img src="/logo.gif" alt="" className="hero__watermark" aria-hidden="true" />
+      <img src="/logo.png" alt="" className="hero__watermark" aria-hidden="true" />
 
       {/* Chap panel — platformalar */}
       <aside className="hplat">
@@ -50,15 +60,15 @@ export default function Hero() {
           <SmartLink href={HERO_TEXT.more} className="hbtn hbtn--primary">
             Batafsil <Icon name="chevronR" />
           </SmartLink>
-          <a href={ORG.contactUrl} className="hbtn hbtn--ghost">
+          <SmartLink href={ORG.contactUrl} className="hbtn hbtn--ghost">
             Bog‘lanish <Icon name="chevronR" />
-          </a>
+          </SmartLink>
         </div>
 
         <div className="hero__cards">
           {HERO_CARDS.map((c, i) => (
             <a key={c.title} href={c.href} className="qcard" style={{ animationDelay: `${400 + i * 110}ms` }}>
-              <span className="qcard__icon"><Icon name={c.icon} /></span>
+              <span className="qcard__icon"><FontAwesomeIcon icon={CARD_ICONS[c.icon]} /></span>
               <span className="qcard__title">{c.title}</span>
               <span className="qcard__more">Batafsil <Icon name="chevronR" /></span>
             </a>

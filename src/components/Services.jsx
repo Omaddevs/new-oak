@@ -1,5 +1,6 @@
 import Icon from './Icon';
 import Reveal from './Reveal';
+import SmartLink from './SmartLink';
 import { PUBLICATIONS, SERVICES } from '../data/content';
 
 export default function Services() {
@@ -9,10 +10,10 @@ export default function Services() {
         <div className="pubs">
           <h2 className="section__title">Nashrlar</h2>
           <Reveal className="pubs__card">
-            <a href={PUBLICATIONS.allHref} className="pubs__cover">
+            <SmartLink href={PUBLICATIONS.allHref} className="pubs__cover">
               <img src={PUBLICATIONS.cover} alt="OAK Byulleteni muqovasi" className="pubs__book" />
-            </a>
-            <h3><a href={PUBLICATIONS.allHref}>{PUBLICATIONS.title}</a></h3>
+            </SmartLink>
+            <h3><SmartLink href={PUBLICATIONS.allHref}>{PUBLICATIONS.title}</SmartLink></h3>
             {PUBLICATIONS.items.map((p) => (
               <a key={p.title} href={p.href} className="pubs__item" target="_blank" rel="noopener noreferrer">
                 <span className="pubs__icon"><Icon name="file" /></span>

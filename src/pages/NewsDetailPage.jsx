@@ -4,36 +4,20 @@ import Icon from '../components/Icon';
 import PageBanner from '../components/PageBanner';
 import PageAside from '../components/PageAside';
 import SmartLink from '../components/SmartLink';
+import RichText from '../components/RichText';
+import Lightbox from '../components/Lightbox';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getNews } from '../data/news';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
 /** "31.10.2026" -> "31 oktyabr, 2026" */
-const formatDate = (d) => {
+export const formatDate = (d) => {
   const [day, month, year] = d.split('.');
   return `${Number(day)} ${MONTHS[Number(month) - 1]}, ${year}`;
 };
 
-/** Oddiy inline belgilash: **qalin** va [matn](havola) */
-function Rich({ text }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
-  return parts.map((p, i) => {
-    if (p.startsWith('**') && p.endsWith('**')) return <b key={i}>{p.slice(2, -2)}</b>;
-    const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
-    if (link) {
-      const external = /^https?:/.test(link[2]);
-      return (
-        <SmartLink key={i} href={link[2]} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-          {link[1]}
-        </SmartLink>
-      );
-    }
-    return p;
-  });
-}
-
-function ShareButton({ title }) {
+export function ShareButton({ title }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = window.location.href;
@@ -51,42 +35,6 @@ function ShareButton({ title }) {
     <button type="button" className="ndetail__share" onClick={share}>
       <Icon name="share" />{copied ? 'Nusxalandi' : 'Ulashish'}
     </button>
-  );
-}
-
-/** Rasmni to'liq ekranda ko'rish */
-function Lightbox({ images, index, onClose, onMove }) {
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') onMove(1);
-      if (e.key === 'ArrowLeft') onMove(-1);
-    };
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose, onMove]);
-
-  return (
-    <div className="nlbox" role="dialog" aria-modal="true" aria-label="Rasm" onClick={onClose}>
-      <img src={images[index]} alt="" onClick={(e) => e.stopPropagation()} />
-      <button type="button" className="nlbox__close" onClick={onClose} aria-label="Yopish"><Icon name="close" /></button>
-      {images.length > 1 && (
-        <>
-          <button type="button" className="nlbox__nav nlbox__nav--prev" onClick={(e) => { e.stopPropagation(); onMove(-1); }} aria-label="Oldingi">
-            <Icon name="chevronR" className="flip" />
-          </button>
-          <button type="button" className="nlbox__nav nlbox__nav--next" onClick={(e) => { e.stopPropagation(); onMove(1); }} aria-label="Keyingi">
-            <Icon name="chevronR" />
-          </button>
-          <span className="nlbox__count">{index + 1} / {images.length}</span>
-        </>
-      )}
-    </div>
   );
 }
 
@@ -211,12 +159,12 @@ export default function NewsDetailPage() {
                   <img src={item.image} alt={item.title} />
                 </>
               ) : (
-                <span className="ndetail__hero-empty"><img src="/logo.gif" alt="" /></span>
+                <span className="ndetail__hero-empty"><img src="/logo.png" alt="" /></span>
               )}
             </figure>
 
             <div className="ndetail__body">
-              {body.map((p, i) => <p key={i}><Rich text={p} /></p>)}
+              {body.map((p, i) => <p key={i}><RichText text={p} /></p>)}
               {!item.body?.length && (
                 <a href={item.href} target="_blank" rel="noopener noreferrer" className="ndetail__source">
                   To‘liq matnni oak.uz saytida o‘qish <Icon name="external" size="sm" />

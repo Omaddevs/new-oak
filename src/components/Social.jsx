@@ -16,7 +16,7 @@ function FbPost() {
       <div className="fb-top"><b>facebook</b><span>Log in</span></div>
       <div className="fb-post">
         <div className="fb-post__head">
-          <img src="/logo.gif" alt="" className="scr__ava" />
+          <img src="/logo.png" alt="" className="scr__ava" />
           <span><b>{NAME}</b><small>@oakuzbekistan</small></span>
         </div>
         <span className="scr__line scr__line--d" /><span className="scr__line scr__line--d scr__line--s" />

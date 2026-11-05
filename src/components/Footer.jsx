@@ -2,7 +2,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import Icon from './Icon';
 import Brand from './Brand';
 import SmartLink from './SmartLink';
-import { COPYRIGHT_NOTE, NAV, ORG, SOCIALS } from '../data/content';
+import { COPYRIGHT_NOTE, NAV, ORG, QUICK_LINKS, SOCIALS } from '../data/content';
 
 // Manba: https://oak.uz/contact va oak.uz pastki qismi
 export default function Footer() {
@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
           <div className="fcontact">
             <span><Icon name="map" />Manzil:</span>
-            <a href={ORG.contactUrl}>{ORG.address}</a>
+            <SmartLink href={ORG.contactUrl}>{ORG.address}</SmartLink>
             <small>Ish kunlari: {ORG.workHours}</small>
           </div>
           <div className="qr" title={ORG.site}><QRCodeSVG value={ORG.site} size={84} /></div>
@@ -47,6 +47,10 @@ export default function Footer() {
             </div>
           ))}
         </div>
+
+        <nav className="footer__quick" aria-label="Tezkor havolalar">
+          {QUICK_LINKS.map((l) => <SmartLink key={l.href} href={l.href}>{l.title}</SmartLink>)}
+        </nav>
 
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} OAK. Barcha huquqlar himoyalangan. {COPYRIGHT_NOTE}</span>

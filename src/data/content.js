@@ -24,7 +24,8 @@ export const ORG = {
   address: '100047, Toshkent shahri, akademik Yahyo G‘ulomov ko‘chasi, 70',
   workHours: 'dushanba-juma, 10:00-19:00',
   transport: '№10, 16, 21, 28, 30, 44, 72, 80 (avtobuslar). Bekatlar: 6-sonli shahar tug‘ruqxonasi va Fransiya elchixonasi',
-  contactUrl: `${OAK}/contact`,
+  contactUrl: '/boglanish',
+  mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1498.5555256532418!2d69.28540185801623!3d41.30644769481795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38ae8b00cabe6ec5%3A0x9bc92b2e38369789!2sVysshaya+Attestatsionnaya+Komissiya+Ruz!5e0!3m2!1sen!2sus!4v1553923514131!5m2!1sen!2sus',
   site: OAK,
 };
 
@@ -36,10 +37,12 @@ export const SOCIALS = [
 
 // Manba: oak.uz yuqori panel
 export const QUICK_LINKS = [
-  { title: 'Talablarga muvofiqligi', href: `${OAK}/pages/6056` },
-  { title: 'Sayt xaritasi', href: `${OAK}/map` },
-  { title: 'Antikorrupsiya', href: `${OAK}/pages/16412` },
-  { title: 'Davlat ramzlari', href: `${OAK}/pages/8` },
+  { title: 'Talablarga muvofiqligi', href: '/talablarga-muvofiqligi' },
+  { title: 'Sayt xaritasi', href: '/sayt-xaritasi' },
+  { title: 'Antikorrupsiya', href: '/korrupsiyaga-qarshi-kurash' },
+  { title: 'Davlat ramzlari', href: '/davlat-ramzlari' },
+  { title: 'Tahliliy materiallar', href: '/tahliliy-materiallar' },
+  { title: 'Fan tarmoqlari', href: '/fan-tarmoqlari' },
 ];
 
 export const LANGS = ['O‘zbekcha', 'Ўзбекча', 'Русский', 'English'];
@@ -62,9 +65,11 @@ export const NAV = [
       { title: 'Tez-tez beriladigan savollarga javoblar', href: '/tez-tez-beriladigan-savollarga-javoblar' },
       { title: 'Raqamli hukumat', href: '/raqamli-hukumat' },
       { title: 'Yoshlar siyosati', href: '/yoshlar-siyosati' },
+      { title: 'Yoshlar siyosati: tadbirlar', href: '/yoshlar-siyosati-tadbirlar' },
       { title: 'Gender tenglik', href: '/gender-tenglik' },
-      { title: 'Tanlovlar va tenderlar', href: `${OAK}/pages/25539` },
-      { title: 'Davlat xaridlari', href: `${OAK}/pages/25540` },
+      { title: 'Gender tenglik: tadbirlar', href: '/gender-tenglik-tadbirlar' },
+      { title: 'Tanlovlar va tenderlar', href: '/tanlovlar-va-tenderlar' },
+      { title: 'Davlat xaridlari', href: '/davlat-xaridlari' },
     ],
   },
   {
@@ -72,37 +77,39 @@ export const NAV = [
     children: [
       { title: 'O‘zbekiston Respublikasi Qonunlari', href: '/ozbekiston-respublikasi-qonunlari' },
       { title: 'O‘zbekiston Respublikasi Prezidentining qarorlari va farmonlari', href: '/prezident-qarorlari-va-farmonlari' },
-      { title: 'O‘zbekiston Respublikasi Vazirlar Mahkamasi qarorlari', href: `${OAK}/pages/26` },
-      { title: 'Idoraviy normativ-huquqiy hujjatlar', href: `${OAK}/pages/27` },
-      { title: 'Hujjat loyihalari', href: `${OAK}/page/15` },
-      { title: 'Kuchini yo‘qotgan me’yoriy hujjatlar', href: `${OAK}/page/13` },
-      { title: 'Me’yoriy-texnik hujjatlar', href: `${OAK}/page/12` },
-      { title: 'O‘zbekiston Respublikasi Hukumatining bitim va xalqaro shartnomalari', href: `${OAK}/pages/8820` },
+      { title: 'O‘zbekiston Respublikasi Vazirlar Mahkamasi qarorlari', href: '/vazirlar-mahkamasi-qarorlari' },
+      { title: 'Idoraviy normativ-huquqiy hujjatlar', href: '/idoraviy-normativ-huquqiy-hujjatlar' },
+      { title: 'Hujjat loyihalari', href: '/hujjat-loyihalari' },
+      { title: 'Kuchini yo‘qotgan me’yoriy hujjatlar', href: '/kuchini-yoqotgan-meyoriy-hujjatlar' },
+      { title: 'Me’yoriy-texnik hujjatlar', href: '/meyoriy-texnik-hujjatlar' },
+      { title: 'O‘zbekiston Respublikasi Hukumatining bitim va xalqaro shartnomalari', href: '/hukumat-bitim-va-xalqaro-shartnomalari' },
     ],
   },
   {
     title: 'Himoya e’lonlari',
     children: [
-      { title: 'Himoya haqidagi e’lonlar', href: `${OAK}/page/8` },
-      { title: 'Himoya haqidagi e’lonlar (Mustaqil ilmiy kengash bo‘yicha)', href: `${OAK}/page/31` },
+      { title: 'Himoya haqidagi e’lonlar', href: '/himoya-elonlari' },
+      { title: 'Himoya haqidagi e’lonlar (Mustaqil ilmiy kengash bo‘yicha)', href: '/himoya-elonlari-mustaqil-ilmiy-kengash' },
     ],
   },
   {
     title: 'Ilmiy kengash',
     children: [
-      { title: 'Aniq va tabiiy fanlar yo‘nalishi', href: `${OAK}/pages/36` },
-      { title: 'Ijtimoiy-gumanitar fanlar yo‘nalishi', href: `${OAK}/pages/37` },
-      { title: 'Tibbiyot fanlari yo‘nalishi', href: `${OAK}/pages/38` },
+      { title: 'Aniq va tabiiy fanlar yo‘nalishi', href: '/aniq-va-tabiiy-fanlar-yonalishi' },
+      { title: 'Ijtimoiy-gumanitar fanlar yo‘nalishi', href: '/ijtimoiy-gumanitar-fanlar-yonalishi' },
+      { title: 'Tibbiyot fanlari yo‘nalishi', href: '/tibbiyot-fanlari-yonalishi' },
     ],
   },
   {
     title: 'Raqamli hukumat',
     children: [
-      { title: 'Davlat xizmatlari ro‘yxati', href: `${OAK}/pages/127` },
-      { title: 'Ochiq ma’lumotlar to‘plami', href: `${OAK}/pages/131` },
-      { title: 'Ochiq ma’lumotlar PF-6247', href: `${OAK}/pages/6820` },
-      { title: 'Byudjet jarayoni ochiqligi', href: `${OAK}/pages/8754` },
-      { title: 'Taklif va muhokamalar forumi', href: 'https://uforum.uz/showthread.php?t=20452' },
+      { title: 'Davlat xizmatlari ro‘yxati', href: '/davlat-xizmatlari-royxati' },
+      { title: 'Ochiq ma’lumotlar to‘plami', href: '/ochiq-malumotlar-toplami' },
+      { title: 'Ochiq ma’lumotlar PF-6247', href: '/ochiq-malumotlar-pf-6247' },
+      { title: 'Byudjet jarayoni ochiqligi', href: '/byudjet-jarayoni-ochiqligi' },
+      { title: 'Ochiqlik indeksi', href: '/ochiqlik-indeksi' },
+      { title: 'Davlat xizmatlari reestri', href: '/davlat-xizmatlari-reestri' },
+      { title: 'Taklif va muhokamalar forumi', href: '/muhokamalar-forumi' },
     ],
   },
   {
@@ -110,24 +117,62 @@ export const NAV = [
     children: [
       { title: 'Voqealar taqvimi (Yangiliklar)', href: '/yangiliklar' },
       { title: 'E’lonlar', href: '/yangiliklar?tur=elon' },
-      { title: 'Matbuot', href: `${OAK}/page/18` },
-      { title: 'Mediateka', href: `${OAK}/media/video` },
-      { title: 'Matbuot xizmati bilan bog‘lanish', href: `${OAK}/pages/72` },
-      { title: 'OAV vakillarini akkreditatsiya qilish', href: `${OAK}/pages/63` },
-      { title: 'OAV oliy o‘quv yurtidan keyingi ta’lim haqida', href: `${OAK}/page/27` },
-      { title: 'Murojaatlar bilan ishlash', href: `${OAK}/pages/73` },
-      { title: 'Veb-saytni yuritish', href: `${OAK}/pages/25537` },
+      { title: 'Matbuot', href: '/matbuot' },
+      { title: 'Mediateka', href: '/mediateka/video' },
+      { title: 'OAK Byulleteni', href: '/oak-byulleteni' },
+      { title: 'Matbuot xizmati bilan bog‘lanish', href: '/matbuot-xizmati-bilan-boglanish' },
+      { title: 'OAV vakillarini akkreditatsiya qilish', href: '/oav-vakillarini-akkreditatsiya-qilish' },
+      { title: 'OAV oliy o‘quv yurtidan keyingi ta’lim haqida', href: '/oav-oliy-oquv-yurtidan-keyingi-talim-haqida' },
+      { title: 'Murojaatlar bilan ishlash', href: '/murojaatlar-bilan-ishlash' },
+      { title: 'Veb-saytni yuritish', href: '/veb-saytni-yuritish' },
     ],
   },
-  { title: 'Bog‘lanish', href: `${OAK}/contact` },
+  { title: 'Bog‘lanish', href: '/boglanish' },
+];
+
+// Yuqori menyuga sig'maydigan bo'limlar (oak.uz yon menyusi): ichki sahifalar yon paneli, yon oyna va sayt xaritasida
+export const SECTION_MENUS = [
+  {
+    title: 'Antikorrupsiya',
+    children: [
+      { title: 'Korrupsiyaga qarshi kurash', href: '/korrupsiyaga-qarshi-kurash' },
+      { title: 'Amalga oshirilgan tadbirlar', href: '/korrupsiyaga-qarshi-tadbirlar' },
+      { title: 'Normativ-huquqiy hujjatlar', href: '/korrupsiyaga-qarshi-hujjatlar' },
+      { title: 'Onlayn murojaat', href: '/korrupsiyaga-qarshi-murojaat' },
+      { title: 'Hisobotlar', href: '/korrupsiya-hisobotlari' },
+    ],
+  },
+  {
+    title: 'Ixtisosliklar ro‘yxati',
+    children: [
+      { title: 'Fan tarmoqlari', href: '/fan-tarmoqlari' },
+      { title: 'Ixtisosliklar shifri', href: '/ixtisosliklar-shifri' },
+      { title: 'Ixtisosliklar ro‘yxati', href: '/ixtisosliklar-royxati' },
+    ],
+  },
+  {
+    title: 'Tahlil',
+    children: [
+      { title: 'Tahliliy materiallar', href: '/tahliliy-materiallar' },
+      { title: 'Hisobotlar', href: '/hisobotlar' },
+    ],
+  },
+  {
+    title: 'Sayt haqida',
+    children: [
+      { title: 'Talablarga muvofiqligi', href: '/talablarga-muvofiqligi' },
+      { title: 'Davlat ramzlari', href: '/davlat-ramzlari' },
+      { title: 'Sayt xaritasi', href: '/sayt-xaritasi' },
+    ],
+  },
 ];
 
 // Manba: oak.uz "Bosh menyu" bloki
 export const HERO_CARDS = [
-  { icon: 'megaphone', title: 'Himoya e’lonlari', href: `${OAK}/page/8` },
-  { icon: 'calendar', title: 'Himoya jarayonlari grafigi', href: `${OAK}/pages/27327` },
-  { icon: 'book', title: 'Ilmiy nashrlar ro‘yxati', href: `${OAK}/page/23` },
-  { icon: 'award', title: 'Davlat xizmatlari', href: `${OAK}/pages/127` },
+  { icon: 'megaphone', title: 'Himoya e’lonlari', href: '/himoya-elonlari' },
+  { icon: 'calendar', title: 'Himoya jarayonlari grafigi', href: '/himoya-jarayonlari-grafigi-reestri' },
+  { icon: 'book', title: 'Ilmiy nashrlar ro‘yxati', href: '/ilmiy-nashrlar-royxati' },
+  { icon: 'award', title: 'Davlat xizmatlari', href: '/davlat-xizmatlari-royxati' },
 ];
 
 // Hero matnlari (sarlavha ikki qismga bo'lingan: gradient + oq)
@@ -141,9 +186,9 @@ export const HERO_TEXT = {
 
 // Hero chap panelidagi "Bizning platformalar" (havolalarni kerak bo'lsa almashtiring)
 export const HERO_PLATFORMS = [
-  { icon: 'list', title: 'Davlat xizmatlari', href: `${OAK}/pages/127` },
-  { icon: 'alert', title: 'Korrupsiyaga qarshi murojaat', href: `${OAK}/corruption` },
-  { icon: 'forum', title: 'Muhokamalar forumi', href: 'https://uforum.uz/showthread.php?t=20452' },
+  { icon: 'list', title: 'Davlat xizmatlari', href: '/davlat-xizmatlari-royxati' },
+  { icon: 'alert', title: 'Korrupsiyaga qarshi murojaat', href: '/korrupsiyaga-qarshi-murojaat' },
+  { icon: 'forum', title: 'Muhokamalar forumi', href: '/muhokamalar-forumi' },
 ];
 
 // Manba: oak.uz bosh sahifasidagi "O‘zbekiston — 2030" strategiyasi bloki
@@ -161,7 +206,7 @@ export const STRATEGY = {
 export const PUBLICATIONS = {
   title: '«O‘zbekiston Respublikasi Oliy attestatsiya komissiyasi Byulleteni»',
   cover: '/byulleten.jpg',
-  allHref: `${OAK}/pages/28`,
+  allHref: '/oak-byulleteni',
   items: [
     { title: '2026-yil 2-soni', href: `${OAK}/userfiles/files/2026-2-son.pdf` },
     { title: '2026-yil 1-soni', href: `${OAK}/userfiles/files/2026-1-son.pdf` },
@@ -171,13 +216,13 @@ export const PUBLICATIONS = {
 // Manba: oak.uz "Interaktiv xizmatlar", "Bosh menyu", "Ixtisosliklar ro‘yxati" va
 // "Korrupsiyaga qarshi kurashish" bloklari
 export const SERVICES = [
-  { icon: 'list', title: 'OAK davlat xizmatlari ro‘yxati', href: `${OAK}/pages/127` },
-  { icon: 'calendar', title: 'Himoya jarayonlari grafigi reestri', href: `${OAK}/pages/27327` },
-  { icon: 'book', title: 'Tavsiya etilgan ilmiy nashrlar ro‘yxati', href: `${OAK}/page/23` },
-  { icon: 'clipboard', title: 'Ixtisosliklar ro‘yxati', href: `${OAK}/pages/35` },
-  { icon: 'users', title: 'Rayosat majlislari', href: `${OAK}/page/9` },
-  { icon: 'alert', title: 'Korrupsiya holatlari bo‘yicha onlayn murojaat', href: `${OAK}/corruption` },
-  { icon: 'forum', title: 'Taklif va muhokamalar forumi', href: 'https://uforum.uz/showthread.php?t=20452' },
+  { icon: 'list', title: 'OAK davlat xizmatlari ro‘yxati', href: '/davlat-xizmatlari-royxati' },
+  { icon: 'calendar', title: 'Himoya jarayonlari grafigi reestri', href: '/himoya-jarayonlari-grafigi-reestri' },
+  { icon: 'book', title: 'Tavsiya etilgan ilmiy nashrlar ro‘yxati', href: '/ilmiy-nashrlar-royxati' },
+  { icon: 'clipboard', title: 'Ixtisosliklar ro‘yxati', href: '/ixtisosliklar-royxati' },
+  { icon: 'users', title: 'Rayosat majlislari', href: '/rayosat-majlislari' },
+  { icon: 'alert', title: 'Korrupsiya holatlari bo‘yicha onlayn murojaat', href: '/korrupsiyaga-qarshi-murojaat' },
+  { icon: 'forum', title: 'Taklif va muhokamalar forumi', href: '/muhokamalar-forumi' },
   { icon: 'help', title: 'Ko‘p beriladigan savollar', href: '/tez-tez-beriladigan-savollarga-javoblar' },
 ];
 
@@ -185,10 +230,10 @@ export const SERVICES = [
 export const OPEN_DATA = {
   title: 'Ochiq ma’lumotlar',
   items: [
-    { color: '#0b4ea2', icon: 'database', title: 'Ochiq ma’lumotlar to‘plami', text: 'OAK ochiq ma’lumotlar to‘plami', href: `${OAK}/pages/131` },
-    { color: '#0a8a9a', icon: 'file', title: 'PF-6247 ijrosi', text: 'Prezidentning 2021 yil 16 iyundagi PF-6247-son Farmoni ijrosi bo‘yicha', href: `${OAK}/pages/6820` },
-    { color: '#5f88b8', icon: 'chart', title: 'Byudjet jarayoni ochiqligi', text: 'OAK byudjet jarayoni ochiqligi', href: `${OAK}/pages/8754` },
-    { color: '#4a5d80', icon: 'list', title: 'Davlat xizmatlari reestri', text: 'Davlat xizmatlarini ko‘rsatish bo‘yicha ochiq ma’lumotlar reestri', href: `${OAK}/pages/10780` },
+    { color: '#0b4ea2', icon: 'database', title: 'Ochiq ma’lumotlar to‘plami', text: 'OAK ochiq ma’lumotlar to‘plami', href: '/ochiq-malumotlar-toplami' },
+    { color: '#0a8a9a', icon: 'file', title: 'PF-6247 ijrosi', text: 'Prezidentning 2021 yil 16 iyundagi PF-6247-son Farmoni ijrosi bo‘yicha', href: '/ochiq-malumotlar-pf-6247' },
+    { color: '#5f88b8', icon: 'chart', title: 'Byudjet jarayoni ochiqligi', text: 'OAK byudjet jarayoni ochiqligi', href: '/byudjet-jarayoni-ochiqligi' },
+    { color: '#4a5d80', icon: 'list', title: 'Davlat xizmatlari reestri', text: 'Davlat xizmatlarini ko‘rsatish bo‘yicha ochiq ma’lumotlar reestri', href: '/davlat-xizmatlari-reestri' },
   ],
 };
 
@@ -205,8 +250,8 @@ export const STATS = [
 ];
 
 // Manba: https://oak.uz/pages/33 (shifr, nom, qisqartma)
-export const FIELDS_URL = `${OAK}/pages/33`;
-export const SPECIALTIES_URL = `${OAK}/pages/35`;
+export const FIELDS_URL = '/fan-tarmoqlari';
+export const SPECIALTIES_URL = '/ixtisosliklar-royxati';
 export const FIELDS = [
   { code: '01.00.00', short: 'FM', title: 'Fizika-matematika fanlari', icon: 'atom' },
   { code: '02.00.00', short: 'K', title: 'Kimyo fanlari', icon: 'flask' },

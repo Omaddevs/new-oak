@@ -1,6 +1,16 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+// API, yuklangan fayllar va admin panel — Next.js backend'da (backend/). Sayt va panel bitta manzilda ishlaydi.
+const BACKEND_PATHS = ['/api', '/uploads', '/admin', '/_next', '/site-assets'];
+
+export default defineConfig(({ mode }) => {
+  const target = loadEnv(mode, process.cwd(), '').BACKEND_URL || 'http://localhost:4000';
+  const proxy = Object.fromEntries(BACKEND_PATHS.map((p) => [p, { target, xfwd: true }]));
+  return {
+    plugins: [react()],
+    build: { target: 'es2022' }, // main.jsx da top-level await
+    server: { proxy },
+    preview: { proxy },
+  };
 });

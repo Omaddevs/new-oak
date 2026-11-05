@@ -1,0 +1,21 @@
+import SmartLink from './SmartLink';
+
+// Faqat xavfsiz manzillar havola bo'ladi (admin paneldan kiritilgan matn uchun ham)
+const SAFE_URL = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
+
+/** Oddiy inline belgilash: **qalin** va [matn](havola) */
+export default function RichText({ text }) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return parts.map((p, i) => {
+    if (p.startsWith('**') && p.endsWith('**') && p.length > 4) return <b key={i}>{p.slice(2, -2)}</b>;
+    const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (!link) return p;
+    if (!SAFE_URL.test(link[2])) return link[1];
+    const external = /^https?:/i.test(link[2]);
+    return (
+      <SmartLink key={i} href={link[2]} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        {link[1]}
+      </SmartLink>
+    );
+  });
+}

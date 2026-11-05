@@ -8,8 +8,15 @@ import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import InfoPage from './pages/InfoPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ComingSoonPage from './pages/ComingSoonPage';
+import MediaPage from './pages/MediaPage';
+import ContactPage from './pages/ContactPage';
+import DefensePage from './pages/DefensePage';
+import MaterialPage from './pages/MaterialPage';
 import { PAGES, pageHref, slugByOakId } from './data/pages';
 import { initAnalytics, trackPageView } from './lib/analytics';
+import { A11yProvider } from './a11y/A11yProvider';
+import A11yWidget, { SkipLink } from './a11y/A11yWidget';
 
 /** Sahifa almashganda tepaga (yoki #hash elementiga) o'tkazadi */
 function ScrollManager() {
@@ -40,17 +47,19 @@ function AnalyticsTracker() {
 function LegacyPageRedirect() {
   const { id } = useParams();
   const slug = slugByOakId(id);
-  return slug ? <Navigate to={pageHref(slug)} replace /> : <NotFoundPage />;
+  // Statik sahifa bo'lmasa — himoya e'loni deb qaraladi (boshqa raqamlarga DefensePage 404 ko'rsatadi)
+  return <Navigate to={slug ? pageHref(slug) : `/himoya-elonlari/${id}`} replace />;
 }
 
 export default function App() {
   const { pathname } = useLocation();
   const isHome = pathname === '/';
   return (
-    <>
+    <A11yProvider>
+      <SkipLink />
       <ScrollManager />
       <Header solid={!isHome} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/yangiliklar" element={<NewsPage />} />
@@ -58,6 +67,15 @@ export default function App() {
           {Object.keys(PAGES).map((slug) => (
             <Route key={slug} path={pageHref(slug)} element={<InfoPage key={slug} slug={slug} />} />
           ))}
+          <Route path="/himoya-elonlari/:id" element={<DefensePage />} />
+          <Route path="/material/:id" element={<MaterialPage />} />
+          <Route path="/mediateka" element={<Navigate to="/mediateka/video" replace />} />
+          <Route path="/mediateka/:tab" element={<MediaPage />} />
+          <Route path="/muhokamalar-forumi" element={<ComingSoonPage title="Taklif va muhokamalar forumi" />} />
+          <Route path="/boglanish" element={<ContactPage />} />
+          <Route path="/contact" element={<Navigate to="/boglanish" replace />} />
+          <Route path="/map" element={<Navigate to="/sayt-xaritasi" replace />} />
+          <Route path="/corruption" element={<Navigate to="/korrupsiyaga-qarshi-murojaat" replace />} />
           <Route path="/pages/:id" element={<LegacyPageRedirect />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -65,6 +83,7 @@ export default function App() {
       <Footer />
       <ToTop />
       <AnalyticsTracker />
-    </>
+      <A11yWidget />
+    </A11yProvider>
   );
 }

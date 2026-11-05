@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import SmartLink from './SmartLink';
-import { NAV, QUICK_LINKS } from '../data/content';
+import { NAV, QUICK_LINKS, SECTION_MENUS } from '../data/content';
 import { ALL_NEWS } from '../data/news';
 
 /* ---------- Qidiruv indeksi ---------- */
@@ -9,7 +9,7 @@ const norm = (s = '') =>
   s.toLowerCase().replace(/[‘’ʼʻ`´']/g, "'").replace(/\s+/g, ' ').trim();
 
 const INDEX = [
-  ...NAV.flatMap((g) =>
+  ...[...NAV, ...SECTION_MENUS].flatMap((g) =>
     (g.children || [{ title: g.title, href: g.href }]).map((c) => ({
       kind: 'page', title: c.title, href: c.href, meta: g.title,
     }))

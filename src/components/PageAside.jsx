@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import SmartLink from './SmartLink';
-import { NAV, ORG } from '../data/content';
+import { NAV, ORG, SECTION_MENUS } from '../data/content';
 import { ALL_NEWS, newsUrl } from '../data/news';
 
 const typeLabel = (v) => (v === 'elon' ? 'E’lon' : 'Yangilik');
 
 /** Ichki sahifalar yon paneli: bo'lim menyusi + bog'lanish + so'nggi yangilik */
 export default function PageAside({ section, activeHref, showNews = true }) {
-  const group = NAV.find((n) => n.title === section);
+  const group = [...NAV, ...SECTION_MENUS].find((n) => n.title === section);
   const latest = showNews ? ALL_NEWS[0] : null;
 
   return (
@@ -22,7 +22,7 @@ export default function PageAside({ section, activeHref, showNews = true }) {
               return (
                 <li key={c.title}>
                   <SmartLink href={c.href} className={active ? 'is-active' : ''} aria-current={active ? 'page' : undefined}>
-                    {active && <img src="/logo.gif" alt="" />}
+                    {active && <img src="/logo.png" alt="" />}
                     {c.title}
                   </SmartLink>
                 </li>
@@ -51,7 +51,7 @@ export default function PageAside({ section, activeHref, showNews = true }) {
             {latest.image ? (
               <img src={latest.image} alt="" loading="lazy" className="lcard__img" />
             ) : (
-              <span className="lcard__img lcard__img--empty"><img src="/logo.gif" alt="" /></span>
+              <span className="lcard__img lcard__img--empty"><img src="/logo.png" alt="" /></span>
             )}
             <span className="lcard__tag">{typeLabel(latest.type)}</span>
             <span className="lcard__body">

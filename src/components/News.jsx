@@ -36,7 +36,7 @@ function Thumb({ image, title, className = '' }) {
     <img src={image} alt={title} loading="lazy" className={`nthumb ${className}`} />
   ) : (
     <span className={`nthumb nthumb--empty ${className}`}>
-      <img src="/logo.gif" alt="" />
+      <img src="/logo.png" alt="" />
     </span>
   );
 }

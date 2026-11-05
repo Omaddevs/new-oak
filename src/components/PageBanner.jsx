@@ -9,7 +9,7 @@ export default function PageBanner({ title, crumbs = [] }) {
       <div className="container container--narrow pbanner__inner">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link to="/" className="crumbs__home" aria-label="Bosh sahifa">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
+            <Icon name="home" />
           </Link>
           {crumbs.map((c) => (
             <span key={c.title} className="crumbs__item">

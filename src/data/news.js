@@ -344,6 +344,6 @@ export const NEWS_ALL_URL = '/yangiliklar';
  *   views:  1245
  * body bo'lmasa excerpt ko'rsatiladi + oak.uz dagi asl manbaga havola.
  */
-export const newsId = (item) => item.href.split('/').filter(Boolean).pop();
+export const newsId = (item) => item.id ?? item.href.split('/').filter(Boolean).pop();
 export const newsUrl = (item) => `${NEWS_ALL_URL}/${newsId(item)}`;
 export const getNews = (id) => ALL_NEWS.find((n) => newsId(n) === String(id));

@@ -4,7 +4,22 @@ import Brand from './Brand';
 import SmartLink from './SmartLink';
 import SearchOverlay from './SearchOverlay';
 import { useLocation } from 'react-router-dom';
-import { LANGS, NAV, ORG, SOCIALS } from '../data/content';
+import { LANGS, NAV, ORG, SECTION_MENUS, SOCIALS } from '../data/content';
+import { useA11y } from '../a11y/A11yProvider';
+import { speechSupported } from '../a11y/speech';
+
+/** Ovozli yordamchi: yoqilganda bosilgan/fokuslangan element ovoz chiqarib o'qiladi (src/a11y) */
+function SpeakButton() {
+  const { settings, toggleVoice } = useA11y();
+  if (!speechSupported) return null;
+  const on = settings.voice;
+  const label = on ? 'Ovozli yordamchini o‘chirish' : 'Ovozli yordamchini yoqish: bosilgan matn va tugmalar o‘qib beriladi';
+  return (
+    <button className={`tool ${on ? 'is-on' : ''}`} onClick={toggleVoice} title={label} aria-label={label} aria-pressed={on}>
+      <Icon name="volume" />
+    </button>
+  );
+}
 
 /** Tashqariga bosilganda yopiladigan dropdown */
 function Dropdown({ trigger, children, right = false, className = '' }) {
@@ -30,33 +45,6 @@ function Dropdown({ trigger, children, right = false, className = '' }) {
   );
 }
 
-function A11yPanel() {
-  const [mode, setMode] = useState('normal');
-  const [font, setFont] = useState(0);
-  useEffect(() => {
-    document.documentElement.dataset.a11y = mode;
-  }, [mode]);
-  useEffect(() => {
-    document.documentElement.style.fontSize = `${100 + font * 10}%`;
-  }, [font]);
-  return (
-    <div className="a11y" onClick={(e) => e.stopPropagation()}>
-      <p className="a11y__title">Ko‘rinish</p>
-      <div className="a11y__row">
-        {['normal', 'gray', 'invert'].map((m) => (
-          <button key={m} className={mode === m ? 'is-active' : ''} data-mode={m} onClick={() => setMode(m)}>A</button>
-        ))}
-      </div>
-      <p className="a11y__title">Shrift o‘lchami</p>
-      <div className="a11y__row">
-        <button onClick={() => setFont((f) => Math.max(f - 1, -1))}>A−</button>
-        <button onClick={() => setFont(0)}>A</button>
-        <button onClick={() => setFont((f) => Math.min(f + 1, 2))}>A+</button>
-      </div>
-    </div>
-  );
-}
-
 export default function Header({ solid = false }) {
   const { pathname, search: query } = useLocation();
   const here = pathname + query;
@@ -67,6 +55,7 @@ export default function Header({ solid = false }) {
   const [openSub, setOpenSub] = useState(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const searchBtn = useRef(null);
+  const a11y = useA11y();
 
   const openSearch = () => {
     const r = searchBtn.current?.getBoundingClientRect();
@@ -110,23 +99,26 @@ export default function Header({ solid = false }) {
       <header className={`header ${solid ? 'header--solid' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="container">
           <div className="topbar">
-            <Brand />
+            <Brand dark={solid} />
 
             <div className="topbar__right">
-              <a href={`mailto:${ORG.email}`} className="tlink"><Icon name="mail" />{ORG.email}</a>
-              <a href={ORG.trustPhoneHref} className="tlink" title="Ishonch telefoni"><Icon name="phone" />+998 {ORG.trustPhone}</a>
+              <a href={`mailto:${ORG.email}`} className="tlink tlink--contact" title={ORG.email} aria-label={`E-pochta: ${ORG.email}`}><Icon name="mail" /><span className="tlink__text">{ORG.email}</span></a>
+              <a href={ORG.trustPhoneHref} className="tlink tlink--contact" title={`Ishonch telefoni: +998 ${ORG.trustPhone}`} aria-label={`Ishonch telefoni: +998 ${ORG.trustPhone}`}><Icon name="phone" /><span className="tlink__text">+998 {ORG.trustPhone}</span></a>
 
               <div className="tools">
-                <Dropdown
-                  right
-                  trigger={(toggle) => (
-                    <button className="tool" onClick={toggle} title="Maxsus imkoniyatlar" aria-label="Maxsus imkoniyatlar">
-                      <Icon name="eye" />
-                    </button>
-                  )}
-                >
-                  <A11yPanel />
-                </Dropdown>
+                <div className="dropdown">
+                  <button
+                    className="tool"
+                    onClick={(e) => a11y.toggleToolbar(e.currentTarget)}
+                    title="Maxsus imkoniyatlar"
+                    aria-label="Maxsus imkoniyatlar"
+                    aria-expanded={a11y.open}
+                    aria-controls="a11y-panel"
+                  >
+                    <Icon name="eye" />
+                  </button>
+                </div>
+                <SpeakButton />
               </div>
 
               <div className="socials">
@@ -154,11 +146,11 @@ export default function Header({ solid = false }) {
             <button className="navbar__burger" onClick={() => setDrawer(true)} aria-label="Barcha bo‘limlar"><Icon name="menu" /></button>
             <ul className="nav">
               {NAV.map((item) => (
-                <li key={item.title} className={`nav__item ${item.children?.some((c) => c.href === here) ? 'is-active' : ''}`}>
-                  <a href={item.href || '#'} className="nav__link">
+                <li key={item.title} className={`nav__item ${item.href === here || item.children?.some((c) => c.href === here) ? 'is-active' : ''}`}>
+                  <SmartLink href={item.href || '#'} className="nav__link">
                     {item.title}
                     {item.children && <Icon name="chevron" size="sm" />}
-                  </a>
+                  </SmartLink>
                   {item.children && (
                     <ul className="nav__sub">
                       {item.children.map((c) => (
@@ -172,8 +164,19 @@ export default function Header({ solid = false }) {
               ))}
             </ul>
             <div className="navbar__actions">
-              <button ref={searchBtn} className={`navbar__search ${search ? 'is-active' : ''}`} onClick={openSearch} aria-label="Qidirish" title="Qidirish (Ctrl+K)"><Icon name="search" /></button>
-              <SmartLink href="/#feedback" className="navbar__cta" title="Onlayn murojaat"><Icon name="chat" /><span>Onlayn murojaat</span></SmartLink>
+              <button ref={searchBtn} className={`navbar__search ${search ? 'is-active' : ''}`} onClick={openSearch} aria-label="Qidirish" title="Qidirish (Ctrl+K)">
+                <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="7" />
+                  <path d="M15.8 15.8 21 21" />
+                </svg>
+              </button>
+              <SmartLink href="/#feedback" className="navbar__cta" title="Onlayn murojaat">
+                <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M6.5 2h11A4.5 4.5 0 0 1 22 6.5v7a4.5 4.5 0 0 1-4.5 4.5h-3.7L12 21.2 10.2 18H6.5A4.5 4.5 0 0 1 2 13.5v-7A4.5 4.5 0 0 1 6.5 2z" />
+                  <path fill="#fff" fillOpacity=".22" d="M6.5 2h11A4.5 4.5 0 0 1 22 6.5V9C17 6 9 6 2 10V6.5A4.5 4.5 0 0 1 6.5 2z" />
+                </svg>
+                <span>Onlayn murojaat</span>
+              </SmartLink>
             </div>
           </nav>
         </div>
@@ -190,7 +193,7 @@ export default function Header({ solid = false }) {
             <button className="drawer__close" onClick={() => setDrawer(false)} aria-label="Yopish"><Icon name="close" /></button>
           </div>
           <nav className="drawer__nav">
-            {NAV.map((item, i) => (
+            {[...NAV, ...SECTION_MENUS].map((item, i) => (
               <div key={item.title} className={`drawer__group ${openSub === i ? 'is-open' : ''}`}>
                 {item.children ? (
                   <>
@@ -202,7 +205,7 @@ export default function Header({ solid = false }) {
                     </div>
                   </>
                 ) : (
-                  <a className="drawer__link" href={item.href} onClick={() => setDrawer(false)}>{item.title}</a>
+                  <SmartLink className="drawer__link" href={item.href} onClick={() => setDrawer(false)}>{item.title}</SmartLink>
                 )}
               </div>
             ))}

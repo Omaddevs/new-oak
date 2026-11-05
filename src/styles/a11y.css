@@ -1,0 +1,348 @@
+/* =========================================================
+   MAXSUS IMKONIYATLAR
+   1) Panel, suzuvchi tugma va yordamchi elementlar (.a11y-*)
+   2) Saytga qo'llanadigan rejimlar (html[data-a11y-*], html.a11y-*)
+   Rejim qoidalari faqat #root ichiga ta'sir qiladi — panelning o'zi buzilmaydi.
+   ========================================================= */
+
+.a11y-ui {
+  --a-bg: #fff;
+  --a-surface: #f4f6fa;
+  --a-line: #dde3ec;
+  --a-ink: #1b1f2a;
+  --a-muted: #5a6376;
+  --a-accent: var(--primary, #0b4ea2);
+  --a-accent-ink: #fff;
+  --a-accent-soft: #e8f0fb;
+  --a-ring: #ffbf47;
+  --a-shadow: 0 18px 50px rgba(10, 30, 70, 0.18);
+  --a-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font, system-ui, sans-serif);
+  color: var(--a-ink);
+  line-height: 1.4;
+}
+/* Saytning qorong'i rejimida panel ham qorong'i */
+html[data-a11y-color='dark'] .a11y-ui {
+  --a-bg: #0d0d0d; --a-surface: #1a1a1a; --a-line: #4a4a4a; --a-ink: #fff; --a-muted: #c9c9c9;
+  --a-accent: #ffd84d; --a-accent-ink: #000; --a-accent-soft: #2b2610;
+}
+html[data-a11y-color='contrast'] .a11y-ui { --a-line: #000; --a-muted: #222; --a-accent: #002f6c; }
+html[data-a11y-color='sepia'] .a11y-ui { --a-bg: #fbf5e9; --a-surface: #f1e6cf; --a-line: #cdb894; --a-ink: #3b2a17; --a-muted: #5e4a31; --a-accent: #6b3d0b; --a-accent-soft: #efe0c4; }
+
+/* :where — reset'ning og'irligi 0; aks holda u .a11y-btn, .a11y-link kabi klasslarning padding'ini bekor qiladi */
+:where(.a11y-ui) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+.a11y-ui .ic { width: 18px; height: 18px; flex: none; }
+.a11y-ui .ic--sm { width: 14px; height: 14px; }
+.a11y-ui :focus-visible { outline: 3px solid var(--a-ring); outline-offset: 2px; }
+.a11y-ui button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.a11y-sr {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Skip link ---------- */
+.a11y-skip {
+  position: fixed; top: 12px; left: 12px; z-index: 1200; padding: 12px 18px; border-radius: 10px;
+  background: #0b4ea2; color: #fff; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(-160%); transition: transform 0.2s;
+}
+.a11y-skip:focus { transform: none; outline: 3px solid #ffbf47; outline-offset: 2px; }
+#main:focus { outline: none; }
+
+/* ---------- Suzuvchi tugma ---------- */
+.a11y-dock {
+  position: fixed; right: 0; top: 50%; z-index: 1090; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.a11y-fab {
+  position: relative; width: 52px; height: 52px; display: grid; place-items: center;
+  border-radius: 14px 0 0 14px; background: var(--a-accent) !important; color: var(--a-accent-ink) !important;
+  box-shadow: -6px 8px 24px rgba(11, 78, 162, 0.32); transition: width 0.25s var(--a-ease), background 0.2s;
+}
+.a11y-fab .ic { width: 24px; height: 24px; }
+.a11y-fab:hover, .a11y-fab.is-active { width: 60px; }
+/* Kompyuterda panel headerdagi tugmadan ochiladi — suzuvchi tugma faqat biror sozlama yoqilganda chiqadi.
+   Mobil ekranda header tugmalari yashirin, shuning uchun u yerda doim ko'rinadi. */
+@media (min-width: 1081px) {
+  .a11y-fab--idle { display: none; }
+}
+.a11y-fab__dot {
+  position: absolute; top: 8px; left: 8px; width: 9px; height: 9px; border-radius: 50%;
+  background: #3ddc97; box-shadow: 0 0 0 2px var(--a-accent);
+}
+
+.a11y-player {
+  display: flex; align-items: center; gap: 6px; padding: 6px; margin-right: 8px;
+  background: var(--a-bg); border: 1px solid var(--a-line); border-radius: 14px; box-shadow: var(--a-shadow);
+  animation: a11yPop 0.25s var(--a-ease);
+}
+.a11y-player .a11y-btn { width: 40px; min-width: 40px; height: 40px; padding: 0; }
+.a11y-player__wave { display: flex; align-items: flex-end; gap: 3px; height: 16px; padding: 0 6px; }
+.a11y-player__wave i { width: 3px; height: 100%; border-radius: 2px; background: var(--a-accent); animation: a11yWave 1s ease-in-out infinite; }
+.a11y-player__wave i:nth-child(2) { animation-delay: -0.3s; }
+.a11y-player__wave i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes a11yWave { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes a11yPop { from { opacity: 0; transform: translateX(12px); } }
+
+/* ---------- Panel ---------- */
+.a11y-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1100;
+  max-height: 100vh; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--a-bg); border-bottom: 3px solid var(--a-accent); box-shadow: var(--a-shadow);
+  transform: translateY(-105%); visibility: hidden;
+  transition: transform 0.38s var(--a-ease), visibility 0s linear 0.38s;
+}
+.a11y-bar.is-open { transform: none; visibility: visible; transition: transform 0.38s var(--a-ease); }
+.a11y-bar__inner { max-width: 1440px; margin: 0 auto; padding: 14px 24px 18px; }
+
+.a11y-bar__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.a11y-bar__title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 800; color: var(--a-ink); }
+.a11y-bar__title .ic { width: 22px; height: 22px; color: var(--a-accent); }
+.a11y-bar__actions { display: flex; align-items: center; gap: 8px; }
+.a11y-link {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 14px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  border: 1px solid var(--a-line) !important; transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.a11y-link:hover { background: var(--a-accent-soft) !important; border-color: var(--a-accent) !important; color: var(--a-accent) !important; }
+.a11y-close { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--a-surface) !important; }
+.a11y-close:hover { background: var(--a-accent-soft) !important; color: var(--a-accent) !important; }
+
+.a11y-bar__main { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.a11y-group {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px;
+  background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px;
+}
+.a11y-group--speech { flex: 1 1 260px; }
+.a11y-group__title { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--a-muted); }
+.a11y-group__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.a11y-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; height: 44px; padding: 0 12px; border-radius: 10px;
+  background: var(--a-bg) !important; border: 1px solid var(--a-line) !important;
+  font-size: 15px; font-weight: 800; white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.a11y-btn:hover:not(:disabled, .is-on) { border-color: var(--a-accent) !important; color: var(--a-accent) !important; }
+.a11y-btn.is-on {
+  background: var(--a-accent) !important; border-color: var(--a-accent) !important; color: var(--a-accent-ink) !important;
+}
+.a11y-btn--value { min-width: 64px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--a-muted); }
+.a11y-btn--more { font-size: 14px; font-weight: 700; }
+.a11y-btn--more .ic--sm { transition: transform 0.25s var(--a-ease); }
+.a11y-btn--more.is-open { border-color: var(--a-accent) !important; color: var(--a-accent) !important; background: var(--a-accent-soft) !important; }
+.a11y-btn--more.is-open .ic--sm { transform: rotate(180deg); }
+
+/* Rang namunalari — har biri o'z rejimining ko'rinishida */
+.a11y-swatch { width: 44px; padding: 0; font-family: Georgia, serif; font-size: 16px; font-weight: 400; position: relative; }
+.a11y-swatch--default { background: linear-gradient(135deg, #0b4ea2, #1e6fd9) !important; color: #fff !important; border-color: #0b4ea2 !important; }
+.a11y-swatch--contrast { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+.a11y-swatch--mono { background: linear-gradient(135deg, #fff, #6b6b6b) !important; color: #000 !important; }
+.a11y-swatch--dark { background: #000 !important; color: #ffd84d !important; border-color: #000 !important; }
+.a11y-swatch--sepia { background: #f4ecd8 !important; color: #5b3a12 !important; }
+.a11y-swatch.is-on { box-shadow: 0 0 0 3px var(--a-bg), 0 0 0 5px var(--a-accent); }
+.a11y-swatch.is-on::after {
+  content: ''; position: absolute; right: -5px; top: -5px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--a-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 9px no-repeat;
+}
+
+.a11y-note { margin: 0; font-size: 13px; color: var(--a-muted); max-width: 46ch; }
+
+/* ---------- Qo'shimcha sozlamalar ---------- */
+.a11y-bar__more {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+  animation: a11yFade 0.3s var(--a-ease);
+}
+.a11y-bar__more[hidden] { display: none; }
+@keyframes a11yFade { from { opacity: 0; transform: translateY(-6px); } }
+.a11y-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px;
+  border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-bg);
+}
+.a11y-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 800; }
+.a11y-card h3 .ic { color: var(--a-accent); }
+.a11y-card__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.a11y-field { display: flex; flex-direction: column; gap: 6px; }
+.a11y-field__label { display: flex; justify-content: space-between; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--a-muted); }
+.a11y-field__label output { font-variant-numeric: tabular-nums; color: var(--a-ink); font-weight: 800; }
+/* Ovoz tili — guruh qatorida, o'ng tomonda tugmalar bilan bir balandlikda */
+.a11y-field--inline { margin-left: auto; }
+.a11y-field--inline .a11y-seg { height: 44px; padding: 4px; }
+.a11y-field--inline .a11y-seg button { min-height: 0; padding: 0 12px; white-space: nowrap; }
+.a11y-field select {
+  height: 42px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--a-line);
+  background: var(--a-bg); color: var(--a-ink); font: inherit; font-size: 14px; max-width: 100%;
+}
+.a11y-field input[type='range'] { width: 100%; height: 28px; accent-color: var(--a-accent); }
+
+.a11y-seg { display: flex; padding: 3px; gap: 3px; border-radius: 10px; background: var(--a-surface); border: 1px solid var(--a-line); }
+.a11y-seg button {
+  flex: 1; min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--a-muted);
+  transition: background 0.15s, color 0.15s;
+}
+.a11y-seg button:hover { color: var(--a-ink); }
+.a11y-seg button.is-on { background: var(--a-bg) !important; color: var(--a-accent) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); font-weight: 800; }
+
+.a11y-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%;
+  min-height: 40px; text-align: left; font-size: 14.5px; font-weight: 600;
+}
+.a11y-switch__text { display: flex; flex-direction: column; gap: 2px; }
+.a11y-switch__text small { font-size: 12.5px; font-weight: 500; color: var(--a-muted); }
+.a11y-switch__track {
+  position: relative; flex: none; width: 42px; height: 24px; border-radius: 12px;
+  background: var(--a-line); transition: background 0.2s;
+}
+.a11y-switch__track::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s var(--a-ease);
+}
+.a11y-switch[aria-checked='true'] .a11y-switch__track { background: var(--a-accent); }
+.a11y-switch[aria-checked='true'] .a11y-switch__track::after { transform: translateX(18px); }
+
+.a11y-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; border: 1px solid var(--a-line) !important; background: var(--a-surface) !important;
+}
+.a11y-chip:hover { border-color: var(--a-accent) !important; color: var(--a-accent) !important; }
+
+.a11y-keys { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--a-surface); font-size: 13px; }
+.a11y-keys div { display: flex; justify-content: space-between; gap: 10px; }
+.a11y-keys dd { margin: 0; color: var(--a-muted); text-align: right; }
+.a11y-keys kbd {
+  font: 700 12px/1 ui-monospace, Menlo, monospace; padding: 3px 6px; border-radius: 5px;
+  background: var(--a-bg); border: 1px solid var(--a-line); white-space: nowrap;
+}
+
+/* ---------- Belgilangan matn tugmasi va o'qish ramkasi ---------- */
+.a11y-selread {
+  position: fixed; z-index: 1095; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px;
+  border-radius: 19px; background: var(--a-accent) !important; color: var(--a-accent-ink) !important;
+  font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); transform: translateX(-50%);
+  animation: a11yFade 0.2s var(--a-ease);
+}
+.a11y-frame {
+  position: fixed; z-index: 1080; pointer-events: none; border-radius: 8px;
+  outline: 3px solid #ffbf47; box-shadow: 0 0 0 6px rgba(255, 191, 71, 0.28);
+  background: rgba(255, 220, 90, 0.12); transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s;
+}
+::highlight(a11y-word) { background-color: #ffd84d; color: #000; }
+
+/* ---------- Moslashuvchanlik ---------- */
+@media (max-width: 1080px) {
+  .a11y-bar__more { grid-template-columns: 1fr 1fr; }
+  .a11y-bar__more .a11y-card:last-child { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .a11y-bar__inner { padding: 12px 16px 16px; }
+  .a11y-bar__title { font-size: 15.5px; }
+  .a11y-link { width: 40px; padding: 0; justify-content: center; }
+  .a11y-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .a11y-group { flex: 1 1 100%; }
+  .a11y-field--inline { margin-left: 0; flex: 1 1 100%; }
+  .a11y-field--inline .a11y-seg button { flex: 1; padding: 0 6px; }
+  .a11y-bar__more { grid-template-columns: 1fr; }
+  .a11y-bar__more .a11y-card:last-child { grid-column: auto; }
+  .a11y-dock { top: auto; bottom: 86px; transform: none; }
+  .a11y-fab { width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a11y-ui *, .a11y-ui *::before, .a11y-ui *::after, .a11y-bar, .a11y-skip { animation: none !important; transition: none !important; }
+}
+
+/* =========================================================
+   SAYT REJIMLARI
+   ========================================================= */
+
+/* ---------- Ranglar: elementlar qattiq fon oladi, bo'sh bezak qatlamlari shaffof ---------- */
+html[data-a11y-color='contrast'] { --m-bg: #fff; --m-fg: #000; --m-link: #0033cc; --m-line: #000; }
+html[data-a11y-color='dark'] { --m-bg: #000; --m-fg: #fff; --m-link: #ffd84d; --m-line: #fff; }
+html[data-a11y-color='sepia'] { --m-bg: #f4ecd8; --m-fg: #3b2a17; --m-link: #7a3e00; --m-line: #8a7458; }
+
+html:is([data-a11y-color='contrast'], [data-a11y-color='dark'], [data-a11y-color='sepia']) body { background: var(--m-bg); }
+html:is([data-a11y-color='contrast'], [data-a11y-color='dark'], [data-a11y-color='sepia']) #root *:not(svg, svg *, img, video, iframe) {
+  background-color: var(--m-bg) !important; background-image: none !important;
+  color: var(--m-fg) !important; border-color: var(--m-line) !important;
+  box-shadow: none !important; text-shadow: none !important; -webkit-text-fill-color: currentColor !important;
+}
+html:is([data-a11y-color='contrast'], [data-a11y-color='dark'], [data-a11y-color='sepia']) #root :is(*:empty, *::before, *::after):not(input, textarea, select, button, img, video, iframe, hr) {
+  background-color: transparent !important; background-image: none !important;
+}
+html:is([data-a11y-color='contrast'], [data-a11y-color='dark'], [data-a11y-color='sepia']) #root :is(a, a *) { color: var(--m-link) !important; }
+html:is([data-a11y-color='contrast'], [data-a11y-color='dark'], [data-a11y-color='sepia']) #root :is(button, input, select, textarea, .navbar, .dropdown__menu, .nav__sub, [class*='btn'], [class*='cta']) {
+  border: 1px solid var(--m-line) !important;
+}
+html:is([data-a11y-color='contrast'], [data-a11y-color='dark'], [data-a11y-color='sepia']) #root :is(input, textarea)::placeholder { color: var(--m-fg); opacity: 0.75; }
+html[data-a11y-color='dark'] #root img { filter: brightness(0.9); }
+
+html[data-a11y-color='mono'] { filter: grayscale(1) contrast(1.08); }
+
+/* ---------- Rasmlar ---------- */
+/* Bezak rasmlari (alt="" / aria-hidden) va CSS fon rasmlari butunlay yashiriladi */
+html[data-a11y-images='off'] #root :is(img[alt=''], img:not([alt]), [aria-hidden='true'] img, img[role='presentation']) { visibility: hidden !important; }
+html[data-a11y-images='off'] #root *:not(input, select, textarea),
+html[data-a11y-images='off'] #root *::before,
+html[data-a11y-images='off'] #root *::after { background-image: none !important; }
+/* Ma'noli rasmlar o'rnida belgi qoladi; alt matni ekran o'quvchilar uchun saqlanadi */
+html[data-a11y-images='off'] #root img[alt]:not([alt='']):not([aria-hidden='true'] img) {
+  object-position: -99999px 0 !important; min-height: 48px; min-width: 48px;
+  background: #e9edf3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7486' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3-3-9 9M3 3l18 18'/%3E%3C/svg%3E") center / 40px no-repeat !important;
+  outline: 2px dashed #9aa4b5; outline-offset: -2px;
+}
+html[data-a11y-images='off'] #root :is(video, .hero__bg) { visibility: hidden !important; }
+html[data-a11y-images='gray'] #root :is(img, video, .hero__bg, picture) { filter: grayscale(1) !important; }
+
+/* ---------- Matn ---------- */
+html[data-a11y-line='1'] #root *:not(svg *) { line-height: 1.75 !important; }
+html[data-a11y-line='2'] #root *:not(svg *) { line-height: 2.1 !important; }
+html[data-a11y-letter='1'] #root *:not(svg *) { letter-spacing: 0.06em !important; }
+html[data-a11y-letter='2'] #root *:not(svg *) { letter-spacing: 0.12em !important; }
+html[data-a11y-word='1'] #root *:not(svg *) { word-spacing: 0.16em !important; }
+html[data-a11y-word='2'] #root *:not(svg *) { word-spacing: 0.32em !important; }
+/* Qatorlar oralig'i oshganda qat'iy balandlikdagi bloklar matnni kesmasin */
+html[data-a11y-line] #root :is(.navbar, .qcard__title, .hbtn, .stat) { height: auto !important; min-height: max-content; }
+
+html[data-a11y-font='arial'] #root *:not(svg *) { font-family: Arial, Helvetica, sans-serif !important; }
+html[data-a11y-font='verdana'] #root *:not(svg *) { font-family: Verdana, Tahoma, Geneva, sans-serif !important; }
+html[data-a11y-font='serif'] #root *:not(svg *) { font-family: Georgia, 'Times New Roman', serif !important; }
+
+html.a11y-links #root a { text-decoration: underline !important; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+html.a11y-headings #root :is(h1, h2, h3, h4, h5, h6, [role='heading']) {
+  outline: 2px dashed currentColor; outline-offset: 4px; background-color: rgba(255, 216, 77, 0.35) !important; border-radius: 4px;
+}
+html.a11y-interactive #root :is(a[href], button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])) {
+  outline: 2px solid #0b4ea2 !important; outline-offset: 2px;
+}
+html.a11y-interactive[data-a11y-color='dark'] #root :is(a[href], button, input, select, textarea, summary, [role='button']) { outline-color: #ffd84d !important; }
+html.a11y-left #root :is(p, li, h1, h2, h3, h4, h5, h6, td, th, dd, dt, blockquote, figcaption, label) { text-align: left !important; }
+
+/* ---------- Shrift kattalashtirilganda maket buzilmasligi uchun ---------- */
+html[data-a11y-scaled] #root :is(.navbar, .qcard, .hbtn, .stat, .scard) { height: auto !important; min-height: max-content; }
+html[data-a11y-scaled] #root :is(.qcard__title) { line-height: 1.3 !important; }
+html[data-a11y-scaled-lg] #root .navbar .nav { display: none; }
+html[data-a11y-scaled-lg] #root .navbar__burger { display: grid; }
+html[data-a11y-scaled-lg] #root .navbar__cta span { display: inline; }
+html[data-a11y-scaled-lg] #root .navbar__cta { width: auto; padding: 0 16px; }
+html[data-a11y-scaled] #root .topbar__right { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+html[data-a11y-scaled] #root :is(p, li, h1, h2, h3, h4, h5, h6, td, dd) { overflow-wrap: break-word; }
+
+/* ---------- Qo'shimcha ---------- */
+html.a11y-no-embeds #root :is(iframe, video, embed, object) { display: none !important; }
+html.a11y-no-motion, html.a11y-no-motion * { scroll-behavior: auto !important; }
+html.a11y-no-motion *, html.a11y-no-motion *::before, html.a11y-no-motion *::after {
+  animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important; transition-delay: 0s !important;
+}
+html.a11y-no-motion .marquee__track, html.a11y-no-motion .hlogos__track, html.a11y-no-motion .hero__bg { animation: none !important; }
+
+html.a11y-focus #root :focus-visible,
+html.a11y-kbd #root :focus-visible {
+  outline: 3px solid #ffbf47 !important; outline-offset: 3px !important; box-shadow: 0 0 0 6px #0b1e3a !important; border-radius: 4px;
+}
+html.a11y-kbd #root [tabindex='-1']:focus { outline: 3px dashed #ffbf47 !important; outline-offset: 4px; }
+
+/* Klaviatura: menyu ichki ro'yxatlari Tab bilan ham ochiladi (sichqoncha xatti-harakati o'zgarmaydi) */
+.nav__item:has(:focus-visible) .nav__sub { opacity: 1; visibility: visible; transform: none; }
