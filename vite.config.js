@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // API, yuklangan fayllar va admin panel — Next.js backend'da (backend/). Sayt va panel bitta manzilda ishlaydi.
-const BACKEND_PATHS = ['/api', '/uploads', '/admin', '/_next', '/site-assets'];
+const BACKEND_PATHS = ['/api', '/uploads', '/admin', '/_next', '/site-assets', '/oak-fayl'];
 
 export default defineConfig(({ mode }) => {
   const target = loadEnv(mode, process.cwd(), '').BACKEND_URL || 'http://localhost:4000';

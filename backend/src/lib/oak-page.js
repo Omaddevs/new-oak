@@ -1,6 +1,8 @@
 // oak.uz/pages/{id} material sahifasi → tuzilgan bloklar. Saytga xom HTML berilmaydi:
 // faqat matn, [havola](url), **qalin**, rasm, jadval, ro'yxat va ruxsat etilgan iframe o'tadi.
 import { cached, decode, fetchHtml } from './elonlar.js';
+import { localizeOakFiles } from './oak-files.js';
+import { withSnapshot } from './oak-snapshots.js';
 
 const OAK = 'https://oak.uz';
 
@@ -17,7 +19,7 @@ export function fixUrl(raw) {
   const page = abs.match(/^https:\/\/oak\.uz\/pages\/(\d{1,7})\/?$/i);
   if (page) return `/material/${page[1]}`;
   // Markdown ichida buzilmasligi uchun bo'sh joy va qavslar kodlanadi
-  return abs.replace(/\s/g, '%20').replace(/[()]/g, encodeURIComponent);
+  return abs.replace(/\s/g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
 }
 
 const clean = (s) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/[\s ]+/g, ' ').replace(/\s+([,.:;!?»)])/g, '$1').replace(/([«(])\s+/g, '$1').trim();
@@ -160,6 +162,8 @@ export function parseMaterial(html, id) {
   if (start < 0 || end < 0) return null;
   const active = clean(crumb.match(/<li class="active">([\s\S]*?)<\/li>/)?.[1] ?? '');
   const [, title, date] = active.match(/^(.*?)\s*\((\d{2}\.\d{2}\.\d{4})\)$/) ?? [null, active, ''];
+  // oak.uz yo'q sahifaga ham 200 bilan "404 Oops!" sahifasini qaytaradi: sarlavhasiz bo'lsa — material emas
+  if (!title) return null;
   const list = crumb.match(/\/page\/(\d+)"/)?.[1];
 
   const blocks = parseBlocks(html.slice(html.indexOf('>', start) + 1, end));
@@ -170,7 +174,8 @@ export function parseMaterial(html, id) {
   return { id, list: list ? Number(list) : null, title, date, href: `${OAK}/pages/${id}`, blocks };
 }
 
-export const loadMaterial = (id) => cached(`material:${id}`, async () => {
+export const loadMaterial = (id) => cached(`material:${id}`, () => withSnapshot(`material:${id}`, async () => {
   const html = await fetchHtml(`/pages/${id}`);
-  return html === null ? null : parseMaterial(html, id);
-});
+  const item = html === null ? null : parseMaterial(html, id);
+  return item && localizeOakFiles(item);
+}));

@@ -141,6 +141,14 @@ const MIGRATIONS = [
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   INSERT INTO meta (key, value) VALUES ('content_version', '1');
   `,
+  // oak.uz dan o'qilgan ma'lumotning oxirgi nusxasi: oak.uz ishlamay qolsa shundan beriladi
+  `
+  CREATE TABLE oak_snapshots (
+    key TEXT PRIMARY KEY,
+    data TEXT NOT NULL,
+    fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  `,
 ];
 
 function migrate(db) {

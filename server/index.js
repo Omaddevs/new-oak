@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 const PORT = Number(process.env.PORT) || 3000;
 const BACKEND = new URL(process.env.BACKEND_URL || 'http://127.0.0.1:4000');
-const BACKEND_PATH = /^\/(api|uploads|admin|_next|site-assets)(\/|$)/;
+const BACKEND_PATH = /^\/(api|uploads|admin|_next|site-assets|oak-fayl)(\/|$)/;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',

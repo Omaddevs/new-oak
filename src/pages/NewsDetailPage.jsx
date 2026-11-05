@@ -6,6 +6,7 @@ import PageAside from '../components/PageAside';
 import SmartLink from '../components/SmartLink';
 import RichText from '../components/RichText';
 import Lightbox from '../components/Lightbox';
+import MaterialBlocks, { useMaterial, withoutFirstImage } from '../components/MaterialBlocks';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getNews } from '../data/news';
@@ -128,12 +129,18 @@ function Gallery({ images, title }) {
 export default function NewsDetailPage() {
   const { id } = useParams();
   const item = getNews(id);
+  const material = useMaterial(id, Boolean(item) && !item.body?.length && /oak\.uz\/+pages\/\d+/.test(item.href ?? ''));
   useDocumentTitle(item?.title || 'Yangilik');
   if (!item) return <NotFoundPage />;
 
   const section = item.type === 'elon' ? { title: 'E’lonlar', href: '/yangiliklar?tur=elon' } : { title: 'Yangiliklar', href: '/yangiliklar' };
-  const body = item.body?.length ? item.body : [item.excerpt];
+  const hasBody = item.body?.length > 0;
+  const body = hasBody ? item.body : [item.excerpt];
   const images = (item.images || []).filter((src) => src && src !== item.image);
+  // Admin paneldan matn kiritilmagan yangilik: to'liq matn oak.uz materialidan
+  const live = material.status === 'ok' && material.item.blocks.length > 0
+    ? (item.image ? withoutFirstImage(material.item.blocks) : material.item.blocks)
+    : null;
 
   return (
     <>
@@ -163,14 +170,18 @@ export default function NewsDetailPage() {
               )}
             </figure>
 
-            <div className="ndetail__body">
-              {body.map((p, i) => <p key={i}><RichText text={p} /></p>)}
-              {!item.body?.length && (
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className="ndetail__source">
-                  To‘liq matnni oak.uz saytida o‘qish <Icon name="external" size="sm" />
-                </a>
-              )}
-            </div>
+            {live ? (
+              <MaterialBlocks blocks={live} title={item.title} />
+            ) : (
+              <div className="ndetail__body" aria-busy={material.status === 'loading'}>
+                {body.map((p, i) => <p key={i}><RichText text={p} /></p>)}
+                {!hasBody && material.status !== 'loading' && /^https?:/.test(item.href ?? '') && (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" className="ndetail__source">
+                    To‘liq matnni oak.uz saytida o‘qish <Icon name="external" size="sm" />
+                  </a>
+                )}
+              </div>
+            )}
 
             {images.length > 0 && <Gallery images={images} title={item.title} />}
 

@@ -5,9 +5,10 @@ import Reveal from './Reveal';
 // Forma maydonlari oak.uz/contact sahifasidagi forma bilan bir xil: FISh, Email, Mavzu, Matn
 const EMPTY = { name: '', email: '', subject: '', msg: '', website: '' };
 
-/** Murojaat formasi: bosh sahifa va "Bog'lanish" sahifasida ishlatiladi */
-export default function ContactForm() {
-  const [form, setForm] = useState(EMPTY);
+/** Murojaat formasi: bosh sahifa, "Bog'lanish" va takliflar sahifasida ishlatiladi */
+export default function ContactForm({ title = 'Murojaat yuborish', subject = '', okText = 'Murojaatingiz qabul qilindi. Rahmat!' }) {
+  const blank = { ...EMPTY, subject };
+  const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
   const [sending, setSending] = useState(false);
@@ -40,8 +41,8 @@ export default function ContactForm() {
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error(String(res.status));
-      setStatus({ ok: true, text: 'Murojaatingiz qabul qilindi. Rahmat!' });
-      setForm(EMPTY);
+      setStatus({ ok: true, text: okText });
+      setForm(blank);
     } catch {
       // Kiritilgan matn saqlanib qoladi — foydalanuvchi qayta urinishi mumkin
       setStatus({ ok: false, text: 'Murojaatni yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' });
@@ -54,7 +55,7 @@ export default function ContactForm() {
     <Reveal as="form" className="fform" onSubmit={submit} noValidate>
       <div className="fform__head">
         <span className="fform__badge"><Icon name="forum" /></span>
-        <h3>Murojaat yuborish</h3>
+        <h3>{title}</h3>
       </div>
       <label className="field">FISh *
         <input className={errors.name ? 'is-invalid' : ''} value={form.name} onChange={set('name')} placeholder="Kiriting" />

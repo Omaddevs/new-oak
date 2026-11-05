@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Icon from '../components/Icon';
 import SmartLink from '../components/SmartLink';
 import Councils from '../components/Councils';
@@ -15,6 +16,7 @@ import SiteMap from '../components/SiteMap';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getPage, pageHref } from '../data/pages';
+import { isRoute, localHref } from '../lib/oakLinks';
 
 function BlockTitle({ icon, children }) {
   return (
@@ -83,7 +85,7 @@ function Topics({ block }) {
                 <SmartLink
                   href={t.link.href}
                   className="itopic__link"
-                  {...(t.link.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                  {...(isRoute(localHref(t.link.href)) ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                 >
                   {t.link.title} <Icon name="chevronR" size="sm" />
                 </SmartLink>
@@ -612,9 +614,18 @@ function Faq({ block }) {
 
 /** Hujjat havolasi tugmasi (lex.uz matni yoki PDF yuklab olish) */
 function DocLink({ link, ghost }) {
+  const { pathname } = useLocation();
+  const to = localHref(link.href);
+  if (isRoute(to)) {
+    return (
+      <Link to={to} state={{ from: pathname }} className={`idoc__btn${ghost ? ' idoc__btn--ghost' : ''}`}>
+        {link.action ?? 'To‘liq matn'} <Icon name="chevronR" size="sm" />
+      </Link>
+    );
+  }
   return (
     <a
-      href={link.href}
+      href={to}
       className={`idoc__btn${ghost ? ' idoc__btn--ghost' : ''}${link.format ? ' idoc__btn--fmt' : ''}`}
       target="_blank"
       rel="noopener noreferrer"

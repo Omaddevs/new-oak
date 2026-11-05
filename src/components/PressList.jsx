@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Icon from './Icon';
 import { Pager } from './DefenseList';
 import { PRESS_LISTS } from '../data/press';
+import { isRoute, localHref } from '../lib/oakLinks';
 
 const PER_PAGE = 10;
 
@@ -12,8 +13,8 @@ const yearOf = (d) => d.slice(-4);
 
 /** oak.uz/pages/N — saytning o'z sahifasida ochiladi; boshqa havola (PDF va h.k.) — yangi oynada */
 const materialHref = (href) => {
-  const m = String(href).match(/^https?:\/\/(?:www\.)?oak\.uz\/pages\/(\d{1,7})\/?$/i);
-  return m ? `/material/${m[1]}` : null;
+  const to = localHref(href);
+  return isRoute(to) ? to : null;
 };
 
 function CardLink({ item, children, ...rest }) {

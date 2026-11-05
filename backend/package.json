@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start -p 4000",
     "seed": "node scripts/seed.mjs",
-    "setup": "node scripts/seed.mjs"
+    "setup": "node scripts/seed.mjs",
+    "import:news": "node scripts/import-oak-news.mjs",
+    "mirror": "node scripts/mirror-oak.mjs"
   },
   "engines": {
     "node": ">=20"

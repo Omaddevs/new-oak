@@ -2,6 +2,7 @@
 import { getDb } from './db';
 import { isoToDot } from './dates';
 import { PRESS_LIST_IDS } from './press-lists';
+import { localizeOakFiles } from './oak-files';
 
 const parse = (s, fallback) => {
   try { return JSON.parse(s); } catch { return fallback; }
@@ -60,12 +61,12 @@ export function buildSite() {
     (press[r.list] ??= []).push(publicPress(r));
   }
   const media = db.prepare("SELECT * FROM media WHERE status = 'published' ORDER BY date DESC, id DESC").all();
-  return {
+  return localizeOakFiles({
     settings,
     news: db.prepare("SELECT * FROM news WHERE status = 'published' ORDER BY date DESC, id DESC").all().map(publicNews),
     press,
     pages,
     videos: media.filter((m) => m.kind === 'video').map(publicMedia),
     audios: media.filter((m) => m.kind === 'audio').map(publicMedia),
-  };
+  });
 }

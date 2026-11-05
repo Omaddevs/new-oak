@@ -5,7 +5,7 @@ export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Saytning o'z yo'llari: bunday manzilli sahifa ularni yopib qo'ymasin
 export const RESERVED_SLUGS = new Set([
   'yangiliklar', 'himoya-elonlari', 'mediateka', 'muhokamalar-forumi', 'boglanish', 'contact', 'corruption',
-  'pages', 'map', 'material', 'admin', 'api', 'uploads', 'site-assets', '_next',
+  'pages', 'map', 'material', 'admin', 'api', 'uploads', 'site-assets', 'oak-fayl', 'ochiq-malumotlar', '_next',
 ]);
 
 /** Sahifa ma'lumotini tekshirish: sayt InfoPage'i kutgan shaklda bo'lishi shart */

@@ -1,4 +1,5 @@
 import SmartLink from './SmartLink';
+import { isRoute, localHref } from '../lib/oakLinks';
 
 // Faqat xavfsiz manzillar havola bo'ladi (admin paneldan kiritilgan matn uchun ham)
 const SAFE_URL = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
@@ -11,7 +12,8 @@ export default function RichText({ text }) {
     const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (!link) return p;
     if (!SAFE_URL.test(link[2])) return link[1];
-    const external = /^https?:/i.test(link[2]);
+    const to = localHref(link[2]);
+    const external = !isRoute(to) && !/^(mailto:|tel:|#)/i.test(to);
     return (
       <SmartLink key={i} href={link[2]} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {link[1]}

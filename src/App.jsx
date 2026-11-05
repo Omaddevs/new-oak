@@ -8,12 +8,14 @@ import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import InfoPage from './pages/InfoPage';
 import NotFoundPage from './pages/NotFoundPage';
-import ComingSoonPage from './pages/ComingSoonPage';
+import ProposalsPage from './pages/ProposalsPage';
 import MediaPage from './pages/MediaPage';
 import ContactPage from './pages/ContactPage';
 import DefensePage from './pages/DefensePage';
 import MaterialPage from './pages/MaterialPage';
-import { PAGES, pageHref, slugByOakId } from './data/pages';
+import OpenDataPage from './pages/OpenDataPage';
+import { PAGES, pageHref } from './data/pages';
+import { oakTarget } from './lib/oakLinks';
 import { initAnalytics, trackPageView } from './lib/analytics';
 import { A11yProvider } from './a11y/A11yProvider';
 import A11yWidget, { SkipLink } from './a11y/A11yWidget';
@@ -43,12 +45,10 @@ function AnalyticsTracker() {
   return null;
 }
 
-/** Eski /pages/16 manzillari -> yangi /faoliyatning-huquqiy-asoslari */
+/** Eski /pages/16 manzillari -> sahifa, yangilik yoki material (himoya e'lonini MaterialPage yo'naltiradi) */
 function LegacyPageRedirect() {
   const { id } = useParams();
-  const slug = slugByOakId(id);
-  // Statik sahifa bo'lmasa — himoya e'loni deb qaraladi (boshqa raqamlarga DefensePage 404 ko'rsatadi)
-  return <Navigate to={slug ? pageHref(slug) : `/himoya-elonlari/${id}`} replace />;
+  return <Navigate to={oakTarget(id)} replace />;
 }
 
 export default function App() {
@@ -69,9 +69,10 @@ export default function App() {
           ))}
           <Route path="/himoya-elonlari/:id" element={<DefensePage />} />
           <Route path="/material/:id" element={<MaterialPage />} />
+          <Route path="/ochiq-malumotlar/:kind/:n" element={<OpenDataPage />} />
           <Route path="/mediateka" element={<Navigate to="/mediateka/video" replace />} />
           <Route path="/mediateka/:tab" element={<MediaPage />} />
-          <Route path="/muhokamalar-forumi" element={<ComingSoonPage title="Taklif va muhokamalar forumi" />} />
+          <Route path="/muhokamalar-forumi" element={<ProposalsPage />} />
           <Route path="/boglanish" element={<ContactPage />} />
           <Route path="/contact" element={<Navigate to="/boglanish" replace />} />
           <Route path="/map" element={<Navigate to="/sayt-xaritasi" replace />} />
