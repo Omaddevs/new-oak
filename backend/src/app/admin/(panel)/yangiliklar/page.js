@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Icon, LoadState, PageHead, Pagination, SearchBox, StatusBadge, api, useDebounced, useFeedback, useLoad } from '@/components/ui';
 import { assetUrl, fmtDate } from '@/lib/format';
@@ -13,6 +13,11 @@ export default function NewsListPage() {
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  // Boshqaruv panelidagi qidiruv qatoridan kelgan so'rov (?q=...)
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('q');
+    if (fromUrl) setQ(fromUrl);
+  }, []);
   const dq = useDebounced(q);
   const params = new URLSearchParams({ page, size: SIZE, ...(dq && { q: dq }), ...(type && { type }), ...(status && { status }) });
   const { data, loading, error, reload } = useLoad(`/news?${params}`);

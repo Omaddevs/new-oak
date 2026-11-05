@@ -88,10 +88,10 @@ export async function loadSearchStats() {
       query(cred, { startDate: iso(start), endDate: iso(end), dimensions: ['date'], rowLimit: 100 }),
       query(cred, { startDate: iso(prevStart), endDate: iso(start - DAY), rowLimit: 1 }),
       query(cred, { startDate: iso(start), endDate: iso(end), dimensions: ['query'], rowLimit: 10 }),
-      query(cred, { startDate: iso(end - 6 * DAY), endDate: iso(end), dimensions: ['query', 'date'], rowLimit: 5000 }),
+      query(cred, { startDate: iso(end - 13 * DAY), endDate: iso(end), dimensions: ['query', 'date'], rowLimit: 5000 }),
     ]);
-    // Eng ko'p ko'rsatilgan 3 ta so'rovning so'nggi 7 kundagi ko'rsatilishlari
-    const week = Array.from({ length: 7 }, (_, i) => iso(end - (6 - i) * DAY));
+    // Eng ko'p ko'rsatilgan 3 ta so'rovning so'nggi 14 kundagi ko'rsatilishlari
+    const week = Array.from({ length: 14 }, (_, i) => iso(end - (13 - i) * DAY));
     const top = [...queries].sort((a, b) => b.impressions - a.impressions).slice(0, 3).map((r) => r.keys[0]);
     const topDaily = top.map((q) => ({
       query: q,
