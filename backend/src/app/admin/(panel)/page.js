@@ -1,382 +1,305 @@
 import Link from 'next/link';
-import { Icon, StatusBadge } from '@/components/ui';
-import { DotBar, DotColumns, ForecastDots } from '@/components/DashCharts';
-import { assetUrl, fmtDate, fmtDateTime } from '@/lib/format';
+import { Icon } from '@/components/ui';
+import { DotGroups, DotProgress, Donut, Legend, LineChart, MirrorBars, SegmentBars, StackedBars } from '@/components/DashCharts';
+import { assetUrl } from '@/lib/format';
 import { getCurrentUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
+import { gscConfigured, loadSearchStats } from '@/lib/gsc';
+import { readSnapshot } from '@/lib/oak-snapshots';
 import { can } from '@/lib/roles';
+import { tashkentDay } from '@/lib/views';
 import '../../dashboard.css';
 
 export const metadata = { title: 'Boshqaruv paneli' };
+export const dynamic = 'force-dynamic';
 
-const KIND = { contact: 'Murojaat', corruption: 'Korrupsiya' };
-const ACTION = { create: 'qo‘shdi', update: 'o‘zgartirdi', delete: 'o‘chirdi', restore: 'tikladi', export: 'yuklab oldi', login: 'kirdi', password: 'o‘zgartirdi' };
-const ENTITY = { news: 'Yangilik', press: 'Matbuot', media: 'Mediateka', page: 'Sahifa', settings: 'Sozlama', appeal: 'Murojaat', file: 'Fayl', user: 'Foydalanuvchi', session: 'Kirish' };
 const MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
-const TZ_SHIFT = '+5 hours'; // Bazadagi vaqt UTC, panel Toshkent vaqtida
-
-/* ---------- Sana yordamchilari (ISO "YYYY-MM-DD", Toshkent vaqti) ---------- */
+const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
+const TZ = "'+5 hours'";
 const DAY = 86400000;
-const tashkentNow = () => new Date(Date.now() + 5 * 3600000);
-const isoOf = (d) => d.toISOString().slice(0, 10);
-const addDays = (iso, n) => isoOf(new Date(Date.parse(iso) + n * DAY));
-const mondayOf = (iso) => addDays(iso, -((new Date(iso).getUTCDay() + 6) % 7));
+
+// Ko'rishlar turlari: yangiliklar (news.type bo'yicha ikkiga bo'linadi), himoya e'lonlari, materiallar
+const CATS = [
+  { id: 'yangilik', label: 'Yangiliklar', tone: 'blue' },
+  { id: 'elon', label: 'E’lonlar', tone: 'navy' },
+  { id: 'himoya', label: 'Himoya e’lonlari', tone: 'green' },
+  { id: 'material', label: 'Materiallar', tone: 'orange' },
+];
+const CAT_SQL = "CASE WHEN v.kind = 'news' THEN COALESCE(n.type, 'yangilik') ELSE v.kind END";
+
+const addDays = (iso, k) => new Date(Date.parse(iso) + k * DAY).toISOString().slice(0, 10);
 const monthKey = (iso) => iso.slice(0, 7);
-const addMonths = (key, n) => {
+const addMonths = (key, k) => {
   const [y, m] = key.split('-').map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + n, 1));
-  return d.toISOString().slice(0, 7);
+  return new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 7);
 };
-
-/** [{ d: 'YYYY-MM-DD', c }] → so'nggi `days` kun bo'yicha massiv (bugun oxirida) */
-const dailySeries = (rows, today, days) => {
-  const map = new Map(rows.map((r) => [r.d, r.c]));
-  return Array.from({ length: days }, (_, i) => map.get(addDays(today, i - days + 1)) ?? 0);
-};
+const monthLabel = (key) => MONTHS[Number(key.slice(5)) - 1];
 const sum = (a) => a.reduce((s, v) => s + v, 0);
-const fmtNum = (n) => n.toLocaleString('ru-RU');
+const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
+const pct1 = (v) => `${(v * 100).toFixed(1).replace('.', ',')}%`;
 
-/** O'zgarish foizi: oldingi davr 0 bo'lsa foiz hisoblanmaydi */
 function Trend({ cur, prev, suffix }) {
-  if (!prev) {
-    return (
-      <p className="d-trend">
-        <span className="is-flat">{cur ? `+${fmtNum(cur)}` : '0%'}</span> {suffix}
-      </p>
-    );
-  }
-  const pct = ((cur - prev) / prev) * 100;
-  const tone = pct > 0 ? 'is-up' : pct < 0 ? 'is-down' : 'is-flat';
-  return (
-    <p className="d-trend">
-      <span className={tone}>
-        {pct !== 0 && <Icon name={pct > 0 ? 'caretUp' : 'caretDown'} />}
-        {pct > 0 ? '+' : ''}{pct.toFixed(2).replace('.', ',')}%
-      </span>{' '}
-      {suffix}
-    </p>
-  );
+  if (!prev) return <span className="f-trend"><em className="is-flat">{cur ? 'yangi' : '0%'}</em> {suffix}</span>;
+  const p = ((cur - prev) / prev) * 100;
+  const tone = p > 0 ? 'is-up' : p < 0 ? 'is-down' : 'is-flat';
+  return <span className="f-trend"><em className={tone}>{p > 0 ? '+' : ''}{p.toFixed(1).replace('.', ',')}%</em> {suffix}</span>;
 }
 
-function Kpi({ href, icon, tone, title, value, trend, series, chartLabel, note }) {
+function Card({ icon, tone = 'blue', title, href, className = '', children }) {
   return (
-    <section className="d-card d-kpi">
-      <header className="d-kpi__head">
-        <span className={`d-chip d-chip--${tone}`}><Icon name={icon} /></span>
+    <section className={`f-card ${className}`}>
+      <header className="f-card__head">
+        <span className={`f-ic t-bg-${tone}`}><Icon name={icon} /></span>
         <h2>{title}</h2>
-        <Link href={href} className="d-kpi__go" aria-label={`${title}: batafsil`}><Icon name="arrowNE" /></Link>
+        {href && <Link href={href} className="f-card__go" aria-label={`${title}: batafsil`}><Icon name="right" /></Link>}
       </header>
-      <div className="d-kpi__body">
-        <div>
-          <b className="d-kpi__value">{fmtNum(value)}</b>
-          {trend}
-          {note && <small className="d-kpi__note">{note}</small>}
-        </div>
-        <DotColumns values={series} tone={tone} label={chartLabel} />
-      </div>
+      {children}
     </section>
   );
 }
 
-/** Nashrlar faolligi: o'tgan davrlar + o'rtacha asosidagi prognoz */
-function publishing(db, period, today) {
-  const isWeek = period === 'hafta';
-  const pastN = isWeek ? 16 : 12;
-  const futureN = isWeek ? 6 : 4;
-
-  const keys = isWeek
-    ? Array.from({ length: pastN }, (_, i) => addDays(mondayOf(today), (i - pastN + 1) * 7))
-    : Array.from({ length: pastN }, (_, i) => addMonths(monthKey(today), i - pastN + 1));
-  const from = isWeek ? keys[0] : `${keys[0]}-01`;
-  const dates = db.prepare("SELECT date FROM news WHERE status = 'published' AND date >= ? AND date <= ?").all(from, today).map((r) => r.date);
-  const counts = new Map(keys.map((k) => [k, 0]));
-  for (const d of dates) {
-    const k = isWeek ? mondayOf(d) : monthKey(d);
-    if (counts.has(k)) counts.set(k, counts.get(k) + 1);
-  }
-  const values = keys.map((k) => counts.get(k));
-
-  // Joriy davr hali tugamagan: o'rtacha va prognoz faqat tugagan davrlardan
-  const done = values.slice(0, -1);
-  const average = Math.max(0.5, sum(done) / Math.max(1, done.length));
-  const recent = done.slice(-3);
-  const projection = Math.round(sum(recent) / Math.max(1, recent.length));
-  const growth = ((projection - average) / average) * 100;
-
-  const labelOf = (k, i) => {
-    if (isWeek) return fmtDate(k).slice(0, 5);
-    const [y, m] = k.split('-');
-    return i === 0 ? `${MONTHS[m - 1]} ${y}` : MONTHS[m - 1];
-  };
-  const futureKeys = Array.from({ length: futureN }, (_, i) => (isWeek ? addDays(keys.at(-1), (i + 1) * 7) : addMonths(keys.at(-1), i + 1)));
-  const columns = [
-    ...keys.map((k, i) => ({ label: labelOf(k, i), value: values[i] })),
-    ...futureKeys.map((k, i) => ({ label: labelOf(k, pastN + i), value: projection, future: true })),
-  ];
-
-  return {
-    isWeek,
-    columns,
-    average,
-    growth,
-    current: values.at(-1),
-    previous: values.at(-2),
-    share: Math.round((values.at(-1) / average) * 100),
-    labels: [
-      { index: 0, text: columns[0].label },
-      { index: pastN - 1, text: isWeek ? 'Shu hafta' : 'Shu oy', strong: true },
-      { index: columns.length - 1, text: columns.at(-1).label },
-    ],
-    pastShare: (pastN / columns.length) * 100,
-  };
+function Big({ value, unit, trend }) {
+  return (
+    <div className="f-big">
+      <b>{unit && <small>{unit} </small>}{value}</b>
+      {trend}
+    </div>
+  );
 }
 
-const initials = (name) => String(name ?? '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+/** Search Console ulanmagan yoki xato: karta shu holatni ko'rsatadi */
+function GscState({ error }) {
+  return (
+    <div className="f-gsc">
+      <Icon name={error ? 'alert' : 'globe'} />
+      {error ? (
+        <p><b>Google ma’lumotini olib bo‘lmadi.</b> {error}</p>
+      ) : (
+        <p><b>Google Search Console ulanmagan.</b> Qidiruvdagi ko‘rsatilish va so‘rovlar uchun backend sozlamasiga <code>GSC_SITE_URL</code> va <code>GSC_CREDENTIALS</code> qo‘shing.</p>
+      )}
+    </div>
+  );
+}
 
-export default async function DashboardPage({ searchParams }) {
-  const sp = await searchParams;
+export default async function DashboardPage() {
   const user = await getCurrentUser();
   const db = getDb();
   const showContent = can(user, 'content');
   const showAppeals = can(user, 'appeals');
-  const showAudit = can(user, 'audit');
+  const today = tashkentDay();
+  const month = monthKey(today);
 
-  const now = tashkentNow();
-  const today = isoOf(now);
-  const updated = now.toISOString().slice(11, 16);
-  const period = sp?.davr === 'hafta' ? 'hafta' : 'oy';
+  /* ---------- Ko'rishlar ---------- */
+  let views = null;
+  if (showContent) {
+    const byCat = (from, to) => {
+      const rows = db.prepare(`SELECT ${CAT_SQL} k, SUM(v.n) c FROM views v LEFT JOIN news n ON v.kind = 'news' AND n.public_id = v.ref
+        WHERE v.day >= ? AND v.day <= ? GROUP BY k`).all(from, to);
+      return CATS.map((c) => rows.find((r) => r.k === c.id)?.c ?? 0);
+    };
+    const week = byCat(addDays(today, -6), today);
+    const prevWeek = byCat(addDays(today, -13), addDays(today, -7));
+    const months = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
+    const monthly = months.map((m) => ({ label: monthLabel(m), parts: byCat(`${m}-01`, `${m}-31`) }));
 
+    const top = db.prepare(`SELECT v.kind, v.ref, ${CAT_SQL} k, SUM(v.n) c FROM views v LEFT JOIN news n ON v.kind = 'news' AND n.public_id = v.ref
+      WHERE v.day >= ? GROUP BY v.kind, v.ref ORDER BY c DESC LIMIT 5`).all(addDays(today, -27)).map((r) => {
+      const news = r.kind === 'news' ? db.prepare('SELECT id, title, image FROM news WHERE public_id = ?').get(r.ref) : null;
+      const snap = r.kind === 'material' ? readSnapshot(`material:${r.ref}`) : null;
+      return {
+        ...r,
+        title: news?.title ?? snap?.title ?? (r.kind === 'himoya' ? `Himoya e’loni №${r.ref}` : `Material №${r.ref}`),
+        image: news?.image ?? null,
+        href: news ? `/admin/yangiliklar/${news.id}` : null,
+        cat: CATS.find((c) => c.id === r.k) ?? CATS[3],
+      };
+    });
+
+    views = {
+      week, prevWeek, monthly, top,
+      monthTotal: sum(monthly.at(-1).parts),
+      prevMonthTotal: sum(monthly.at(-2).parts),
+      drafts: db.prepare("SELECT COUNT(*) c FROM news WHERE status = 'draft'").get().c,
+    };
+  }
+
+  /* ---------- Murojaatlar ---------- */
   let appeals = null;
   if (showAppeals) {
-    const daily = (where) => db.prepare(`SELECT date(created_at, '${TZ_SHIFT}') d, COUNT(*) c FROM appeals
-      WHERE date(created_at, '${TZ_SHIFT}') >= ? ${where} GROUP BY d`).all(addDays(today, -13));
-    const all = dailySeries(daily(''), today, 14);
-    const open = dailySeries(daily("AND status IN ('new','in_progress')"), today, 14);
+    const months = Array.from({ length: 12 }, (_, i) => addMonths(month, i - 11));
+    const count = (col, where) => new Map(db.prepare(`SELECT strftime('%Y-%m', ${col}, ${TZ}) m, COUNT(*) c FROM appeals
+      WHERE ${col} >= ? ${where} GROUP BY m`).all(`${months[0]}-01`).map((r) => [r.m, r.c]));
+    const came = count('created_at', '');
+    const closed = count('updated_at', "AND status IN ('done','rejected')");
     appeals = {
-      all,
-      open,
+      columns: months.map((m) => ({ label: monthLabel(m), up: came.get(m) ?? 0, down: closed.get(m) ?? 0 })),
+      labels: [0, 3, 6, 9, 11].map((i) => ({ index: i, text: monthLabel(months[i]) })),
       pending: db.prepare("SELECT COUNT(*) c FROM appeals WHERE status IN ('new','in_progress')").get().c,
-      corruption: db.prepare("SELECT COUNT(*) c FROM appeals WHERE kind = 'corruption' AND status = 'new'").get().c,
-      latest: db.prepare('SELECT id, kind, name, subject, message, status, created_at FROM appeals ORDER BY id DESC LIMIT 6').all(),
+      month: came.get(month) ?? 0,
+      prevMonth: came.get(addMonths(month, -1)) ?? 0,
     };
   }
 
-  let content = null;
-  if (showContent) {
-    const rows = db.prepare("SELECT date d, COUNT(*) c FROM news WHERE status = 'published' AND date >= ? GROUP BY date").all(addDays(today, -20));
-    const month = monthKey(today);
-    const inMonth = (key) => db.prepare("SELECT COUNT(*) c FROM news WHERE status = 'published' AND substr(date, 1, 7) = ?").get(key).c;
-    const count = (sql) => db.prepare(sql).get().c;
-    content = {
-      series: dailySeries(rows, today, 21),
-      month: inMonth(month),
-      prevMonth: inMonth(addMonths(month, -1)),
-      drafts: count("SELECT COUNT(*) c FROM news WHERE status = 'draft'"),
-      mix: [
-        { href: '/admin/yangiliklar', icon: 'news', label: 'Yangilik va e’lonlar', value: count('SELECT COUNT(*) c FROM news') },
-        { href: '/admin/matbuot', icon: 'press', label: 'Matbuot materiallari', value: count('SELECT COUNT(*) c FROM press') },
-        { href: '/admin/sahifalar', icon: 'pages', label: 'Sahifalar', value: count('SELECT COUNT(*) c FROM pages') },
-        { href: '/admin/mediateka', icon: 'media', label: 'Mediateka', value: count('SELECT COUNT(*) c FROM media') },
-        { href: '/admin/fayllar', icon: 'files', label: 'Yuklangan fayllar', value: count('SELECT COUNT(*) c FROM files') },
-      ],
-      latest: db.prepare('SELECT id, public_id, title, type, status, date, image FROM news ORDER BY date DESC, id DESC LIMIT 6').all(),
-      chart: publishing(db, period, today),
-    };
+  /* ---------- Google qidiruvi ---------- */
+  let search = null;
+  let searchError = null;
+  if (showContent && gscConfigured()) {
+    try {
+      search = await loadSearchStats();
+    } catch (e) {
+      searchError = String(e.message || e).slice(0, 200);
+    }
   }
+  const last7 = search ? search.daily.slice(-7) : [];
+  const prev7 = search ? search.daily.slice(-14, -7) : [];
+  const clicks7 = sum(last7.map((d) => d.clicks));
+  const donutParts = search ? (() => {
+    const top = [...search.queries].sort((a, b) => b.clicks - a.clicks).slice(0, 4);
+    const rest = search.totals.clicks - sum(top.map((q) => q.clicks));
+    const tones = ['blue', 'green', 'pink', 'orange'];
+    return [...top.map((q, i) => ({ label: q.query, value: q.clicks, tone: tones[i] })), ...(rest > 0 ? [{ label: 'Boshqa so‘rovlar', value: rest, tone: 'gray' }] : [])];
+  })() : [];
 
-  const log = showAudit ? db.prepare("SELECT * FROM audit WHERE action != 'login' ORDER BY id DESC LIMIT 6").all() : null;
-
-  const tabs = [
-    content && { id: 'yangiliklar', label: 'So‘nggi yangiliklar', href: '/admin/yangiliklar' },
-    appeals && { id: 'murojaatlar', label: 'So‘nggi murojaatlar', href: '/admin/murojaatlar' },
-    log && { id: 'amallar', label: 'Oxirgi amallar', href: '/admin/jurnal' },
+  /* ---------- Diqqat talab qiladi ---------- */
+  const insights = [
+    views?.top[0] && { icon: 'eye', title: `Eng ko‘p ko‘rilgan: ${fmt(views.top[0].c)} marta`, text: views.top[0].title, href: views.top[0].href },
+    appeals?.pending && { icon: 'appeals', title: `${appeals.pending} ta murojaat javob kutmoqda`, text: 'Murojaatlarni ko‘rib chiqing', href: '/admin/murojaatlar?status=new' },
+    search?.queries[0] && { icon: 'search', title: 'Google’da eng ko‘p qidirilgan', text: `«${search.queries[0].query}» — ${fmt(search.queries[0].clicks)} ta bosish`, href: null },
+    views?.drafts && { icon: 'draft', title: `${views.drafts} ta qoralama`, text: 'E’lon qilinmagan yangiliklar', href: '/admin/yangiliklar' },
   ].filter(Boolean);
-  const tab = tabs.find((t) => t.id === sp?.jadval) ?? tabs[0];
-  const qs = (patch) => {
-    const next = new URLSearchParams({ ...(period !== 'oy' ? { davr: period } : {}), ...(tab && tab !== tabs[0] ? { jadval: tab.id } : {}), ...patch });
-    for (const [k, v] of [...next]) if (!v) next.delete(k);
-    const s = next.toString();
-    return s ? `/admin?${s}` : '/admin';
-  };
-  const mixMax = content ? Math.max(...content.mix.map((m) => m.value)) : 0;
+
+  const updated = new Date(Date.now() + 5 * 3600000).toISOString().slice(11, 16);
 
   return (
-    <div className="d-wrap">
-      <header className="d-head">
+    <div className="f-wrap">
+      <header className="f-head">
         <div>
           <h1>Xush kelibsiz, {user.name}</h1>
-          <p>Oxirgi yangilanish: bugun, {updated}</p>
+          <p>Sayt statistikasi · yangilangan: bugun, {updated}</p>
         </div>
-        {showContent && (
-          <Link href="/admin/yangiliklar/yangi" className="a-btn"><Icon name="plus" />Yangilik qo‘shish</Link>
-        )}
+        {showContent && <Link href="/admin/yangiliklar/yangi" className="a-btn"><Icon name="plus" />Yangilik qo‘shish</Link>}
       </header>
 
-      <div className="d-kpis">
-        {appeals && (
-          <Kpi
-            href="/admin/murojaatlar" icon="appeals" tone="blue" title="Bu hafta murojaatlar"
-            value={sum(appeals.all.slice(7))}
-            trend={<Trend cur={sum(appeals.all.slice(7))} prev={sum(appeals.all.slice(0, 7))} suffix="o‘tgan haftaga nisbatan" />}
-            series={appeals.all} chartLabel="So‘nggi 14 kundagi murojaatlar"
-          />
-        )}
-        {appeals && (
-          <Kpi
-            href="/admin/murojaatlar?status=new" icon="progress" tone="orange" title="Kutilayotgan murojaatlar"
-            value={appeals.pending}
-            trend={<Trend cur={sum(appeals.open.slice(7))} prev={sum(appeals.open.slice(0, 7))} suffix="o‘tgan haftaga nisbatan" />}
-            note={appeals.corruption ? `${appeals.corruption} tasi korrupsiya bo‘yicha` : null}
-            series={appeals.open} chartLabel="So‘nggi 14 kunda kelib, hali yopilmagan murojaatlar"
-          />
-        )}
-        {content && (
-          <Kpi
-            href="/admin/yangiliklar" icon="news" tone="green" title="Bu oy e’lon qilindi"
-            value={content.month}
-            trend={<Trend cur={content.month} prev={content.prevMonth} suffix="o‘tgan oyga nisbatan" />}
-            note={content.drafts ? `${content.drafts} ta qoralama` : null}
-            series={content.series} chartLabel="So‘nggi 21 kunda e’lon qilingan yangiliklar"
-          />
-        )}
-      </div>
+      {showContent && (
+        <div className="f-row f-row--3">
+          <Card icon="eye" tone="blue" title="Ko‘rishlar (7 kun)">
+            <Big value={fmt(sum(views.week))} trend={<Trend cur={sum(views.week)} prev={sum(views.prevWeek)} suffix="o‘tgan haftaga nisbatan" />} />
+            <SegmentBars segments={CATS.map((c, i) => ({ ...c, value: views.week[i] }))} />
+          </Card>
 
-      {content && (
-        <div className="d-grid">
-          <section className="d-card d-forecast-card">
-            <header className="d-fc__head">
-              <h2>Nashrlar faolligi</h2>
-              <div className="d-fc__tools">
-                <span className="d-pill d-pill--soft">{content.chart.isWeek ? 'Shu hafta' : 'Shu oy'}: o‘rtachaning <b>{content.chart.share}%</b></span>
-                <nav className="d-seg" aria-label="Davr">
-                  <Link href={qs({ davr: 'hafta' })} scroll={false} className={content.chart.isWeek ? 'is-active' : ''} aria-current={content.chart.isWeek ? 'page' : undefined}>Hafta</Link>
-                  <Link href={qs({ davr: '' })} scroll={false} className={!content.chart.isWeek ? 'is-active' : ''} aria-current={!content.chart.isWeek ? 'page' : undefined}>Oy</Link>
-                </nav>
-              </div>
-            </header>
-            <div className="d-fc__summary">
-              <div>
-                <b className="d-fc__value">{fmtNum(content.chart.current)}</b>
-                <Trend cur={content.chart.current} prev={content.chart.previous} suffix={content.chart.isWeek ? 'o‘tgan haftaga nisbatan' : 'o‘tgan oyga nisbatan'} />
-              </div>
-              <ul className="d-legend">
-                <li><i className="hi" />O‘rtachadan yuqori</li>
-                <li><i className="mid" />O‘rtacha</li>
-                <li><i className="lo" />Past</li>
-                <li><i className="proj" />Prognoz</li>
-              </ul>
-            </div>
-            <div className="d-fc__plot">
-              <span className="d-pill d-fc__growth" style={{ left: `${content.chart.pastShare}%` }}>
-                {content.chart.growth >= 0 ? '+' : ''}{content.chart.growth.toFixed(2).replace('.', ',')}% prognoz
-              </span>
-              <ForecastDots columns={content.chart.columns} average={content.chart.average} labels={content.chart.labels} sub={content.chart.isWeek ? 3 : 4} />
-            </div>
-            <p className="d-fc__foot">E’lon qilingan yangilik va e’lonlar soni. Prognoz — so‘nggi 3 ta tugagan davrning o‘rtachasi.</p>
-          </section>
+          <Card icon="globe" tone="green" title="Google’da ko‘rsatildi (28 kun)">
+            {search ? (
+              <>
+                <Big value={fmt(search.totals.impressions)} trend={<Trend cur={search.totals.impressions} prev={search.previous.impressions} suffix="oldingi 28 kunga nisbatan" />} />
+                {search.topDaily.length > 0
+                  ? <DotGroups groups={search.topDaily.map((q, i) => ({ label: q.query, value: q.impressions, series: q.series, tone: ['blue', 'pink', 'green'][i] }))} />
+                  : <p className="f-empty">Bu davrda so‘rovlar yo‘q</p>}
+              </>
+            ) : <GscState error={searchError} />}
+          </Card>
 
-          <section className="d-card d-mix">
-            <header className="d-mix__head">
-              <span className="d-chip d-chip--blue"><Icon name="chart" /></span>
-              <h2>Kontent tarkibi</h2>
-            </header>
-            <ul>
-              {content.mix.map((m) => (
-                <li key={m.href}>
-                  <Link href={m.href}>
-                    <span className="d-mix__label"><Icon name={m.icon} />{m.label}</span>
-                    <b>{fmtNum(m.value)}</b>
-                  </Link>
-                  <DotBar value={m.value} max={mixMax} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Card icon="search" tone="pink" title="Google’dan kirishlar (7 kun)">
+            {search ? (
+              <>
+                <Big value={fmt(clicks7)} trend={<Trend cur={clicks7} prev={sum(prev7.map((d) => d.clicks))} suffix="o‘tgan haftaga nisbatan" />} />
+                <LineChart points={last7.map((d) => ({ label: WEEKDAYS[new Date(d.date).getUTCDay()], value: d.clicks }))} />
+              </>
+            ) : <GscState error={searchError} />}
+          </Card>
         </div>
       )}
 
-      {tab && (
-        <section className="d-card d-table-card">
-          <header className="d-tc__head">
-            <nav className="d-tabs" aria-label="Jadval">
-              {tabs.map((t) => (
-                <Link key={t.id} href={qs({ jadval: t === tabs[0] ? '' : t.id })} scroll={false}
-                  className={t === tab ? 'is-active' : ''} aria-current={t === tab ? 'page' : undefined}>
-                  {t.label}
-                </Link>
-              ))}
-            </nav>
-            <Link href={tab.href} className="d-tc__all">Barchasi <Icon name="right" /></Link>
-          </header>
-
-          {tab.id === 'yangiliklar' && (
-            <div className="d-table__scroll">
-              <table className="d-table">
-                <thead><tr><th>ID</th><th>Sarlavha</th><th>Turi</th><th>Sana</th><th>Holat</th></tr></thead>
-                <tbody>
-                  {content.latest.map((n) => (
-                    <tr key={n.id}>
-                      <td className="d-table__id">#{n.public_id}</td>
-                      <td>
-                        <Link href={`/admin/yangiliklar/${n.id}`} className="d-table__item">
-                          {n.image
-                            ? <img src={assetUrl(n.image)} alt="" loading="lazy" className="d-thumb" />
-                            : <span className="d-thumb d-thumb--empty"><Icon name="news" /></span>}
-                          <span className="a-clamp">{n.title}</span>
-                        </Link>
-                      </td>
-                      <td>{n.type === 'elon' ? 'E’lon' : 'Yangilik'}</td>
-                      <td className="d-table__nowrap">{fmtDate(n.date)}</td>
-                      <td><StatusBadge status={n.status} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <div className="f-row f-row--mid">
+        {appeals && (
+          <Card icon="appeals" tone="orange" title="Murojaatlar" href="/admin/murojaatlar">
+            <Big value={fmt(appeals.month)} trend={<Trend cur={appeals.month} prev={appeals.prevMonth} suffix="o‘tgan oyga nisbatan" />} />
+            <MirrorBars columns={appeals.columns} labels={appeals.labels} upTone="blue" />
+            <Legend items={[{ label: 'Kelgan', tone: 'blue' }, { label: 'Yopilgan', tone: 'gray' }]} />
+            <div className="f-actions">
+              {showContent && <Link href="/admin/yangiliklar/yangi" className="f-act f-act--dark"><Icon name="plus" />Yangilik qo‘shish</Link>}
+              <Link href="/admin/murojaatlar?status=new" className="f-act"><Icon name="appeals" />Yangi murojaatlar{appeals.pending ? ` (${appeals.pending})` : ''}</Link>
+              {showContent && <Link href="/admin/sahifalar" className="f-act"><Icon name="pages" />Sahifalar</Link>}
+              <Link href="/admin/jurnal" className="f-act"><Icon name="audit" />Jurnal</Link>
             </div>
-          )}
+          </Card>
+        )}
 
-          {tab.id === 'murojaatlar' && (appeals.latest.length ? (
-            <div className="d-table__scroll">
-              <table className="d-table">
-                <thead><tr><th>ID</th><th>Kimdan</th><th>Mavzu</th><th>Turi</th><th>Vaqt</th><th>Holat</th></tr></thead>
-                <tbody>
-                  {appeals.latest.map((a) => (
-                    <tr key={a.id}>
-                      <td className="d-table__id">#{String(a.id).padStart(5, '0')}</td>
-                      <td>
-                        <Link href={`/admin/murojaatlar?id=${a.id}`} className="d-table__item">
-                          <span className="d-avatar" aria-hidden="true">{initials(a.name)}</span>{a.name}
-                        </Link>
-                      </td>
-                      <td><span className="a-clamp">{a.subject || a.message.slice(0, 90)}</span></td>
-                      <td>{KIND[a.kind]}</td>
-                      <td className="d-table__nowrap">{fmtDateTime(a.created_at)}</td>
-                      <td><StatusBadge status={a.status} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {views && (
+          <Card icon="chart" tone="blue" title="Ko‘rishlar dinamikasi (6 oy)" className="f-card--wide">
+            <div className="f-flowhead">
+              <Big value={fmt(views.monthTotal)} trend={<Trend cur={views.monthTotal} prev={views.prevMonthTotal} suffix="o‘tgan oyga nisbatan" />} />
+              <Legend items={CATS} />
             </div>
-          ) : <p className="a-card__empty">Hozircha murojaat kelib tushmagan</p>)}
+            <StackedBars columns={views.monthly} series={CATS} />
+          </Card>
+        )}
 
-          {tab.id === 'amallar' && (log.length ? (
-            <div className="d-table__scroll">
-              <table className="d-table">
-                <thead><tr><th>Foydalanuvchi</th><th>Amal</th><th>Obyekt</th><th>Vaqt</th></tr></thead>
-                <tbody>
-                  {log.map((l) => (
-                    <tr key={l.id}>
-                      <td><span className="d-table__item"><span className="d-avatar" aria-hidden="true">{initials(l.user_name ?? 'Tizim')}</span>{l.user_name ?? 'Tizim'}</span></td>
-                      <td>{ACTION[l.action] ?? l.action}</td>
-                      <td><span className="a-clamp">{ENTITY[l.entity] ?? l.entity}{l.summary ? `: ${l.summary}` : ''}</span></td>
-                      <td className="d-table__nowrap">{fmtDateTime(l.created_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <p className="a-card__empty">Hozircha amallar yo‘q</p>)}
+        <section className="f-card f-insight">
+          <div className="f-insight__orb" aria-hidden="true"><img src="/site-assets/logo.png" alt="" /></div>
+          <h2>Diqqat talab qiladi</h2>
+          {insights.length ? (
+            <ul>
+              {insights.map((t) => {
+                const inner = (
+                  <>
+                    <span className="f-insight__ic"><Icon name={t.icon} /></span>
+                    <span><b>{t.title}</b><small className="a-clamp">{t.text}</small></span>
+                  </>
+                );
+                return <li key={t.title}>{t.href ? <Link href={t.href}>{inner}</Link> : <div>{inner}</div>}</li>;
+              })}
+            </ul>
+          ) : <p className="f-insight__empty">Hozircha e’tibor talab qiladigan narsa yo‘q</p>}
         </section>
+      </div>
+
+      {showContent && (
+        <div className="f-row f-row--3">
+          <Card icon="eye" tone="blue" title="Eng ko‘p ko‘rilganlar (28 kun)">
+            {views.top.length ? (
+              <ul className="f-top">
+                {views.top.map((t) => {
+                  const inner = (
+                    <>
+                      {t.image ? <img src={assetUrl(t.image)} alt="" loading="lazy" className="f-top__img" /> : <span className={`f-top__img t-bg-${t.cat.tone}`}><Icon name={t.kind === 'news' ? 'news' : 'file'} /></span>}
+                      <span className="f-top__main"><b className="a-clamp">{t.title}</b><small>{t.cat.label}</small></span>
+                      <span className="f-top__n">{fmt(t.c)}</span>
+                    </>
+                  );
+                  return <li key={`${t.kind}:${t.ref}`}>{t.href ? <Link href={t.href}>{inner}</Link> : <div>{inner}</div>}</li>;
+                })}
+              </ul>
+            ) : <p className="f-empty">Ko‘rishlar hali yozilmagan. Saytda yangilik yoki e’lon ochilganda shu yerda ko‘rinadi.</p>}
+          </Card>
+
+          <Card icon="search" tone="green" title="Qidiruv so‘rovlari">
+            {search ? (donutParts.length ? (
+              <div className="f-donut">
+                <Donut parts={donutParts} center={fmt(search.totals.clicks)} caption="bosish" />
+                <ul>
+                  {donutParts.map((p) => <li key={p.label}><i className={`t-${p.tone}`} /><span className="a-clamp">{p.label}</span><b>{fmt(p.value)}</b></li>)}
+                </ul>
+              </div>
+            ) : <p className="f-empty">Bu davrda bosishlar yo‘q</p>) : <GscState error={searchError} />}
+          </Card>
+
+          <Card icon="chart" tone="orange" title="So‘rovlar samaradorligi">
+            {search ? (search.queries.length ? (
+              <ul className="f-goals">
+                {[...search.queries].sort((a, b) => b.impressions - a.impressions).slice(0, 3).map((q, i) => (
+                  <li key={q.query}>
+                    <span className={`f-goals__ic t-bg-${['green', 'blue', 'pink'][i]}`}><Icon name="search" /></span>
+                    <div>
+                      <p><b className="a-clamp">{q.query}</b><em>{pct1(q.ctr)}</em></p>
+                      <small>O‘rtacha o‘rin: {q.position.toFixed(1).replace('.', ',')} · ko‘rsatildi {fmt(q.impressions)}, bosildi {fmt(q.clicks)}</small>
+                      <DotProgress value={q.ctr} tone={['green', 'blue', 'pink'][i]} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="f-empty">Bu davrda so‘rovlar yo‘q</p>) : <GscState error={searchError} />}
+          </Card>
+        </div>
       )}
     </div>
   );

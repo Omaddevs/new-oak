@@ -149,6 +149,17 @@ const MIGRATIONS = [
     fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  // Sahifa ko'rishlari: kun bo'yicha yig'ilgan son (kind: news | material | himoya)
+  `
+  CREATE TABLE views (
+    kind TEXT NOT NULL,
+    ref TEXT NOT NULL,
+    day TEXT NOT NULL,
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (kind, ref, day)
+  );
+  CREATE INDEX views_day ON views(day);
+  `,
 ];
 
 function migrate(db) {

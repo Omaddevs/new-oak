@@ -6,6 +6,7 @@ import PageAside from '../components/PageAside';
 import { kindOf } from '../components/DefenseList';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { useTrackView } from '../lib/trackView';
 
 const SECTION = 'Himoya e’lonlari';
 const LISTS = {
@@ -96,6 +97,7 @@ export default function DefensePage() {
   const { status, item } = state;
   const missing = status === 'missing' || !/^\d{1,7}$/.test(id);
   useDocumentTitle(missing ? null : item?.title || 'Himoya e’loni');
+  useTrackView('himoya', id, status === 'ok');
   if (missing) return <NotFoundPage />;
 
   const list = LISTS[item?.list] ?? LISTS[8];

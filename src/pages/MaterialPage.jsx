@@ -4,6 +4,7 @@ import MaterialBlocks, { useMaterial } from '../components/MaterialBlocks';
 import PageAside from '../components/PageAside';
 import PageBanner from '../components/PageBanner';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { useTrackView } from '../lib/trackView';
 import { PAGES, pageHref } from '../data/pages';
 import { oakTarget } from '../lib/oakLinks';
 import { ShareButton, formatDate } from './NewsDetailPage';
@@ -37,6 +38,7 @@ export default function MaterialPage() {
   const { status, item, retry } = useMaterial(id, valid && !redirect);
   const missing = !valid || status === 'missing';
   useDocumentTitle(missing ? null : item?.title || 'Material');
+  useTrackView('material', id, status === 'ok' && !redirect && !DEFENSE_LISTS.includes(item?.list));
 
   if (redirect) return <Navigate to={redirect} replace />;
   if (missing) return <NotFoundPage />;

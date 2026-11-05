@@ -9,6 +9,7 @@ import Lightbox from '../components/Lightbox';
 import MaterialBlocks, { useMaterial, withoutFirstImage } from '../components/MaterialBlocks';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { useTrackView } from '../lib/trackView';
 import { getNews } from '../data/news';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
@@ -131,6 +132,7 @@ export default function NewsDetailPage() {
   const item = getNews(id);
   const material = useMaterial(id, Boolean(item) && !item.body?.length && /oak\.uz\/+pages\/\d+/.test(item.href ?? ''));
   useDocumentTitle(item?.title || 'Yangilik');
+  useTrackView('news', id, Boolean(item));
   if (!item) return <NotFoundPage />;
 
   const section = item.type === 'elon' ? { title: 'E’lonlar', href: '/yangiliklar?tur=elon' } : { title: 'Yangiliklar', href: '/yangiliklar' };
