@@ -17,6 +17,7 @@ const ICONS = {
   list: S.faListUl, shield: S.faShieldHalved, globe: S.faGlobe, map: S.faLocationDot, restore: S.faRotateLeft,
   clock: S.faClock, info: S.faCircleInfo, forum: S.faComments, spin: S.faSpinner, draft: S.faPenToSquare,
   done: S.faCircleCheck, progress: S.faHourglassHalf, reject: S.faCircleXmark, dot: S.faCircle,
+  caretUp: S.faCaretUp, caretDown: S.faCaretDown, arrowNE: S.faArrowUp, chart: S.faChartColumn,
 };
 
 export function Icon({ name, ...rest }) {

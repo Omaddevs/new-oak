@@ -1,0 +1,116 @@
+/* ===================== Boshqaruv paneli (dashboard) ===================== */
+.d-wrap { --d-blue: #1e6fd9; --d-orange: #f2780c; --d-green: #16a34a; --d-yellow: #f5c518; --d-off: #eceff4; --d-proj: #d3d8e0;
+  display: grid; gap: 16px; }
+.d-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 4px; }
+.d-head h1 { color: var(--ink); font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.d-head p { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+
+.d-card { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 2px rgba(15, 40, 90, .04); }
+.d-chip { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
+.d-chip--blue { background: #e8f0fb; color: var(--d-blue); }
+.d-chip--orange { background: #fdeee0; color: var(--d-orange); }
+.d-chip--green { background: #e4f5ea; color: var(--d-green); }
+
+/* KPI kartalari */
+.d-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.d-kpi { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 20px; }
+.d-kpi__head { display: flex; align-items: center; gap: 12px; }
+.d-kpi__head h2 { flex: 1; min-width: 0; color: var(--ink); font-size: 15.5px; font-weight: 600; }
+.d-kpi__go { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--muted); }
+.d-kpi__go svg { transform: rotate(45deg); }
+.d-kpi__go:hover { background: var(--bg); color: var(--ink); }
+.d-kpi__body { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.d-kpi__value { display: block; color: var(--ink); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.d-kpi__note { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.d-trend { margin-top: 10px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.d-trend span { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.d-trend .is-up { color: var(--d-green); }
+.d-trend .is-down { color: #dc2626; }
+.d-trend .is-flat { color: var(--muted); }
+
+/* Nuqtali grafiklar */
+.d-dots { display: block; flex: none; max-width: 100%; }
+.d-dots .off { fill: var(--d-off); }
+.d-dots--blue .on { fill: var(--d-blue); }
+.d-dots--orange .on { fill: var(--d-orange); }
+.d-dots--green .on { fill: var(--d-green); }
+
+/* Nashrlar faolligi */
+.d-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.d-forecast-card { padding: 20px 22px 18px; }
+.d-fc__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.d-fc__head h2 { color: var(--ink); font-size: 17px; font-weight: 600; }
+.d-fc__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.d-pill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 99px; background: #f1f3f7; color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.d-pill--soft { background: #fdeee0; color: #9a4a06; }
+.d-pill--soft b { color: var(--d-orange); }
+.d-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #f1f3f7; }
+.d-seg a { padding: 5px 13px; border-radius: 8px; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.d-seg a.is-active { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 40, 90, .12); }
+.d-fc__summary { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 16px 0 6px; }
+.d-fc__value { display: block; color: var(--ink); font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.d-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--text); font-size: 12.5px; }
+.d-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.d-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.d-legend .hi { background: var(--d-green); }
+.d-legend .mid { background: var(--d-orange); }
+.d-legend .lo { background: var(--d-yellow); }
+.d-legend .proj { background: var(--d-proj); }
+.d-forecast .hi { fill: var(--d-green); }
+.d-forecast .mid { fill: var(--d-orange); }
+.d-forecast .lo { fill: var(--d-yellow); }
+.d-forecast .proj { fill: var(--d-proj); }
+.d-forecast .off { fill: #f3f5f8; }
+.d-fc__plot { position: relative; padding-top: 34px; }
+.d-fc__growth { position: absolute; top: 4px; margin-left: 10px; border: 1px solid var(--line); background: var(--white); color: var(--text); }
+.d-forecast { display: block; width: 100%; height: auto; }
+.d-forecast__line { stroke: var(--ink); stroke-width: 1.4; }
+.d-forecast text { fill: var(--muted); font-size: 10.5px; font-family: var(--font), system-ui, sans-serif; }
+.d-forecast text.is-strong { fill: var(--ink); font-weight: 700; }
+.d-fc__foot { margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+/* Kontent tarkibi */
+.d-mix { padding: 18px 20px 12px; }
+.d-mix__head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.d-mix__head h2 { color: var(--ink); font-size: 15.5px; font-weight: 600; }
+.d-mix li { display: grid; gap: 7px; padding: 12px 0; }
+.d-mix li + li { border-top: 1px solid var(--line); }
+.d-mix a { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.d-mix__label { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 600; font-size: 13.5px; }
+.d-mix__label svg { width: 14px; color: var(--muted); }
+.d-mix a:hover .d-mix__label { color: var(--primary); }
+.d-mix b { color: var(--ink); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* So'nggi yozuvlar jadvali */
+.d-table-card { overflow: hidden; }
+.d-tc__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px 0; }
+.d-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.d-tabs a { padding: 8px 4px; margin-right: 14px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 16px; font-weight: 600; }
+.d-tabs a:hover { color: var(--ink); }
+.d-tabs a.is-active { border-color: var(--ink); color: var(--ink); }
+.d-tc__all { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); font-size: 13px; font-weight: 700; }
+.d-table__scroll { overflow-x: auto; margin-top: 8px; }
+.d-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.d-table th { padding: 11px 20px; border-bottom: 1px solid var(--line); background: #fafbfd; color: var(--muted); font-size: 12.5px; font-weight: 600; text-align: left; white-space: nowrap; }
+.d-table td { padding: 13px 20px; border-bottom: 1px solid var(--line); color: var(--text); vertical-align: middle; }
+.d-table tr:last-child td { border-bottom: 0; }
+.d-table tbody tr:hover { background: #fafbfd; }
+.d-table__id { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-table__nowrap { white-space: nowrap; color: var(--muted); }
+.d-table__item { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 520px; color: var(--ink); font-weight: 600; }
+a.d-table__item:hover { color: var(--primary); }
+.d-thumb { flex: none; width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: #f1f3f7; }
+.d-thumb--empty { display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.d-avatar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #e8f0fb; color: var(--primary); font-size: 11.5px; font-weight: 800; }
+
+@media (max-width: 1100px) {
+  .d-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .d-head h1 { font-size: 23px; }
+  .d-kpi__value, .d-fc__value { font-size: 34px; }
+  .d-kpi__body { flex-wrap: wrap; }
+  .d-fc__plot { padding-top: 0; }
+  .d-fc__growth { position: static; margin: 0 0 10px; }
+  .d-table th, .d-table td { padding: 11px 14px; }
+}
