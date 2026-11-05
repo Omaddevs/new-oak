@@ -124,21 +124,26 @@
 
 /* Eng ko'p ko'rilganlar */
 .f-tx { display: grid; gap: 2px; margin: auto 0; }
-.f-tx li > a, .f-tx li > div { display: grid; grid-template-columns: 34px minmax(0, 1fr) 58px 40px auto; align-items: center; gap: 9px; padding: 10px 8px; border-radius: 9px; }
+.f-tx li > a, .f-tx li > div { display: flex; align-items: center; gap: 11px; padding: 9px 8px; border-radius: 10px; transition: background .15s; }
 .f-tx li:nth-child(2) > a, .f-tx li:nth-child(2) > div { background: #f5f6f8; }
 .f-tx li > a:hover { background: #eef0f4; }
-.f-tx__img { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #f1f2f4; color: var(--f-muted); font-size: 12px; }
-.f-tx__title { overflow: hidden; color: var(--f-ink); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.f-tx__meta { color: var(--f-muted); font-size: 11px; white-space: nowrap; }
-.f-tx__n { color: var(--c-green); font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f-tx__img { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #f1f2f4; color: var(--f-muted); font-size: 13px; }
+.f-tx__main { flex: 1; min-width: 0; }
+.f-tx__title { display: -webkit-box; overflow: hidden; color: var(--f-ink); font-size: 12.5px; font-weight: 600; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.f-tx__meta { display: block; margin-top: 2px; color: var(--f-muted); font-size: 11px; white-space: nowrap; }
+.f-tx__n { display: grid; flex: none; justify-items: end; min-width: 52px; }
+.f-tx__n b { color: var(--c-green); font-size: 14px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.f-tx__n small { color: var(--f-muted); font-size: 10.5px; }
 
 /* Qidiruv so'rovlari */
-.f-donut { display: flex; align-items: center; gap: 16px; margin: auto 0; }
-.f-donut ul { flex: 1; min-width: 0; display: grid; gap: 9px; }
-.f-donut li { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--f-ink); }
-.f-donut li i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
-.f-donut__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.f-donut li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.f-donut { display: flex; align-items: center; gap: 18px; margin: auto 0; }
+.f-donut ul { flex: 1; min-width: 0; display: grid; }
+.f-donut li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 32px; align-items: center; gap: 8px; padding: 7px 0; color: var(--f-ink); font-size: 12px; font-weight: 500; }
+.f-donut li + li { border-top: 1px solid #f1f2f5; }
+.f-donut li i { width: 8px; height: 8px; border-radius: 50%; }
+.f-donut__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-donut li b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.f-donut li small { color: var(--f-muted); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Qidiruv samaradorligi */
 .f-goals { display: grid; gap: 6px; margin: auto 0; }
@@ -162,13 +167,17 @@
   .f-ai { grid-column: 1 / -1; }
   .f-ai__orb { margin-bottom: 18px; }
   .f-row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f-row--3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
   .f-row--3, .f-row--mid { grid-template-columns: minmax(0, 1fr); }
+  .f-row--3 > :last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (max-width: 480px) {
   .f-donut { flex-direction: column; }
   .f-donut ul { width: 100%; }
-  .f-tx li > a, .f-tx li > div { grid-template-columns: 34px minmax(0, 1fr) auto; }
-  .f-tx__meta { display: none; }
 }
+
+/* Karta kengayganda grafiklar haddan tashqari kattalashmasin */
+.c-line { max-height: 150px; }
+.c-dotprog { max-width: 300px; }

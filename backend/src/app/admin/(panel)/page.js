@@ -284,12 +284,13 @@ export default async function DashboardPage() {
                   const inner = (
                     <>
                       {t.image
-                        ? <img src={assetUrl(t.image)} alt="" loading="lazy" className="f-tx__img" />
+                        ? <img src={assetUrl(t.image)} alt="" width={40} height={40} loading="lazy" className="f-tx__img" />
                         : <span className="f-tx__img f-tx__img--empty"><Icon name={t.news ? 'news' : 'file'} /></span>}
-                      <b className="f-tx__title">{t.title}</b>
-                      <span className="f-tx__meta">{t.category}</span>
-                      <span className="f-tx__meta">{t.date ? fmtDate(t.date).slice(0, 5) : '—'}</span>
-                      <span className="f-tx__n">{fmt(t.count)}</span>
+                      <span className="f-tx__main">
+                        <b className="f-tx__title">{t.title}</b>
+                        <small className="f-tx__meta">{t.category}{t.date ? ` · ${fmtDate(t.date)}` : ''}</small>
+                      </span>
+                      <span className="f-tx__n"><b>{fmt(t.count)}</b><small>ko‘rish</small></span>
                     </>
                   );
                   return <li key={t.key}>{t.href ? <Link href={t.href}>{inner}</Link> : <div>{inner}</div>}</li>;
@@ -303,7 +304,14 @@ export default async function DashboardPage() {
               <div className="f-donut">
                 <Donut parts={donutParts} center={fmt(search.totals.clicks)} caption="bosish" />
                 <ul>
-                  {donutParts.map((p) => <li key={p.label}><i className={`t-${p.tone}`} /><span className="f-donut__label">{p.label}</span><b>{fmt(p.value)}</b></li>)}
+                  {donutParts.map((p) => (
+                    <li key={p.label}>
+                      <i className={`t-${p.tone}`} />
+                      <span className="f-donut__label" title={p.label}>{p.label}</span>
+                      <b>{fmt(p.value)}</b>
+                      <small>{Math.round((p.value / Math.max(1, search.totals.clicks)) * 100)}%</small>
+                    </li>
+                  ))}
                 </ul>
               </div>
             ) : <p className="f-empty">Bu davrda bosishlar yo‘q</p>) : <GscState error={searchError} />}
