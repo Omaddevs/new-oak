@@ -6,7 +6,8 @@ const BACKEND_PATHS = ['/api', '/uploads', '/admin', '/_next', '/site-assets', '
 
 export default defineConfig(({ mode }) => {
   const target = loadEnv(mode, process.cwd(), '').BACKEND_URL || 'http://localhost:4000';
-  const proxy = Object.fromEntries(BACKEND_PATHS.map((p) => [p, { target, xfwd: true }]));
+  // /_next: `next dev` klienti WebSocket (HMR) ulanmasa sahifani ishga tushirmaydi
+  const proxy = Object.fromEntries(BACKEND_PATHS.map((p) => [p, { target, xfwd: true, ws: p === '/_next' }]));
   return {
     plugins: [react()],
     build: { target: 'es2022' }, // main.jsx da top-level await
