@@ -16,7 +16,8 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="uz" className={manrope.variable}>
-      <body>{children}</body>
+      {/* Brauzer kengaytmalari (ColorZilla va b.) <body> ga atribut qo'shadi. Faqat shu tegning atributlariga ta'sir qiladi */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
