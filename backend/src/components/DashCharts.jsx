@@ -7,12 +7,16 @@ const pctOf = (v, total) => (total ? Math.round((v / total) * 100) : 0);
 /** Segmentli chiziq: har bir bo'lak ulushi + foizi (FinManage "Total income") */
 export function SegmentBars({ segments }) {
   const total = segments.reduce((s, x) => s + x.value, 0);
+  // Eng katta bo'lak ustida qora yorliq: aniq son (foiz o'rniga)
+  const lead = total ? segments.reduce((b, s) => (s.value > b.value ? s : b), segments[0]) : null;
   return (
     <div className="c-seg">
       <div className="c-seg__bars">
         {segments.map((s) => (
           <div key={s.label} className="c-seg__part" style={{ flexGrow: total ? Math.max(s.value, total * 0.08) : 1 }}>
-            <span className="c-seg__pct">{pctOf(s.value, total)}%</span>
+            {s === lead
+              ? <span className="c-seg__tip">{fmt(s.value)}{s.unit ?? ''}</span>
+              : <span className="c-seg__pct">{pctOf(s.value, total)}%</span>}
             <span className={`c-seg__bar ${total ? `t-${s.tone}` : "c-seg__bar--off"}`} title={`${s.label}: ${fmt(s.value)}`} />
           </div>
         ))}
@@ -131,7 +135,8 @@ export function StackedBars({ columns, series }) {
   const step = (w - left - right) / columns.length;
   const bw = step * 0.62;
   const totals = columns.map((c) => c.parts.reduce((s, v) => s + v, 0));
-  const max = niceMax(Math.max(4, ...totals));
+  // Tepada izoh oynasi uchun joy qoladi: eng baland ustun balandlikning ~65% ida
+  const max = niceMax(Math.max(4, Math.max(...totals) * 1.45));
   const hi = totals.reduce((b, t, i) => (t > totals[b] ? i : b), 0);
   const ticks = [0, 0.25, 0.5, 0.75, 1];
   return (
@@ -179,7 +184,7 @@ export function StackedBars({ columns, series }) {
 
 const niceMax = (v) => {
   const p = 10 ** Math.floor(Math.log10(v));
-  return [1, 2, 4, 5, 8, 10].map((m) => m * p).find((m) => m >= v);
+  return [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v);
 };
 const short = (v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(Math.round(v * 10) / 10).replace('.', ','));
 

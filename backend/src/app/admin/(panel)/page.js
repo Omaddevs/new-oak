@@ -53,7 +53,7 @@ function Card({ icon, tone = 'blue', title, href, className = '', children }) {
         <h2>{title}</h2>
         {href && <Link href={href} className="f-card__go" aria-label={`${title}: batafsil`}><Icon name="right" /></Link>}
       </header>
-      {children}
+      <div className="f-card__body">{children}</div>
     </section>
   );
 }
@@ -184,7 +184,7 @@ export default async function DashboardPage() {
         <div className="f-row f-row--3">
           <Card icon="eye" tone="blue" title="Ko‘rishlar (7 kun)">
             <Big value={fmt(sum(views.week))} trend={<Trend cur={sum(views.week)} prev={sum(views.prevWeek)} suffix="o‘tgan haftaga nisbatan" />} />
-            <SegmentBars segments={CATS.map((c, i) => ({ ...c, value: views.week[i] }))} />
+            <SegmentBars segments={CATS.map((c, i) => ({ ...c, value: views.week[i], unit: ' ta' }))} />
           </Card>
 
           <Card icon="globe" tone="green" title="Google’da ko‘rsatildi (28 kun)">
@@ -213,8 +213,12 @@ export default async function DashboardPage() {
         {appeals && (
           <Card icon="appeals" tone="orange" title="Murojaatlar" href="/admin/murojaatlar">
             <Big value={fmt(appeals.month)} trend={<Trend cur={appeals.month} prev={appeals.prevMonth} suffix="o‘tgan oyga nisbatan" />} />
-            <MirrorBars columns={appeals.columns} labels={appeals.labels} upTone="blue" />
-            <Legend items={[{ label: 'Kelgan', tone: 'blue' }, { label: 'Yopilgan', tone: 'gray' }]} />
+            {appeals.columns.some((c) => c.up || c.down) ? (
+              <>
+                <MirrorBars columns={appeals.columns} labels={appeals.labels} upTone="blue" />
+                <Legend items={[{ label: 'Kelgan', tone: 'blue' }, { label: 'Yopilgan', tone: 'gray' }]} />
+              </>
+            ) : <p className="f-empty">So‘nggi 12 oyda murojaat kelib tushmagan</p>}
             <div className="f-actions">
               {showContent && <Link href="/admin/yangiliklar/yangi" className="f-act f-act--dark"><Icon name="plus" />Yangilik qo‘shish</Link>}
               <Link href="/admin/murojaatlar?status=new" className="f-act"><Icon name="appeals" />Yangi murojaatlar{appeals.pending ? ` (${appeals.pending})` : ''}</Link>
