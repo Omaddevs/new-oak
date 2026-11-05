@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/ui';
-import { DotGroups, DotProgress, Donut, Legend, LineChart, MirrorBars, SegmentBars, StackedBars } from '@/components/DashCharts';
+import { DotGroups, DotProgress, Donut, LineChart, MirrorBars, SegmentBars, Trend } from '@/components/DashCharts';
+import ViewsFlow from '@/components/ViewsFlow';
 import { demoStats } from '@/lib/dashboard-demo';
 import { assetUrl, fmtDate } from '@/lib/format';
 import { getCurrentUser } from '@/lib/auth';
@@ -15,6 +16,7 @@ export const metadata = { title: 'Boshqaruv paneli' };
 export const dynamic = 'force-dynamic';
 
 const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
+const MONTHS_FULL = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
 const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
 const DAY = 86400000;
 const CONSOLE_URL = 'https://search.google.com/search-console';
@@ -38,6 +40,24 @@ const monthLabel = (key) => MONTHS[Number(key.slice(5)) - 1];
 const sum = (a) => a.reduce((s, v) => s + v, 0);
 const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
 const pct1 = (v) => `${Math.round(v * 100)}%`;
+
+/** Grafik davrlari: 14 kun, 8 hafta (dushanbadan), 6 oy. Oxirgi ustun — joriy davr */
+function flowPeriods(today, monthKeys) {
+  const short = (iso) => fmtDate(iso).slice(0, 5);
+  const monday = addDays(today, -((new Date(today).getUTCDay() + 6) % 7));
+  return {
+    kun: Array.from({ length: 14 }, (_, i) => {
+      const d = addDays(today, i - 13);
+      return { label: short(d), title: fmtDate(d), from: d, to: d };
+    }),
+    hafta: Array.from({ length: 8 }, (_, i) => {
+      const from = addDays(monday, (i - 7) * 7);
+      const to = addDays(from, 6);
+      return { label: short(from), title: `${short(from)} – ${short(to)}`, from, to };
+    }),
+    oy: monthKeys.map((m) => ({ label: monthLabel(m), title: `${MONTHS_FULL[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`, from: `${m}-01`, to: `${m}-31` })),
+  };
+}
 
 function realViews(db, today, monthKeys) {
   const byCat = (from, to) => {
@@ -63,7 +83,11 @@ function realViews(db, today, monthKeys) {
   return {
     week: byCat(addDays(today, -6), today),
     prevWeek: byCat(addDays(today, -13), addDays(today, -7)),
-    monthly: monthKeys.map((m) => ({ label: monthLabel(m), parts: byCat(`${m}-01`, `${m}-31`) })),
+    // Standart: oxirgi tugagan davr. Joriy davr hali to'lmagan
+    flow: Object.fromEntries(Object.entries(flowPeriods(today, monthKeys)).map(([id, cols]) => [id, {
+      columns: cols.map(({ label, title, from, to }) => ({ label, title, parts: byCat(from, to) })),
+      initial: cols.length - 2,
+    }])),
     top,
   };
 }
@@ -98,13 +122,6 @@ function realInsight(views, appeals, search) {
   if (views?.top[0]) return { icon: 'eye', title: `Eng ko‘p ko‘rilgan: ${fmt(views.top[0].count)} marta`, text: views.top[0].title, href: views.top[0].href };
   if (search?.queries[0]) return { icon: 'search', title: 'Google’da eng ko‘p qidirilgan', text: `«${search.queries[0].query}»`, href: null };
   return null;
-}
-
-function Trend({ cur, prev, suffix }) {
-  if (!prev) return <span className="f-trend"><em className="is-flat">{cur ? 'yangi' : '0%'}</em> {suffix}</span>;
-  const p = ((cur - prev) / prev) * 100;
-  const tone = p > 0 ? 'is-up' : p < 0 ? 'is-down' : 'is-flat';
-  return <span className="f-trend"><em className={tone}>{p > 0 ? '+' : ''}{p.toFixed(1).replace('.', ',')}%</em> {suffix}</span>;
 }
 
 function Card({ icon, tone = 'blue', title, href, className = '', children }) {
@@ -149,7 +166,7 @@ export default async function DashboardPage() {
   let stats;
   if (isDemo) {
     const latestNews = db.prepare("SELECT id, title, type, date, image FROM news WHERE status = 'published' AND image IS NOT NULL AND image != '' ORDER BY date DESC, id DESC LIMIT 3").all();
-    stats = demoStats({ today, monthKeys, monthLabel, latestNews });
+    stats = demoStats({ monthKeys, monthLabel, latestNews, today, periods: flowPeriods(today, monthKeys) });
   } else {
     const views = showContent ? realViews(db, today, monthKeys) : null;
     const appeals = showAppeals ? realAppeals(db, today, monthKeys) : null;
@@ -176,8 +193,6 @@ export default async function DashboardPage() {
     return [...top.map((q, i) => ({ label: q.query, value: q.clicks, tone: tones[i] })), ...(rest > 0 ? [{ label: 'Boshqalar', value: rest, tone: 'gray' }] : [])];
   })() : [];
   const goals = search ? [...search.queries].sort((a, b) => b.clicks - a.clicks).slice(0, 3) : [];
-  // Grafikda ajratilgan oy: oxirgi tugagan oy (demoda rasmdagi joylashuv)
-  const flowMonth = stats.demo ? 3 : 4;
   const updated = new Date(Date.now() + 5 * 3600000).toISOString().slice(11, 16);
 
   return (
@@ -240,15 +255,7 @@ export default async function DashboardPage() {
 
         {views && (
           <Card icon="chart" tone="violet" title="Ko‘rishlar dinamikasi" className="f-card--wide">
-            <div className="f-flowhead">
-              <Big value={fmt(sum(views.monthly[flowMonth].parts))} trend={<Trend cur={sum(views.monthly[flowMonth].parts)} prev={sum(views.monthly[flowMonth - 1].parts)} suffix="oldingi oyga nisbatan" />} />
-              <Legend items={CATS.map((c, i) => ({ ...c, tone: STACK_TONES[i] }))} />
-            </div>
-            <StackedBars
-              columns={views.monthly}
-              series={CATS.map((c, i) => ({ ...c, tone: STACK_TONES[i] }))}
-              highlight={flowMonth}
-            />
+            <ViewsFlow flow={views.flow} series={CATS.map((c, i) => ({ ...c, tone: STACK_TONES[i] }))} />
           </Card>
         )}
 

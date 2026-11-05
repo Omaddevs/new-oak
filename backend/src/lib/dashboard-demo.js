@@ -19,7 +19,7 @@ const QUERIES = [
 
 const WEEK_CLICKS = [640, 720, 690, 810, 760, 880, 760, 610, 700, 655, 905, 870, 690, 560];
 
-export function demoStats({ today, monthKeys, monthLabel, latestNews }) {
+export function demoStats({ today, monthKeys, monthLabel, latestNews, periods }) {
   const rnd = seeded(20261105);
   const day = (k) => new Date(Date.parse(today) - k * 86400000).toISOString().slice(0, 10);
 
@@ -33,14 +33,21 @@ export function demoStats({ today, monthKeys, monthLabel, latestNews }) {
     };
   });
 
-  const monthly = [
+  const MONTHLY = [
     [52000, 30000, 18000],
     [42000, 26000, 12000],
     [32400, 24900, 15200],
     [32800, 27400, 24400],
     [21000, 12000, 7000],
     [9800, 5400, 3100],
-  ].map((parts, i) => ({ label: monthLabel(monthKeys[i]), parts }));
+  ];
+  const columnsOf = (cols, partsAt) => cols.map(({ label, title }, i) => ({ label, title, parts: partsAt(i) }));
+  const randomParts = (base) => [0.5, 0.3, 0.2].map((share) => Math.round(base * share * (0.55 + rnd() * 0.9)));
+  const flow = {
+    kun: { columns: columnsOf(periods.kun, () => randomParts(2600)), initial: 12 },
+    hafta: { columns: columnsOf(periods.hafta, () => randomParts(18000)), initial: 6 },
+    oy: { columns: columnsOf(periods.oy, (i) => MONTHLY[i]), initial: 3 },
+  };
 
   const counts = [12480, 8340, 5125];
   const top = latestNews.slice(0, 3).map((n, i) => ({
@@ -60,7 +67,7 @@ export function demoStats({ today, monthKeys, monthLabel, latestNews }) {
     views: {
       week: [42610, 23870, 18760],
       prevWeek: [38400, 21900, 15800],
-      monthly,
+      flow,
       top,
     },
     appeals: {

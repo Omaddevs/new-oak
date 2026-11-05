@@ -4,6 +4,14 @@
 const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
 const pctOf = (v, total) => (total ? Math.round((v / total) * 100) : 0);
 
+/** O'zgarish foizi. Oldingi davr 0 bo'lsa foiz hisoblanmaydi */
+export function Trend({ cur, prev, suffix }) {
+  if (!prev) return <span className="f-trend"><em className="is-flat">{cur ? 'yangi' : '0%'}</em> {suffix}</span>;
+  const p = ((cur - prev) / prev) * 100;
+  const tone = p > 0 ? 'is-up' : p < 0 ? 'is-down' : 'is-flat';
+  return <span className="f-trend"><em className={tone}>{p > 0 ? '+' : ''}{p.toFixed(1).replace('.', ',')}%</em> {suffix}</span>;
+}
+
 export function Legend({ items, className = '' }) {
   return (
     <ul className={`c-legend ${className}`}>
@@ -132,8 +140,11 @@ export function MirrorBars({ columns, labels }) {
 
 const STRIPES = { blue: '#2f6bff', pink: '#e8437c', green: '#1fa64a' };
 
-/** Ustma-ust ustunlar: tanlangan ustun shtrixli, ustida izoh oynasi; qolganlari och rangda */
-export function StackedBars({ columns, series, highlight, money = '' }) {
+/**
+ * Ustma-ust ustunlar: ajratilgan ustun shtrixli, ustida izoh oynasi; qolganlari och rangda.
+ * onSelect berilsa, har bir ustun ustida tugma bo'ladi (bosish, klaviatura, sichqoncha bilan ko'rish).
+ */
+export function StackedBars({ columns, series, highlight, selected, onSelect, onPreview, money = '' }) {
   const w = 560;
   const h = 236;
   const right = 54;
@@ -144,12 +155,12 @@ export function StackedBars({ columns, series, highlight, money = '' }) {
   const bw = step * 0.8;
   const totals = columns.map((c) => c.parts.reduce((s, v) => s + v, 0));
   // Tepada izoh oynasi uchun joy qoladi
-  const max = niceMax(Math.max(5, Math.max(...totals) * 1.25));
+  const max = niceMax(Math.max(5, Math.max(...totals) * 1.4));
   const hi = highlight ?? totals.indexOf(Math.max(...totals));
   const barTop = top + plotH - (totals[hi] / max) * plotH;
   return (
     <div className="c-stack">
-      <svg viewBox={`0 0 ${w} ${h}`} className="c-svg" role="img" aria-label={columns.map((c, i) => `${c.label}: ${fmt(totals[i])}`).join(', ')}>
+      <svg viewBox={`0 0 ${w} ${h}`} className="c-svg" {...(onSelect ? { 'aria-hidden': true } : { role: 'img', 'aria-label': columns.map((c, i) => `${c.label}: ${fmt(totals[i])}`).join(', ') })}>
         <defs>
           {Object.entries(STRIPES).map(([tone, color]) => (
             <pattern key={tone} id={`c-hatch-${tone}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
@@ -171,7 +182,7 @@ export function StackedBars({ columns, series, highlight, money = '' }) {
           let y = top + plotH;
           const x = i * step + (step - bw) / 2;
           return (
-            <g key={c.label}>
+            <g key={`${c.label}-${i}`}>
               {c.parts.map((v, si) => {
                 const bh = (v / max) * plotH;
                 if (bh <= 0) return null;
@@ -190,8 +201,24 @@ export function StackedBars({ columns, series, highlight, money = '' }) {
           <circle cx={hi * step + step / 2} cy={barTop} r={4.5} className="c-stack__dot" />
         )}
       </svg>
-      {totals[hi] > 0 && (
-        <div className="c-tip" style={{ left: `${((hi * step + step / 2) / w) * 100}%`, bottom: `${((h - barTop + 6) / h) * 100}%` }}>
+      {onSelect && (
+        <div className="c-stack__hits" style={{ width: `${((w - right) / w) * 100}%` }} onMouseLeave={() => onPreview?.(null)}>
+          {columns.map((c, i) => (
+            <button
+              key={`${c.label}-${i}`}
+              type="button"
+              className={i === selected ? 'is-selected' : ''}
+              aria-pressed={i === selected}
+              aria-label={`${c.title ?? c.label}: ${fmt(totals[i])} ta ko‘rish`}
+              onClick={() => onSelect(i)}
+              onMouseEnter={() => onPreview?.(i)}
+            />
+          ))}
+        </div>
+      )}
+      {(onSelect || totals[hi] > 0) && (
+        <div className="c-tip" style={{ left: `clamp(100px, ${((hi * step + step / 2) / w) * 100}%, calc(100% - 100px))`, bottom: `min(${((h - barTop + 6) / h) * 100}%, calc(100% - 112px))` }}>
+          {columns[hi].title && <strong>{columns[hi].title}</strong>}
           {series.map((s, si) => (
             <span key={s.label}><i className={`t-${s.tone}`} />{s.label}<b>{fmt(columns[hi].parts[si])}</b></span>
           ))}

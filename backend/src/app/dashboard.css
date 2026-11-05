@@ -81,8 +81,13 @@
 
 .c-stack { position: relative; margin-top: auto; }
 .c-svg .is-pale { opacity: .16; }
+.c-stack__hits { position: absolute; inset: 0 auto 0 0; display: flex; }
+.c-stack__hits button { flex: 1 1 0; min-width: 0; padding: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.c-stack__hits button:hover { background: rgba(47, 107, 255, .05); }
+.c-stack__hits button:focus-visible { outline: 2px solid var(--c-blue); outline-offset: -2px; }
 .c-stack__dot { fill: var(--c-ink); stroke: #fff; stroke-width: 2; }
 .c-tip { position: absolute; display: grid; gap: 4px; min-width: 150px; padding: 8px 10px; background: #fff; border: 1px solid var(--f-line); border-radius: 9px; box-shadow: 0 8px 22px rgba(16, 24, 40, .12); color: #3b3f49; font-size: 10.5px; pointer-events: none; transform: translateX(-50%); }
+.c-tip strong { padding-bottom: 3px; border-bottom: 1px solid #f1f2f5; color: var(--f-ink); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .c-tip span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .c-tip i { flex: none; width: 6px; height: 6px; border-radius: 50%; }
 .c-tip b { margin-left: auto; padding-left: 14px; color: var(--f-ink); font-variant-numeric: tabular-nums; }
@@ -103,6 +108,11 @@
 .f-act--dark { background: var(--c-ink); color: #fff; }
 .f-act--dark:hover { background: #2c303a; }
 
+.f-seg { display: inline-flex; flex: none; padding: 3px; border-radius: 9px; background: #f1f2f4; }
+.f-seg button { padding: 4px 12px; border-radius: 7px; color: var(--f-muted); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.f-seg button:hover { color: var(--f-ink); }
+.f-seg button.is-active { background: #fff; color: var(--f-ink); box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+.f-seg button:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 1px; }
 .f-flowhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
 /* Ko'k yordamchi karta */
@@ -172,6 +182,9 @@
 @media (max-width: 900px) {
   .f-row--3, .f-row--mid { grid-template-columns: minmax(0, 1fr); }
   .f-row--3 > :last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  .c-tip { position: static; width: 100%; margin-top: 6px; transform: none; box-shadow: none; }
 }
 @media (max-width: 480px) {
   .f-donut { flex-direction: column; }
