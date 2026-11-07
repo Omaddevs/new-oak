@@ -37,7 +37,7 @@ export default function PageAside({ section, activeHref, showNews = true }) {
         <p>Bizga qo‘ng‘iroq qilishingiz yoki xabar yuborishingiz mumkin</p>
         <a href={`mailto:${ORG.email}`}><Icon name="mail" />{ORG.email}</a>
         <a href={ORG.phoneHref}><Icon name="phone" />{ORG.phone}</a>
-        <a href={ORG.trustPhoneHref}><Icon name="phone" />Ishonch telefoni: {ORG.trustPhone}</a>
+        <a href={ORG.trustPhoneHref}><Icon name="phone" />{ORG.trustPhone}</a>
         <SmartLink href="/#feedback" className="nside__btn"><Icon name="send" />Murojaat yuborish</SmartLink>
       </div>
 

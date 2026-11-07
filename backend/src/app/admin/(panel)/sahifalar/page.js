@@ -5,10 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdmin } from '@/components/AdminShell';
 import { Field, Icon, LoadState, Modal, PageHead, SaveButton, SearchBox, StatusBadge, api, useFeedback, useLoad } from '@/components/ui';
-import { fmtDateTime } from '@/lib/format';
-
-const LATIN = { ʻ: '', ʼ: '', '‘': '', '’': '', "'": '', а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h' };
-const slugify = (s) => s.toLowerCase().replace(/./g, (c) => LATIN[c] ?? c).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+import { fmtDateTime, slugify } from '@/lib/format';
 
 function NewPage({ sections, onClose }) {
   const router = useRouter();

@@ -1,16 +1,17 @@
-// Himoya e'lonlari: oak.uz/page/{list} ro'yxatini (1000+ e'lon, har kuni yangilanadi) server orqali o'qib,
-// tuzilgan ma'lumotga aylantiradi. Brauzer oak.uz ga to'g'ridan-to'g'ri murojaat qila olmaydi (CORS).
+// Eski saytdagi himoya e'lonlari HTML'ini tuzilgan ma'lumotga aylantiradi. Faqat ko'chirish skripti ishlatadi;
+// sayt e'lonlarni bazadan oladi (lib/archive.js).
 
 const OAK = 'https://oak.uz';
-export const LISTS = new Set(['8', '31']); // ruxsat etilgan ro'yxatlar: /page/8, /page/31
-const TTL = 10 * 60 * 1000; // 10 daqiqa
-const CACHE_SIZE = 300;
-const TIMEOUT = 15000;
+export const LISTS = new Set(['8', '31']); // /page/8, /page/31
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', ndash: '–', mdash: '—', hellip: '…', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’' };
 export const decode = (s) =>
   s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
-    if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1)));
+    if (e[0] === '#') {
+      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+      // Manbadagi buzuq belgi ("&#99999999;") butun sahifani o'qishni to'xtatmasin
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    }
     return ENTITIES[e.toLowerCase()] ?? m;
   });
 const text = (html) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -92,7 +93,8 @@ export function parseDetail(html, id) {
   const head = [];
   for (const line of linesOf(body)) {
     const next = ROMAN[sections.length];
-    const m = next && line.match(new RegExp(`^${next}\\s*\\.\\s*${END}?\\s*([^:.${END}]{3,120})[:.${END}\\s]*(.*)$`));
+    // Tahrirlovchi "I" va "." ni alohida <strong> qilib qo'ygan bo'lishi mumkin
+    const m = next && line.match(new RegExp(`^${next}\\s*${END}?\\s*\\.\\s*${END}?\\s*([^:.${END}]{3,120})[:.${END}\\s]*(.*)$`));
     if (m) {
       sections.push({ title: clean(m[1]), lines: clean(m[2]) ? [clean(m[2])] : [] });
     } else if (sections.length) {
@@ -121,44 +123,3 @@ export function parseDetail(html, id) {
   };
 }
 
-const cache = (globalThis.__oakElonCache ??= new Map()); // kalit → { at, promise }
-
-export function cached(key, load) {
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < TTL) return hit.promise;
-  const promise = load();
-  cache.set(key, { at: Date.now(), promise });
-  if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value);
-  promise.catch(() => cache.delete(key)); // xato keshda qolmasin
-  return promise;
-}
-
-/** oak.uz dan HTML olish; sahifa mavjud bo'lmasa — null */
-export async function fetchHtml(pathAndQuery) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
-  try {
-    const res = await fetch(`${OAK}${pathAndQuery}`, {
-      signal: ctrl.signal,
-      cache: 'no-store',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; oak-site)' },
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`oak.uz ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export const loadList = (list, page) => cached(`${list}:${page}`, async () => {
-  const html = await fetchHtml(`/page/${list}?page=${page}`);
-  if (html === null) throw new Error('oak.uz 404');
-  const data = parseList(html);
-  return { list: Number(list), page, ...data, lastPage: Math.max(data.lastPage, page) };
-});
-
-export const loadDetail = (id) => cached(`elon:${id}`, async () => {
-  const html = await fetchHtml(`/pages/${id}`);
-  return html === null ? null : parseDetail(html, id);
-});

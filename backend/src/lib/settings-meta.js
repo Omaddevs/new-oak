@@ -1,4 +1,4 @@
-// Sayt sozlamalari: har bir kalit src/data/content.js dagi bitta eksportga mos keladi.
+// Sayt sozlamalari: har bir kalit seed-data/content.js va src/data/content.js dagi bitta eksportga mos keladi.
 export const SETTINGS = [
   { key: 'org', source: 'ORG', group: 'Tashkilot', label: 'Tashkilot ma’lumotlari', desc: 'Nomi, telefon, e-pochta, manzil, ish vaqti — sarlavha va pastki qismda ko‘rinadi' },
   { key: 'socials', source: 'SOCIALS', group: 'Tashkilot', label: 'Ijtimoiy tarmoqlar', desc: 'Sarlavha, pastki qism va “Ijtimoiy tarmoqlar” bloki' },

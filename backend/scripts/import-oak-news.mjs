@@ -1,13 +1,16 @@
 // oak.uz yangiliklar (/page/6) va e'lonlar (/page/5) arxivini to'liq ko'chirish: `npm run import:news`.
-// src/data/news.js va bazaga faqat yangi yozuvlar qo'shiladi; mavjud yozuvlarning faqat bo'sh rasmi to'ldiriladi.
+// seed-data/news.js va bazaga faqat yangi yozuvlar qo'shiladi; mavjud yozuvlarning faqat bo'sh rasmi to'ldiriladi.
 // Takroriy ishga tushirish xavfsiz.
+import './load-env.mjs';
 import fs from 'node:fs';
-import { decode, fetchHtml } from '../src/lib/elonlar.js';
-import { fixUrl, loadMaterial } from '../src/lib/oak-page.js';
+import { isDeleted } from '../src/lib/archive.js';
+import { decode } from '../src/lib/elonlar.js';
+import { fixUrl } from '../src/lib/oak-page.js';
+import { fetchHtml, fetchOakPage } from '../src/lib/oak-source.js';
 import { bumpContentVersion, getDb } from '../src/lib/db.js';
 import { dotToIso } from '../src/lib/dates.js';
 
-const NEWS_FILE = '../src/data/news.js';
+const NEWS_FILE = 'seed-data/news.js';
 const SOURCES = [{ list: 6, type: 'yangilik' }, { list: 5, type: 'elon' }];
 const EXCERPT = 300;
 const CONCURRENCY = 3;
@@ -88,8 +91,8 @@ let found = 0;
 let failed = 0;
 await eachLimit(noImage, async (item) => {
   try {
-    const material = await loadMaterial(idOf(item));
-    const src = material?.blocks.find((b) => b.type === 'images')?.items[0]?.src;
+    const page = await fetchOakPage(idOf(item));
+    const src = page.kind === 'material' ? page.item.blocks.find((b) => b.type === 'images')?.items[0]?.src : null;
     if (src) {
       item.image = src.replace(/^\/oak-fayl\//, 'https://oak.uz/');
       found += 1;
@@ -111,6 +114,7 @@ const insert = db.prepare(`INSERT INTO news (public_id, type, title, excerpt, da
 // Eski yozuvlar oldin: ro'yxatda bir kundagilar tartibi id DESC bo'yicha saqlanadi
 db.transaction(() => {
   for (const n of [...current].reverse()) {
+    if (isDeleted('news', idOf(n))) continue; // Admin o'chirgan yozuv qaytib kelmaydi
     insert.run({
       public_id: idOf(n), type: n.type, title: n.title, excerpt: n.excerpt ?? '', date: dotToIso(n.date), image: n.image ?? null, source_url: n.href,
     });

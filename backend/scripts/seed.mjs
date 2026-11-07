@@ -1,27 +1,19 @@
 // Bazani to'ldirish: `npm run seed`. Takroriy ishga tushirish xavfsiz — mavjud yozuvlarga tegmaydi.
-// Kontent sayt manbasidan (../src/data) ko'chiriladi, faqat bo'sh jadvallarga yoziladi.
+// Kontent seed-data/ dan ko'chiriladi, faqat bo'sh jadvallarga yoziladi.
+import './load-env.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bumpContentVersion, getDb, STORAGE_DIR } from '../src/lib/db.js';
-import { hashPassword, normalizePhone, formatPhone } from '../src/lib/password.js';
+import { hashPassword, normalizePhone, formatPhone, passwordProblem } from '../src/lib/password.js';
 import { SETTINGS } from '../src/lib/settings-meta.js';
 import { dotToIso } from '../src/lib/dates.js';
 
-// .env.local ni o'qish (next'siz ishlagani uchun)
-for (const file of ['.env.local', '.env']) {
-  if (!fs.existsSync(file)) continue;
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-}
-
 const DEMO = { phone: '+999 877353636', password: '123456', name: 'Demo administrator' };
 
-const data = (f) => import(pathToFileURL(path.resolve('../src/data', f)).href);
+const data = (dir, f) => import(pathToFileURL(path.resolve(dir, f)).href);
 const [{ ALL_NEWS }, { PRESS_LISTS }, { PAGES }, CONTENT] = await Promise.all([
-  data('news.js'), data('press.js'), data('pages.js'), data('content.js'),
+  data('seed-data', 'news.js'), data('seed-data', 'press.js'), data('seed-data', 'pages.js'), data('seed-data', 'content.js'),
 ]);
 
 const db = getDb();
@@ -29,9 +21,24 @@ const empty = (t) => db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c === 0;
 const report = {};
 
 /* ---------- Administrator ---------- */
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && process.env.REQUIRE_2FA !== '0' && (process.env.TOTP_KEY ?? '').length < 32) {
+  console.error('Production: TOTP_KEY kamida 32 belgi bo‘lishi shart (.env.example).');
+  process.exit(1);
+}
+const noRealAdmin = !db.prepare("SELECT 1 FROM users WHERE role = 'admin' AND active = 1 AND is_demo = 0").get();
+if (isProduction && noRealAdmin && !(process.env.ADMIN_PHONE && process.env.ADMIN_PASSWORD)) {
+  console.error('Production: ADMIN_PHONE va ADMIN_PASSWORD berilishi shart (.env.example). Demo akkaunt yaratilmaydi.');
+  process.exit(1);
+}
 const phone = normalizePhone(process.env.ADMIN_PHONE || DEMO.phone);
 if (!db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) {
   const isDemo = !process.env.ADMIN_PASSWORD;
+  const problem = isDemo ? null : passwordProblem(process.env.ADMIN_PASSWORD, phone);
+  if (problem) {
+    console.error(`ADMIN_PASSWORD yaroqsiz: ${problem}`);
+    process.exit(1);
+  }
   db.prepare('INSERT INTO users (phone, name, password_hash, role, is_demo) VALUES (?, ?, ?, ?, ?)').run(
     phone,
     process.env.ADMIN_NAME || DEMO.name,
@@ -50,7 +57,10 @@ const setMeta = (key, value) => db.prepare('INSERT INTO meta (key, value) VALUES
 
 db.transaction(() => {
   /* ---------- Yangiliklar: teskari tartibda, bir kundagilar joyi saqlansin (id DESC) ---------- */
-  if (empty('news')) {
+  // Admin hammasini o'chirgan bo'lsa ham qayta to'ldirilmaydi
+  const newsSeeded = getMeta('seeded_news', false) || !empty('news');
+  setMeta('seeded_news', true);
+  if (!newsSeeded) {
     const ins = db.prepare(`INSERT INTO news (public_id, type, title, excerpt, body, date, image, images, source_url)
       VALUES (@public_id, @type, @title, @excerpt, @body, @date, @image, @images, @source_url)`);
     for (const n of [...ALL_NEWS].reverse()) {

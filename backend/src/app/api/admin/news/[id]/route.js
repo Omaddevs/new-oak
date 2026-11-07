@@ -2,6 +2,7 @@ import { contentChanged } from '@/lib/audit';
 import { newsRow } from '@/lib/content';
 import { getDb } from '@/lib/db';
 import { adminRoute, fail, readJson } from '@/lib/http';
+import { publishProblem, removeNews, setNewsStatus } from '@/lib/news-admin';
 import { newsPayload } from '@/lib/news-payload';
 
 const find = (id) => getDb().prepare('SELECT * FROM news WHERE id = ?').get(id) ?? fail(404, 'Yozuv topilmadi');
@@ -20,9 +21,19 @@ export const PUT = adminRoute('content', async ({ req, user, params }) => {
   return { ok: true };
 });
 
+/** Ro'yxatdan tez o'zgartirish: faqat holat. Chop etish qoidasi formadagi bilan bir xil */
+export const PATCH = adminRoute('content', async ({ req, user, params }) => {
+  const row = find(params.id);
+  const { status } = await readJson(req);
+  if (!['draft', 'published'].includes(status)) fail(400, 'Noma’lum holat');
+  const problem = status === 'published' ? publishProblem(row) : null;
+  if (problem) fail(400, problem);
+  setNewsStatus(row, status, user);
+  return { ok: true, status };
+});
+
 export const DELETE = adminRoute('content', async ({ user, params }) => {
   const row = find(params.id);
-  getDb().prepare('DELETE FROM news WHERE id = ?').run(params.id);
-  contentChanged(user, 'delete', 'news', params.id, row.title);
+  getDb().transaction(() => removeNews(row, user))();
   return { ok: true };
 });

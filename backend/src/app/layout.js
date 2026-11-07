@@ -1,9 +1,5 @@
 import { Manrope } from 'next/font/google';
-import { config } from '@fortawesome/fontawesome-svg-core';
-import '@fortawesome/fontawesome-svg-core/styles.css';
 import './admin.css';
-
-config.autoAddCss = false;
 
 const manrope = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font' });
 

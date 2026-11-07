@@ -9,7 +9,7 @@ export default function Feedback() {
 
   return (
     <section className="section news-section feedback-section" id="feedback">
-      <div className="container container--narrow">
+      <div className="container">
         <h2 className="section__title section__title--center">Biz bilan bog‘laning</h2>
         <div className="feedback">
           <ContactForm />

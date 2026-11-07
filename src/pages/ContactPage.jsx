@@ -1,5 +1,6 @@
 import Icon from '../components/Icon';
 import PageBanner from '../components/PageBanner';
+import ConsentFrame from '../components/ConsentFrame';
 import ContactForm from '../components/ContactForm';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { ORG } from '../data/content';
@@ -63,11 +64,12 @@ export default function ContactPage() {
             <div className="cpage__grid">
               <ContactForm />
               <div className="cmap">
-                <iframe
+                <ConsentFrame
                   src={ORG.mapEmbed}
-                  title={`Xarita: ${ORG.address}`}
+                  label={`Xarita: ${ORG.address}`}
+                  host="Google Maps"
                   loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
+                  referrerPolicy="no-referrer"
                   allowFullScreen
                 />
               </div>

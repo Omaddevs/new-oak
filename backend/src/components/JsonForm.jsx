@@ -30,6 +30,14 @@ const IMAGE_KEYS = /^(image|img|photo|cover|logo|poster|notes)$/;
 const FILE_KEYS = /^(file|pdf)$/;
 const SUMMARY_KEYS = ['title', 'name', 'q', 'label', 'text', 'kind', 'value', 'code'];
 
+// Ro'yxat elementlarining to'liq shakli: bo'sh ro'yxatga ham to'g'ri element qo'shiladi,
+// mavjud elementda yo'q maydonlar (masalan, telefon) ham formada chiqadi
+const ITEM_SHAPES = {
+  staff: { name: '', role: '', degree: '', photo: '', phone: '', email: '', bio: [] },
+};
+// Elementlari uzun matn bo'ladigan ro'yxatlar
+const TEXT_LISTS = /^(bio|duties)$/;
+
 const humanize = (k) => LABELS[k] ?? String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
 
 /** Yangi element uchun qolip: birinchi element shakli, qiymatlari bo'sh */
@@ -62,8 +70,8 @@ function Move({ i, n, onMove, onRemove }) {
   );
 }
 
-function ObjectItem({ item, i, n, onChange, onMove, onRemove }) {
-  const [open, setOpen] = useState(false);
+function ObjectItem({ item, i, n, onChange, onMove, onRemove, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="a-jf__item">
       <div className="a-jf__itemhead">
@@ -77,8 +85,9 @@ function ObjectItem({ item, i, n, onChange, onMove, onRemove }) {
   );
 }
 
-function ArrayField({ label, value, onChange, defaultOpen }) {
+function ArrayField({ label, value, onChange, defaultOpen, shape, multiline }) {
   const [open, setOpen] = useState(defaultOpen ?? value.length <= 4);
+  const [added, setAdded] = useState(-1);
   const move = (i, d) => {
     const next = [...value];
     [next[i], next[i + d]] = [next[i + d], next[i]];
@@ -87,7 +96,8 @@ function ArrayField({ label, value, onChange, defaultOpen }) {
   const remove = (i) => onChange(value.filter((_, k) => k !== i));
   const set = (i, v) => onChange(value.map((x, k) => (k === i ? v : x)));
   const add = () => {
-    onChange([...value, value.length ? blank(value[0]) : '']);
+    onChange([...value, shape ? structuredClone(shape) : value.length ? blank(value[0]) : '']);
+    setAdded(value.length);
     setOpen(true);
   };
 
@@ -100,7 +110,7 @@ function ArrayField({ label, value, onChange, defaultOpen }) {
         <div className="a-jf__arrbody">
           {value.map((item, i) => (
             item && typeof item === 'object' && !Array.isArray(item) ? (
-              <ObjectItem key={i} item={item} i={i} n={value.length} onChange={(v) => set(i, v)} onMove={move} onRemove={remove} />
+              <ObjectItem key={i} item={shape ? { ...shape, ...item } : item} i={i} n={value.length} onChange={(v) => set(i, v)} onMove={move} onRemove={remove} defaultOpen={i === added} />
             ) : Array.isArray(item) ? (
               <div className="a-jf__row" key={i}>
                 <ArrayField label={`${i + 1}-qator`} value={item} onChange={(v) => set(i, v)} defaultOpen={false} />
@@ -108,7 +118,7 @@ function ArrayField({ label, value, onChange, defaultOpen }) {
               </div>
             ) : (
               <div className="a-jf__row" key={i}>
-                <Primitive value={item} onChange={(v) => set(i, v)} ariaLabel={`${label}: ${i + 1}`} />
+                <Primitive value={item} onChange={(v) => set(i, v)} ariaLabel={`${label}: ${i + 1}`} multiline={multiline} />
                 <Move i={i} n={value.length} onMove={move} onRemove={remove} />
               </div>
             )
@@ -120,13 +130,15 @@ function ArrayField({ label, value, onChange, defaultOpen }) {
   );
 }
 
-function Primitive({ id, value, onChange, ariaLabel, ...rest }) {
+function Primitive({ id, value, onChange, ariaLabel, multiline, ...rest }) {
+  // Maydon turi faqat ochilganda tanlanadi: yozish paytida almashsa, kursor maydondan chiqib ketadi
+  const [area] = useState(() => multiline || String(value ?? '').length > 90 || String(value ?? '').includes('\n'));
   if (typeof value === 'number') {
     return <input id={id} className="a-input" type="number" value={value} onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))} aria-label={ariaLabel} {...rest} />;
   }
   const text = value ?? '';
-  if (String(text).length > 90 || String(text).includes('\n')) {
-    return <textarea id={id} className="a-input" rows={Math.min(10, Math.ceil(String(text).length / 90) + 1)} value={text} onChange={(e) => onChange(e.target.value)} aria-label={ariaLabel} {...rest} />;
+  if (area) {
+    return <textarea id={id} className="a-input" rows={Math.max(multiline ? 3 : 1, Math.min(10, Math.ceil(String(text).length / 90) + 1))} value={text} onChange={(e) => onChange(e.target.value)} aria-label={ariaLabel} {...rest} />;
   }
   return <input id={id} className="a-input" value={text} onChange={(e) => onChange(e.target.value)} aria-label={ariaLabel} {...rest} />;
 }
@@ -139,7 +151,7 @@ function Prop({ k, value, onChange }) {
   if (typeof value === 'boolean') {
     return <label className="a-check"><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>;
   }
-  if (Array.isArray(value)) return <div className="a-field--wide"><ArrayField label={label} value={value} onChange={onChange} /></div>;
+  if (Array.isArray(value)) return <div className="a-field--wide"><ArrayField label={label} value={value} onChange={onChange} shape={ITEM_SHAPES[k]} multiline={TEXT_LISTS.test(k)} /></div>;
   if (value && typeof value === 'object') {
     return (
       <div className="a-field--wide a-jf__arr is-open">

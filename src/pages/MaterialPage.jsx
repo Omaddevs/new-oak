@@ -23,10 +23,11 @@ function parentOfMaterial(id, list) {
   if (byList) return parentOf(byList);
   const link = new RegExp(`oak\\.uz/pages/${id}"`);
   const byDoc = slugs.find((k) => PAGES[k].blocks?.some((b) => b.type === 'docs' && link.test(JSON.stringify(b))));
-  return byDoc ? parentOf(byDoc) : { section: 'Axborot xizmati', title: 'Matbuot', href: '/matbuot' };
+  if (byDoc) return parentOf(byDoc);
+  return { section: 'Hujjatlar arxivi', title: 'Hujjatlar arxivi', href: list ? `/hujjatlar-arxivi/${list}` : '/hujjatlar-arxivi/0' };
 }
 
-/** /material/:id — matbuot, hisobot, tadbir va boshqa materiallar: oak.uz dan jonli (/api/materiallar/:id) */
+/** /material/:id — matbuot, hisobot, tadbir va boshqa materiallar (/api/materiallar/:id) */
 export default function MaterialPage() {
   const { id } = useParams();
   const { state: nav } = useLocation();
@@ -47,7 +48,6 @@ export default function MaterialPage() {
   const parent = parentOfMaterial(id, item?.list);
   // Ro'yxatdan kelgan bo'lsa — o'sha sahifasiga qaytadi (?sahifa=N)
   const backHref = nav?.from ?? parent.href;
-  const source = `https://oak.uz/pages/${id}`;
 
   return (
     <>
@@ -64,9 +64,6 @@ export default function MaterialPage() {
                 <p>Materialni yuklab bo‘lmadi. Internet aloqasini tekshiring yoki birozdan so‘ng qayta urinib ko‘ring.</p>
                 <span className="dlist__err">
                   <button type="button" className="idoc__btn" onClick={retry}>Qayta urinish</button>
-                  <a href={source} target="_blank" rel="noopener noreferrer" className="idoc__btn idoc__btn--ghost">
-                    <Icon name="external" size="sm" />oak.uz da ko‘rish
-                  </a>
                 </span>
               </div>
             )}
@@ -83,7 +80,7 @@ export default function MaterialPage() {
                 {item.blocks.length > 0 ? (
                   <MaterialBlocks blocks={item.blocks} title={item.title} />
                 ) : (
-                  <p className="mdoc__p">Bu material matni oak.uz saytida joylashtirilmagan.</p>
+                  <p className="mdoc__p">Bu materialning matni joylashtirilmagan.</p>
                 )}
               </>
             )}
@@ -92,11 +89,6 @@ export default function MaterialPage() {
               <Link to={backHref} className="delon__back">
                 <Icon name="chevronR" size="sm" className="flip" /> {parent.title}
               </Link>
-              {status === 'ok' && (
-                <a href={source} target="_blank" rel="noopener noreferrer" className="delon__source">
-                  Manba: oak.uz <Icon name="external" size="sm" />
-                </a>
-              )}
             </footer>
           </article>
 

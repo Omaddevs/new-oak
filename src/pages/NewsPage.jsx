@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import PageBanner from '../components/PageBanner';
 import PageAside from '../components/PageAside';
+import NewsStats from '../components/NewsStats';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { ALL_NEWS, NEWS_TYPES, newsUrl } from '../data/news';
 
@@ -33,7 +34,7 @@ function NewsCard({ item }) {
         <h3 className="ncard__title"><Link to={to}>{item.title}</Link></h3>
         <div className="ncard__meta">
           <span><Icon name="calendar" />{item.date}</span>
-          {item.views != null && <span><Icon name="eye" />{item.views}</span>}
+          <NewsStats views={item.views} likes={item.likes} />
         </div>
       </div>
     </article>

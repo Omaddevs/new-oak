@@ -2,27 +2,31 @@
 
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import * as S from '@fortawesome/free-solid-svg-icons';
+import {
+  Archive, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Award, Bell, CalendarDays, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsLeft, Circle, CircleCheck, CircleUser, CircleX, ClipboardList, Clock, CloudUpload, Code, Copy, Download, Ellipsis, ExternalLink, Eye, EyeOff, File, FileText, FolderOpen, Globe, Heart, History, Hourglass, House, Image, Images, Inbox, Info, LayoutDashboard, LayoutGrid, List, LoaderCircle, Lock, LogOut, Mail, MapPin, Megaphone, Menu, MessagesSquare, Music, Network, Newspaper, Pencil, Phone, Plus, RotateCcw, Rows3, Search, Send, Settings, ShieldCheck, SquarePen, Trash2, TriangleAlert, Users, Video, X,
+} from 'lucide-react';
 
-/* ---------- Ikonkalar ---------- */
+/* ---------- Ikonkalar: Lucide, yumaloq uchli chiziqlar ---------- */
 const ICONS = {
-  home: S.faGaugeHigh, news: S.faNewspaper, press: S.faBullhorn, media: S.faPhotoFilm, pages: S.faFileLines,
-  appeals: S.faInbox, files: S.faFolderOpen, settings: S.faSliders, users: S.faUsers, audit: S.faClockRotateLeft,
-  user: S.faCircleUser, logout: S.faArrowRightFromBracket, plus: S.faPlus, search: S.faMagnifyingGlass,
-  edit: S.faPen, trash: S.faTrashCan, close: S.faXmark, check: S.faCheck, up: S.faArrowUp, down: S.faArrowDown,
-  chevron: S.faChevronDown, right: S.faChevronRight, left: S.faChevronLeft, back: S.faArrowLeft,
-  external: S.faArrowUpRightFromSquare, upload: S.faCloudArrowUp, image: S.faImage, file: S.faFile,
-  video: S.faVideo, audio: S.faMusic, menu: S.faBars, eye: S.faEye, eyeOff: S.faEyeSlash, alert: S.faTriangleExclamation,
-  copy: S.faCopy, download: S.faDownload, phone: S.faPhone, mail: S.faEnvelope, lock: S.faLock, code: S.faCode,
-  list: S.faListUl, shield: S.faShieldHalved, globe: S.faGlobe, map: S.faLocationDot, restore: S.faRotateLeft,
-  clock: S.faClock, info: S.faCircleInfo, forum: S.faComments, spin: S.faSpinner, draft: S.faPenToSquare,
-  done: S.faCircleCheck, progress: S.faHourglassHalf, reject: S.faCircleXmark, dot: S.faCircle,
-  caretUp: S.faCaretUp, caretDown: S.faCaretDown, arrowNE: S.faArrowUp, chart: S.faChartColumn, send: S.faPaperPlane, award: S.faAward,
+  home: LayoutDashboard, house: House, news: Newspaper, press: Megaphone, media: Images, pages: FileText,
+  appeals: Inbox, files: FolderOpen, settings: Settings, users: Users, audit: History, archive: Archive,
+  registry: ClipboardList, user: CircleUser, logout: LogOut, plus: Plus, search: Search, edit: Pencil,
+  trash: Trash2, close: X, check: Check, up: ArrowUp, down: ArrowDown, chevron: ChevronDown,
+  right: ChevronRight, left: ChevronLeft, back: ArrowLeft, external: ExternalLink, upload: CloudUpload, image: Image,
+  file: File, video: Video, audio: Music, menu: Menu, eye: Eye, eyeOff: EyeOff,
+  alert: TriangleAlert, copy: Copy, download: Download, phone: Phone, mail: Mail, lock: Lock,
+  code: Code, list: List, shield: ShieldCheck, globe: Globe, map: MapPin, restore: RotateCcw,
+  clock: Clock, info: Info, forum: MessagesSquare, spin: LoaderCircle, draft: SquarePen, done: CircleCheck,
+  progress: Hourglass, reject: CircleX, dot: Circle, caretUp: ChevronUp, caretDown: ChevronDown, arrowNE: ArrowUpRight,
+  chart: ChartColumn, send: Send, award: Award, org: Network, more: Ellipsis, panel: ChevronsLeft,
+  bell: Bell, calendar: CalendarDays, arrowRight: ArrowRight, heart: Heart, grid: LayoutGrid, rows: Rows3,
 };
 
-export function Icon({ name, ...rest }) {
-  return <FontAwesomeIcon icon={ICONS[name] ?? S.faCircle} {...rest} />;
+/** spin: aylanib turadi. Noma'lum nom panelni buzmaydi: nuqta chiqadi */
+export function Icon({ name, spin, className = '', ...rest }) {
+  const Glyph = ICONS[name] ?? Circle;
+  const classes = ['a-ic', spin && 'a-spin', className].filter(Boolean).join(' ');
+  return <Glyph size="1.2em" strokeWidth={1.8} className={classes} aria-hidden="true" fill={name === 'dot' ? 'currentColor' : 'none'} {...rest} />;
 }
 
 /* ---------- API ---------- */
@@ -48,11 +52,12 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   return data;
 }
 
-/** Ma'lumotni yuklash: { data, error, loading, reload } */
+/** Ma'lumotni yuklash: { data, error, loading, reload }. path bo'sh bo'lsa so'rov yuborilmaydi */
 export function useLoad(path) {
-  const [state, setState] = useState({ data: null, error: null, loading: true });
+  const [state, setState] = useState({ data: null, error: null, loading: Boolean(path) });
   const seq = useRef(0);
   const reload = useCallback(async () => {
+    if (!path) return;
     const n = (seq.current += 1);
     setState((s) => ({ ...s, loading: true, error: null }));
     try {

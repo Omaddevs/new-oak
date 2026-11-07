@@ -8,6 +8,7 @@ export default function SiteMap() {
   const main = [
     { title: 'Bosh sahifa', href: '/' },
     ...groups.filter((g) => !g.children && g.href),
+    { title: 'Hujjatlar arxivi', href: '/hujjatlar-arxivi' },
   ];
   return (
     <section className="smap" aria-label="Sayt xaritasi">

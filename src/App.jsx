@@ -6,6 +6,7 @@ import ToTop from './components/ToTop';
 import HomePage from './pages/HomePage';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
+import ArchivePage from './pages/ArchivePage';
 import InfoPage from './pages/InfoPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProposalsPage from './pages/ProposalsPage';
@@ -69,6 +70,8 @@ export default function App() {
           ))}
           <Route path="/himoya-elonlari/:id" element={<DefensePage />} />
           <Route path="/material/:id" element={<MaterialPage />} />
+          <Route path="/hujjatlar-arxivi" element={<ArchivePage />} />
+          <Route path="/hujjatlar-arxivi/:list" element={<ArchivePage />} />
           <Route path="/ochiq-malumotlar/:kind/:n" element={<OpenDataPage />} />
           <Route path="/mediateka" element={<Navigate to="/mediateka/video" replace />} />
           <Route path="/mediateka/:tab" element={<MediaPage />} />

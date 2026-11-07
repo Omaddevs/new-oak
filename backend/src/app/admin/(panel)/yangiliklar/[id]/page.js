@@ -6,7 +6,7 @@ import { useAdmin } from '@/components/AdminShell';
 import CoverField from '@/components/CoverField';
 import { GalleryField } from '@/components/MediaPicker';
 import { Field, Icon, LoadState, PageHead, SaveButton, api, useDirtyGuard, useFeedback } from '@/components/ui';
-import { fmtDateTime, todayIso } from '@/lib/format';
+import { NEWS_LIST_KEY, fmtDateTime, todayIso } from '@/lib/format';
 
 const EMPTY = { type: 'yangilik', status: 'published', title: '', excerpt: '', bodyText: '', date: '', image: '', images: [], source_url: '' };
 
@@ -23,6 +23,12 @@ export default function NewsEditPage({ params }) {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   useDirtyGuard(dirty);
+  // Ro'yxatga shu filtr va sahifaga qaytiladi. Server HTML'i bilan farq qilmasligi uchun effektda o'qiladi
+  const [listHref, setListHref] = useState('/admin/yangiliklar');
+  useEffect(() => {
+    const qs = sessionStorage.getItem(NEWS_LIST_KEY);
+    if (qs) setListHref(`/admin/yangiliklar?${qs}`);
+  }, []);
 
   useEffect(() => {
     if (isNew) { setForm({ ...EMPTY, date: todayIso() }); return; }
@@ -72,11 +78,11 @@ export default function NewsEditPage({ params }) {
       await api(`/news/${id}`, { method: 'DELETE' });
       setDirty(false);
       toast('Yozuv o‘chirildi');
-      router.replace('/admin/yangiliklar');
+      router.replace(listHref);
     } catch (err) { toast(err.message, 'err'); }
   };
 
-  const back = { href: '/admin/yangiliklar', label: 'Yangiliklar ro‘yxati' };
+  const back = { href: listHref, label: 'Yangiliklar ro‘yxati' };
   if (!form) {
     return (
       <>

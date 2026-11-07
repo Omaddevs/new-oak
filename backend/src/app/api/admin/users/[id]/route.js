@@ -1,8 +1,8 @@
 import { audit } from '@/lib/audit';
-import { deleteUserSessions } from '@/lib/auth';
+import { currentToken, deleteUserSessions } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { adminRoute, fail, readJson, str } from '@/lib/http';
-import { hashPassword, normalizePhone } from '@/lib/password';
+import { hashPassword, normalizePhone, passwordProblem } from '@/lib/password';
 import { ROLES } from '@/lib/roles';
 
 const find = (id) => getDb().prepare('SELECT * FROM users WHERE id = ?').get(id) ?? fail(404, 'Foydalanuvchi topilmadi');
@@ -21,9 +21,10 @@ export const PUT = adminRoute('users', async ({ req, user, params }) => {
   if (phone.length < 9 || phone.length > 15) errors.phone = true;
   if (name.length < 2) errors.name = true;
   if (!ROLES[role]) errors.role = true;
-  if (body.password && String(body.password).length < 8) errors.password = true;
+  const problem = body.password ? passwordProblem(body.password, phone) : null;
+  if (problem) errors.password = true;
   if (Object.keys(errors).length) {
-    fail(400, errors.password && Object.keys(errors).length === 1 ? 'Parol kamida 8 belgidan iborat bo‘lsin' : 'Belgilangan maydonlarni to‘ldiring', errors);
+    fail(400, problem && Object.keys(errors).length === 1 ? problem : 'Belgilangan maydonlarni to‘ldiring', errors);
   }
 
   const db = getDb();
@@ -38,9 +39,9 @@ export const PUT = adminRoute('users', async ({ req, user, params }) => {
   if (body.password) {
     db.prepare('UPDATE users SET password_hash = ?, is_demo = 0 WHERE id = ?').run(await hashPassword(String(body.password)), row.id);
   }
-  // Blok, rol yoki parol o'zgarsa — boshqa qurilmalardagi sessiyalar yopiladi
-  if (row.id !== user.id && (body.password || !active || role !== row.role)) deleteUserSessions(row.id);
-  audit(user, 'update', 'user', row.id, `${name} (${ROLES[role].label}${active ? '' : ', bloklangan'})`);
+  // Blok, rol yoki parol o'zgarsa — boshqa qurilmalardagi sessiyalar yopiladi (o'zining joriy sessiyasi qoladi)
+  if (body.password || !active || role !== row.role) deleteUserSessions(row.id, row.id === user.id ? await currentToken() : undefined);
+  audit(user, 'update', 'user', row.id, `${name} (${ROLES[role].label}${active ? '' : ', bloklangan'})${body.password ? ', parol almashtirildi' : ''}`);
   return { ok: true };
 });
 

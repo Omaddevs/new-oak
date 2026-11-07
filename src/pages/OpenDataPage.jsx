@@ -21,12 +21,12 @@ function findEntry(source) {
   return null;
 }
 
-/** /ochiq-malumotlar/:kind/:n — davlat xizmatlari reestri jadvali (oak.uz dan jonli, qidiruv va sahifalash serverda) */
+/** /ochiq-malumotlar/:kind/:n — davlat xizmatlari reestri jadvali (qidiruv va sahifalash serverda) */
 export default function OpenDataPage() {
   const { kind, n } = useParams();
   const [params, setParams] = useSearchParams();
-  const source = `https://oak.uz/open-data-${kind}/${n}`;
-  const entry = findEntry(source);
+  // Sahifa ma'lumotida reestrlar eski sayt manzili bilan yozilgan: nomi shu orqali topiladi
+  const entry = findEntry(`https://oak.uz/open-data-${kind}/${n}`);
   const parent = getPage(PARENT);
 
   const page = Math.max(1, Number(params.get('sahifa')) || 1);
@@ -98,9 +98,6 @@ export default function OpenDataPage() {
                 <p>Reestrni yuklab bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.</p>
                 <span className="dlist__err">
                   <button type="button" className="idoc__btn" onClick={() => setAttempt((a) => a + 1)}>Qayta urinish</button>
-                  <a href={source} target="_blank" rel="noopener noreferrer" className="idoc__btn idoc__btn--ghost">
-                    <Icon name="external" size="sm" />oak.uz da ko‘rish
-                  </a>
                 </span>
               </div>
             ) : (
@@ -108,9 +105,6 @@ export default function OpenDataPage() {
                 <div className="nresult" role="status">
                   <span>
                     {data ? <>Topildi: <b>{data.total}</b> ta{data.lastPage > 1 && <> · sahifa <b>{data.page}</b> / {data.lastPage}</>}</> : 'Yuklanmoqda…'}
-                  </span>
-                  <span className="ifaq__actions">
-                    <a href={source} target="_blank" rel="noopener noreferrer">Manba: oak.uz <Icon name="external" size="sm" /></a>
                   </span>
                 </div>
 

@@ -114,3 +114,62 @@ export async function loadSearchStats() {
   cache.data = data;
   return data;
 }
+
+const detailCache = (globalThis.__oakGscDetailCache ??= new Map());
+
+const rowOf = (r) => ({ key: r.keys[0], clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position });
+
+/** Kunlik qatordan davr jami. Jami bosish va ko'rsatilish kartadagi hisob bilan bir xil yig'iladi */
+function periodTotal(rows) {
+  const clicks = rows.reduce((s, r) => s + r.clicks, 0);
+  const impressions = rows.reduce((s, r) => s + r.impressions, 0);
+  return {
+    clicks,
+    impressions,
+    ctr: impressions ? clicks / impressions : 0,
+    position: impressions ? rows.reduce((s, r) => s + r.position * r.impressions, 0) / impressions : 0,
+  };
+}
+
+/**
+ * Batafsil sahifa uchun: so'nggi `days` kun va undan oldingi shuncha kun.
+ * Natija: { site, range, previousRange, daily, totals, previous, queries, pages, devices, countries }
+ */
+export async function loadSearchDetail(days) {
+  const cred = credentials();
+  if (!cred) return null;
+  const hit = detailCache.get(days);
+  if (hit && Date.now() - hit.at < TTL) return hit.data;
+  const data = await withSnapshot(`gsc:detail:${days}`, async () => {
+    const end = Date.now() - 2 * DAY;
+    const start = end - (days - 1) * DAY;
+    const prevEnd = start - DAY;
+    const prevStart = prevEnd - (days - 1) * DAY;
+    const range = { startDate: iso(start), endDate: iso(end) };
+    const [dailyRows, queryRows, prevQueryRows, pages, devices, countries] = await Promise.all([
+      query(cred, { startDate: iso(prevStart), endDate: iso(end), dimensions: ['date'], rowLimit: days * 2 + 10 }),
+      query(cred, { ...range, dimensions: ['query'], rowLimit: 1000 }),
+      query(cred, { startDate: iso(prevStart), endDate: iso(prevEnd), dimensions: ['query'], rowLimit: 1000 }),
+      query(cred, { ...range, dimensions: ['page'], rowLimit: 500 }),
+      query(cred, { ...range, dimensions: ['device'], rowLimit: 10 }),
+      query(cred, { ...range, dimensions: ['country'], rowLimit: 50 }),
+    ]);
+    const daily = dailyRows.map((r) => ({ date: r.keys[0], clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position }));
+    const before = new Map(prevQueryRows.map((r) => [r.keys[0], rowOf(r)]));
+    return {
+      site: cred.site,
+      range: { start: iso(start), end: iso(end) },
+      previousRange: { start: iso(prevStart), end: iso(prevEnd) },
+      fetchedAt: new Date().toISOString(),
+      daily: daily.filter((d) => d.date >= iso(start)),
+      totals: periodTotal(daily.filter((d) => d.date >= iso(start))),
+      previous: periodTotal(daily.filter((d) => d.date <= iso(prevEnd))),
+      queries: queryRows.map((r) => ({ query: r.keys[0], clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position, prev: before.get(r.keys[0]) ?? null })),
+      pages: pages.map(rowOf),
+      devices: devices.map(rowOf),
+      countries: countries.map(rowOf),
+    };
+  });
+  detailCache.set(days, { at: Date.now(), data });
+  return data;
+}

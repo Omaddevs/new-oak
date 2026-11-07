@@ -5,7 +5,7 @@ import { LoadState, PageHead, Pagination, SearchBox, useDebounced, useLoad } fro
 import { fmtDateTime } from '@/lib/format';
 
 const SIZE = 30;
-const ACTION = { create: 'Qo‘shdi', update: 'O‘zgartirdi', delete: 'O‘chirdi', restore: 'Tikladi', export: 'Yuklab oldi', login: 'Kirdi', password: 'Parol' };
+const ACTION = { login_failed: 'Kirish xatosi', create: 'Qo‘shdi', update: 'O‘zgartirdi', delete: 'O‘chirdi', restore: 'Tikladi', export: 'Yuklab oldi', login: 'Kirdi', password: 'Parol' };
 const ENTITY = { news: 'Yangilik', press: 'Matbuot', media: 'Mediateka', page: 'Sahifa', settings: 'Sozlama', appeal: 'Murojaat', file: 'Fayl', user: 'Foydalanuvchi', session: 'Kirish' };
 
 export default function AuditPage() {

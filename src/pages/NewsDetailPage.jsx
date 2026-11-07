@@ -9,7 +9,8 @@ import Lightbox from '../components/Lightbox';
 import MaterialBlocks, { useMaterial, withoutFirstImage } from '../components/MaterialBlocks';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-import { useTrackView } from '../lib/trackView';
+import { LikeButton, formatCount } from '../components/NewsStats';
+import { useNewsEngagement } from '../lib/newsEngagement';
 import { getNews } from '../data/news';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
@@ -132,17 +133,24 @@ export default function NewsDetailPage() {
   const item = getNews(id);
   const material = useMaterial(id, Boolean(item) && !item.body?.length && /oak\.uz\/+pages\/\d+/.test(item.href ?? ''));
   useDocumentTitle(item?.title || 'Yangilik');
-  useTrackView('news', id, Boolean(item));
+  const engagement = useNewsEngagement(id, item);
   if (!item) return <NotFoundPage />;
 
   const section = item.type === 'elon' ? { title: 'E’lonlar', href: '/yangiliklar?tur=elon' } : { title: 'Yangiliklar', href: '/yangiliklar' };
   const hasBody = item.body?.length > 0;
   const body = hasBody ? item.body : [item.excerpt];
   const images = (item.images || []).filter((src) => src && src !== item.image);
-  // Admin paneldan matn kiritilmagan yangilik: to'liq matn oak.uz materialidan
+  // Admin paneldan matn kiritilmagan yangilik: to'liq matn eski saytdan ko'chirilgan materialdan
   const live = material.status === 'ok' && material.item.blocks.length > 0
     ? (item.image ? withoutFirstImage(material.item.blocks) : material.item.blocks)
     : null;
+  const canLike = engagement.status !== 'off';
+  const likeProps = {
+    likes: engagement.likes,
+    liked: engagement.liked,
+    disabled: engagement.status !== 'ready',
+    onToggle: engagement.toggleLike,
+  };
 
   return (
     <>
@@ -154,9 +162,14 @@ export default function NewsDetailPage() {
             <div className="ndetail__bar">
               <div className="ndetail__meta">
                 <span><Icon name="calendar" />{formatDate(item.date)}</span>
-                {item.views != null && <span><Icon name="eye" />{item.views}</span>}
+                {engagement.views != null && (
+                  <span title={`Ko‘rishlar: ${engagement.views}`}><Icon name="eye" />{formatCount(engagement.views)}</span>
+                )}
               </div>
-              <ShareButton title={item.title} />
+              <div className="ndetail__actions">
+                {canLike && <LikeButton {...likeProps} />}
+                <ShareButton title={item.title} />
+              </div>
             </div>
 
             <h1 className="ndetail__title">{item.title}</h1>
@@ -177,15 +190,17 @@ export default function NewsDetailPage() {
             ) : (
               <div className="ndetail__body" aria-busy={material.status === 'loading'}>
                 {body.map((p, i) => <p key={i}><RichText text={p} /></p>)}
-                {!hasBody && material.status !== 'loading' && /^https?:/.test(item.href ?? '') && (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer" className="ndetail__source">
-                    To‘liq matnni oak.uz saytida o‘qish <Icon name="external" size="sm" />
-                  </a>
-                )}
               </div>
             )}
 
             {images.length > 0 && <Gallery images={images} title={item.title} />}
+
+            {canLike && (
+              <div className="nreact">
+                <p>Bu yangilik sizga yoqdimi?</p>
+                <LikeButton {...likeProps} label="Yoqdi" />
+              </div>
+            )}
 
             <SmartLink href={section.href} className="ndetail__back">
               <Icon name="chevronR" size="sm" className="flip" /> Barcha {section.title.toLowerCase()}

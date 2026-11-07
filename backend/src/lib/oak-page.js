@@ -1,8 +1,6 @@
-// oak.uz/pages/{id} material sahifasi → tuzilgan bloklar. Saytga xom HTML berilmaydi:
+// oak.uz/pages/{id} material sahifasi → tuzilgan bloklar (ko'chirish skripti uchun). Saytga xom HTML berilmaydi:
 // faqat matn, [havola](url), **qalin**, rasm, jadval, ro'yxat va ruxsat etilgan iframe o'tadi.
-import { cached, decode, fetchHtml } from './elonlar.js';
-import { localizeOakFiles } from './oak-files.js';
-import { withSnapshot } from './oak-snapshots.js';
+import { decode } from './elonlar.js';
 
 const OAK = 'https://oak.uz';
 
@@ -171,11 +169,5 @@ export function parseMaterial(html, id) {
   const first = blocks[0];
   if (first && (first.type === 'heading' || first.type === 'p') && lower(first.text.replace(/\*\*/g, '')) === lower(title)) blocks.shift();
 
-  return { id, list: list ? Number(list) : null, title, date, href: `${OAK}/pages/${id}`, blocks };
+  return { id, list: list ? Number(list) : null, title, date, blocks };
 }
-
-export const loadMaterial = (id) => cached(`material:${id}`, () => withSnapshot(`material:${id}`, async () => {
-  const html = await fetchHtml(`/pages/${id}`);
-  const item = html === null ? null : parseMaterial(html, id);
-  return item && localizeOakFiles(item);
-}));

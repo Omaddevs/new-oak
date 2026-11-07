@@ -21,6 +21,12 @@ export function pagePayload(body) {
   if (data.blocks.some((b) => !b || typeof b !== 'object' || typeof b.type !== 'string')) {
     fail(400, 'Har bir blokda “type” maydoni bo‘lishi kerak');
   }
+  // Bo'linma identifikatori sahifa ichidagi havola (#id) bo'ladi
+  const unitIds = data.blocks.filter((b) => b.type === 'unit').map((b) => b.id);
+  if (unitIds.some((id) => typeof id !== 'string' || !SLUG.test(id))) {
+    fail(400, 'Bo‘linma identifikatori faqat lotin kichik harflari, raqam va chiziqchadan iborat bo‘lsin (masalan: kadrlar-bolimi)');
+  }
+  if (new Set(unitIds).size !== unitIds.length) fail(400, 'Bo‘linmalar identifikatori takrorlanmasligi kerak');
   if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni to‘ldiring', errors);
   assertSafeUrls(data);
   return { data, status: body.status === 'draft' ? 'draft' : 'published' };

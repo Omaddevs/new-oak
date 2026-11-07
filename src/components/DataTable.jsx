@@ -5,7 +5,7 @@ import { Pager } from './DefenseList';
 
 /** Qidiruv uchun: belgilashsiz matn, kichik harf, apostroflar bir xil */
 const plain = (s) => String(s)
-  .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
+  .replace(/\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))+\)/g, '$1')
   .replace(/\*\*/g, '')
   .toLowerCase()
   .replace(/[‘’ʻʼ`´']/g, '\'')

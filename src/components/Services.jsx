@@ -6,7 +6,7 @@ import { PUBLICATIONS, SERVICES } from '../data/content';
 export default function Services() {
   return (
     <section className="section section--pattern">
-      <div className="container container--narrow services-wrap">
+      <div className="container services-wrap">
         <div className="pubs">
           <h2 className="section__title">Nashrlar</h2>
           <Reveal className="pubs__card">

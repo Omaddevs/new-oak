@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdmin } from '@/components/AdminShell';
+import TwoFactorSection from '@/components/TwoFactorSection';
 import { Field, PageHead, SaveButton, api, useFeedback } from '@/components/ui';
 import { formatPhone } from '@/lib/password-format';
 import { ROLES } from '@/lib/roles';
@@ -42,7 +43,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <form onSubmit={save} noValidate style={{ maxWidth: 620 }}>
+    <div className="a-stack" style={{ maxWidth: 620 }}>
+    <form onSubmit={save} noValidate>
       <PageHead title="Profil" desc={`${ROLES[user.role]?.label} · ${formatPhone(user.phone)}`} />
       <div className="a-stack">
         <section className="a-card a-section">
@@ -52,11 +54,13 @@ export default function ProfilePage() {
         <section className="a-card a-section a-stack">
           <h2 style={{ marginBottom: 0 }}>Parolni almashtirish</h2>
           <Field label="Joriy parol" error={errors.currentPassword}><input type="password" value={pw.currentPassword} onChange={setP('currentPassword')} autoComplete="current-password" /></Field>
-          <Field label="Yangi parol" error={errors.newPassword} hint="Kamida 8 belgi"><input type="password" value={pw.newPassword} onChange={setP('newPassword')} autoComplete="new-password" /></Field>
+          <Field label="Yangi parol" error={errors.newPassword} hint="Kamida 12 belgi, harf va raqam"><input type="password" value={pw.newPassword} onChange={setP('newPassword')} autoComplete="new-password" /></Field>
           <Field label="Yangi parolni takrorlang" error={errors.repeat}><input type="password" value={pw.repeat} onChange={setP('repeat')} autoComplete="new-password" /></Field>
         </section>
         <div><SaveButton saving={saving} /></div>
       </div>
     </form>
+    <TwoFactorSection />
+    </div>
   );
 }

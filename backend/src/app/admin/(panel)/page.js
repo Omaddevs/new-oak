@@ -1,49 +1,44 @@
 import Link from 'next/link';
 import { Icon } from '@/components/ui';
-import { DotGroups, DotProgress, Donut, LineChart, MirrorBars, SegmentBars, Trend } from '@/components/DashCharts';
+import { DotProgress, Trend } from '@/components/DashCharts';
+import { Gauge, KeyList, MiniBars, NCard, NFoot, Ring, ShareBlocks, StackColumns, WaveArea, WeekHeat } from '@/components/DashboardParts';
+import { GscState } from '@/components/StatParts';
 import ViewsFlow from '@/components/ViewsFlow';
 import { demoStats } from '@/lib/dashboard-demo';
 import { assetUrl, fmtDate } from '@/lib/format';
 import { getCurrentUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { gscConfigured, loadSearchStats } from '@/lib/gsc';
-import { readSnapshot } from '@/lib/oak-snapshots';
 import { can } from '@/lib/roles';
+import { addDays, addMonths, CATS, CAT_SQL, fmt, isDemoUser, MONTHS, MONTHS_FULL, refLabel, refTitle, sum } from '@/lib/stats';
 import { tashkentDay } from '@/lib/views';
 import '../../dashboard.css';
 
 export const metadata = { title: 'Boshqaruv paneli' };
 export const dynamic = 'force-dynamic';
 
-const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
-const MONTHS_FULL = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
 const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
-const DAY = 86400000;
-const CONSOLE_URL = 'https://search.google.com/search-console';
-
-// Ko'rishlar turlari. Materiallar yangiliklar bilan bitta guruhda
-const CATS = [
-  { id: 'yangilik', label: 'Yangilik va materiallar' },
-  { id: 'elon', label: 'E’lonlar' },
-  { id: 'himoya', label: 'Himoya e’lonlari' },
+const WEEK_ORDER = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+const QUERY_COLORS = ['n-c1', 'n-c2', 'n-c3', 'n-c4', 'n-c5'];
+const APPEAL_SERIES = [
+  { label: 'Bajarilgan', color: 'n-s1' },
+  { label: 'Rad etilgan', color: 'n-s2' },
+  { label: 'Jarayonda', color: 'n-s3' },
 ];
-const SEG_TONES = ['blue', 'ink', 'green'];
-const STACK_TONES = ['blue', 'pink', 'green'];
-const CAT_SQL = "CASE WHEN v.kind = 'news' THEN COALESCE(n.type, 'yangilik') WHEN v.kind = 'material' THEN 'yangilik' ELSE v.kind END";
 
-const addDays = (iso, k) => new Date(Date.parse(iso) + k * DAY).toISOString().slice(0, 10);
-const addMonths = (key, k) => {
-  const [y, m] = key.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 7);
-};
+// Batafsil sahifalar: karta davri bilan ochiladi
+const VIEWS_HREF = '/admin/statistika/korishlar';
+const GOOGLE_HREF = '/admin/statistika/google';
+const APPEALS_HREF = '/admin/statistika/murojaatlar';
+
 const monthLabel = (key) => MONTHS[Number(key.slice(5)) - 1];
-const sum = (a) => a.reduce((s, v) => s + v, 0);
-const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
+const monthTitle = (key) => `${MONTHS_FULL[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
 const pct1 = (v) => `${Math.round(v * 100)}%`;
+const share = (v, total) => (total ? `${((v / total) * 100).toFixed(1).replace('.0', '').replace('.', ',')}%` : '0%');
+const short = (iso) => fmtDate(iso).slice(0, 5);
 
-/** Grafik davrlari: 14 kun, 8 hafta (dushanbadan), 6 oy. Oxirgi ustun — joriy davr */
+/** Grafik davrlari: 14 kun, 8 hafta (dushanbadan), 12 oy. Oxirgi ustun — joriy davr */
 function flowPeriods(today, monthKeys) {
-  const short = (iso) => fmtDate(iso).slice(0, 5);
   const monday = addDays(today, -((new Date(today).getUTCDay() + 6) % 7));
   return {
     kun: Array.from({ length: 14 }, (_, i) => {
@@ -55,7 +50,7 @@ function flowPeriods(today, monthKeys) {
       const to = addDays(from, 6);
       return { label: short(from), title: `${short(from)} – ${short(to)}`, from, to };
     }),
-    oy: monthKeys.map((m) => ({ label: monthLabel(m), title: `${MONTHS_FULL[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`, from: `${m}-01`, to: `${m}-31` })),
+    oy: monthKeys.map((m) => ({ label: monthLabel(m), title: monthTitle(m), from: `${m}-01`, to: `${m}-31` })),
   };
 }
 
@@ -68,18 +63,18 @@ function realViews(db, today, monthKeys) {
   const top = db.prepare(`SELECT v.kind, v.ref, SUM(v.n) c FROM views v WHERE v.day >= ?
     GROUP BY v.kind, v.ref ORDER BY c DESC LIMIT 3`).all(addDays(today, -27)).map((r) => {
     const news = r.kind === 'news' ? db.prepare('SELECT id, title, image, type, date FROM news WHERE public_id = ?').get(r.ref) : null;
-    const snap = r.kind === 'material' ? readSnapshot(`material:${r.ref}`) : null;
     return {
       key: `${r.kind}:${r.ref}`,
-      title: news?.title ?? snap?.title ?? (r.kind === 'himoya' ? `Himoya e’loni №${r.ref}` : `Material №${r.ref}`),
+      title: refTitle(r.kind, r.ref, news?.title),
       image: news?.image ?? null,
       href: news ? `/admin/yangiliklar/${news.id}` : null,
-      category: news ? (news.type === 'elon' ? 'E’lon' : 'Yangilik') : r.kind === 'himoya' ? 'Himoya' : 'Material',
+      category: refLabel(r.kind, news?.type),
       date: news?.date ?? null,
       count: r.c,
       news: Boolean(news),
     };
   });
+  const days = Object.fromEntries(db.prepare('SELECT day d, SUM(n) c FROM views WHERE day >= ? GROUP BY day').all(addDays(today, -41)).map((r) => [r.d, r.c]));
   return {
     week: byCat(addDays(today, -6), today),
     prevWeek: byCat(addDays(today, -13), addDays(today, -7)),
@@ -89,65 +84,52 @@ function realViews(db, today, monthKeys) {
       initial: cols.length - 2,
     }])),
     top,
+    days,
   };
 }
 
-function realAppeals(db, today, monthKeys) {
-  const weeksN = 26;
-  const start = addDays(today, -(weeksN * 7 - 1));
-  const bucket = (col, where) => {
-    const out = Array(weeksN).fill(0);
-    for (const r of db.prepare(`SELECT date(${col}, '+5 hours') d, COUNT(*) c FROM appeals WHERE date(${col}, '+5 hours') >= ? ${where} GROUP BY d`).all(start)) {
-      const i = Math.floor((Date.parse(r.d) - Date.parse(start)) / (7 * DAY));
-      if (i >= 0 && i < weeksN) out[i] += r.c;
-    }
-    return out;
-  };
-  const came = bucket('created_at', '');
-  const closed = bucket('updated_at', "AND status IN ('done','rejected')");
-  const inMonth = (key) => db.prepare("SELECT COUNT(*) c FROM appeals WHERE strftime('%Y-%m', created_at, '+5 hours') = ?").get(key).c;
-  const month = monthKeys.at(-1);
+function realAppeals(db, monthKeys) {
+  const rows = db.prepare(`SELECT strftime('%Y-%m', created_at, '+5 hours') m, status, COUNT(*) c FROM appeals
+    WHERE strftime('%Y-%m', created_at, '+5 hours') >= ? GROUP BY m, status`).all(monthKeys[0]);
+  const count = (m, statuses) => sum(rows.filter((r) => r.m === m && statuses.includes(r.status)).map((r) => r.c));
+  const months = monthKeys.map((key) => ({
+    key,
+    label: monthLabel(key),
+    title: monthTitle(key),
+    done: count(key, ['done']),
+    rejected: count(key, ['rejected']),
+    open: count(key, ['new', 'in_progress']),
+  }));
+  const byStatus = Object.fromEntries(db.prepare('SELECT status, COUNT(*) c FROM appeals GROUP BY status').all().map((r) => [r.status, r.c]));
+  const total = (m) => (m ? m.done + m.rejected + m.open : 0);
   return {
-    columns: came.map((up, i) => ({ label: fmtDate(addDays(start, i * 7)), up, down: closed[i] })),
-    labels: [0, 5, 10, 15, 20, 25].map((index) => ({ index, text: monthLabel(addDays(start, index * 7).slice(0, 7)) })),
-    month: inMonth(month),
-    prevMonth: inMonth(addMonths(month, -1)),
-    pending: db.prepare("SELECT COUNT(*) c FROM appeals WHERE status IN ('new','in_progress')").get().c,
+    month: total(months.at(-1)),
+    prevMonth: total(months.at(-2)),
+    byStatus: { new: byStatus.new ?? 0, in_progress: byStatus.in_progress ?? 0, done: byStatus.done ?? 0, rejected: byStatus.rejected ?? 0 },
+    statusScope: 'Jami',
+    months,
   };
 }
 
-/** Haqiqiy ma'lumotdan eng muhim bitta xulosa */
-function realInsight(views, appeals, search) {
-  if (appeals?.pending) return { icon: 'appeals', title: `${appeals.pending} ta murojaat kutmoqda`, text: 'Javob berilmagan murojaatlarni ko‘rib chiqing.', href: '/admin/murojaatlar?status=new' };
-  if (views?.top[0]) return { icon: 'eye', title: `Eng ko‘p ko‘rilgan: ${fmt(views.top[0].count)} marta`, text: views.top[0].title, href: views.top[0].href };
-  if (search?.queries[0]) return { icon: 'search', title: 'Google’da eng ko‘p qidirilgan', text: `«${search.queries[0].query}»`, href: null };
-  return null;
+/** Bajarilgan murojaatlar ulushi: { rate, total } */
+function doneRate(months) {
+  const total = sum(months.map((m) => m.done + m.rejected + m.open));
+  return { rate: total ? sum(months.map((m) => m.done)) / total : 0, total };
 }
 
-function Card({ icon, tone = 'blue', title, href, className = '', children }) {
-  return (
-    <section className={`f-card ${className}`}>
-      <header className="f-card__head">
-        <span className={`f-ic t-text-${tone}`}><Icon name={icon} /></span>
-        <h2>{title}</h2>
-        {href && <Link href={href} className="f-card__go" aria-label={`${title}: batafsil`}><Icon name="right" /></Link>}
-      </header>
-      <div className="f-card__body">{children}</div>
-    </section>
-  );
-}
-
-const Big = ({ value, trend }) => <div className="f-big"><b>{value}</b>{trend}</div>;
-
-function GscState({ error }) {
-  return (
-    <div className="f-gsc">
-      <Icon name={error ? 'alert' : 'globe'} />
-      {error
-        ? <p><b>Google ma’lumotini olib bo‘lmadi.</b> {error}</p>
-        : <p><b>Google Search Console ulanmagan.</b> Backend sozlamasiga <code>GSC_SITE_URL</code> va <code>GSC_CREDENTIALS</code> qo‘shing.</p>}
-    </div>
-  );
+/** Issiqlik xaritasi: oxirgi 5 hafta, dushanbadan. Kelmagan kunlar bo'sh */
+function heatRows(days, today) {
+  const monday = addDays(today, -((new Date(today).getUTCDay() + 6) % 7));
+  return [4, 3, 2, 1, 0].map((back) => {
+    const from = addDays(monday, -back * 7);
+    return {
+      label: short(from),
+      cells: WEEK_ORDER.map((_, i) => {
+        const date = addDays(from, i);
+        return { date, title: fmtDate(date), value: date > today ? null : (days[date] ?? 0) };
+      }),
+    };
+  });
 }
 
 export default async function DashboardPage() {
@@ -157,19 +139,15 @@ export default async function DashboardPage() {
   const showAppeals = can(user, 'appeals');
   const today = tashkentDay();
   const month = today.slice(0, 7);
-  const monthKeys = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
-
-  // Demo akkaunt namunaviy raqamlarni ko'radi; haqiqiy foydalanuvchi — faqat haqiqiy ma'lumotni
-  const demoEnv = process.env.DASHBOARD_DEMO;
-  const isDemo = demoEnv === '0' ? false : demoEnv === '1' || Boolean(user.isDemo);
+  const monthKeys = Array.from({ length: 12 }, (_, i) => addMonths(month, i - 11));
 
   let stats;
-  if (isDemo) {
+  if (isDemoUser(user)) {
     const latestNews = db.prepare("SELECT id, title, type, date, image FROM news WHERE status = 'published' AND image IS NOT NULL AND image != '' ORDER BY date DESC, id DESC LIMIT 3").all();
-    stats = demoStats({ monthKeys, monthLabel, latestNews, today, periods: flowPeriods(today, monthKeys) });
+    stats = demoStats({ monthKeys, monthLabel, monthTitle, latestNews, today, periods: flowPeriods(today, monthKeys) });
   } else {
     const views = showContent ? realViews(db, today, monthKeys) : null;
-    const appeals = showAppeals ? realAppeals(db, today, monthKeys) : null;
+    const appeals = showAppeals ? realAppeals(db, monthKeys) : null;
     let search = null;
     let searchError = null;
     if (showContent && gscConfigured()) {
@@ -179,112 +157,171 @@ export default async function DashboardPage() {
         searchError = String(e.message || e).slice(0, 200);
       }
     }
-    stats = { demo: false, views, appeals, search, searchError, insight: realInsight(views, appeals, search) };
+    stats = { demo: false, views, appeals, search, searchError };
   }
-  const { views, appeals, search, searchError, insight } = stats;
+  const { views, appeals, search, searchError } = stats;
 
-  const last7 = search ? search.daily.slice(-7) : [];
-  const prev7 = search ? search.daily.slice(-14, -7) : [];
+  // Sana bo'yicha: Google so'nggi kunni hali bermagan bo'lsa ham davr batafsil sahifadagi bilan bir xil
+  const weekStart = search ? addDays(search.range.end, -6) : '';
+  const last7 = search ? search.daily.filter((d) => d.date >= weekStart) : [];
+  const prev7 = search ? search.daily.filter((d) => d.date < weekStart && d.date >= addDays(weekStart, -7)) : [];
   const clicks7 = sum(last7.map((d) => d.clicks));
-  const donutParts = search ? (() => {
+  const prevClicks7 = sum(prev7.map((d) => d.clicks));
+  const queryParts = search ? (() => {
     const top = [...search.queries].sort((a, b) => b.clicks - a.clicks).slice(0, 4);
     const rest = search.totals.clicks - sum(top.map((q) => q.clicks));
-    const tones = ['violet', 'blue', 'green', 'yellow'];
-    return [...top.map((q, i) => ({ label: q.query, value: q.clicks, tone: tones[i] })), ...(rest > 0 ? [{ label: 'Boshqalar', value: rest, tone: 'gray' }] : [])];
+    return [...top.map((q) => ({ label: q.query, value: q.clicks })), ...(rest > 0 ? [{ label: 'Boshqalar', value: rest }] : [])]
+      .map((p, i) => ({ ...p, color: QUERY_COLORS[i] }));
   })() : [];
   const goals = search ? [...search.queries].sort((a, b) => b.clicks - a.clicks).slice(0, 3) : [];
   const updated = new Date(Date.now() + 5 * 3600000).toISOString().slice(11, 16);
 
+  // Ko'rishlar kartalari
+  const weekTotal = views ? sum(views.week) : 0;
+  const prevWeekTotal = views ? sum(views.prevWeek) : 0;
+  const weekBars = views ? views.flow.kun.columns.slice(-7).map((c) => ({ title: c.title, value: sum(c.parts) })) : [];
+  const newsAndNotices = views ? views.week[0] + views.week[1] : 0;
+
+  // Murojaatlar kartalari
+  const status = appeals?.byStatus;
+  const statusTotal = status ? status.new + status.in_progress + status.done + status.rejected : 0;
+  const statusParts = status ? [
+    { label: 'Bajarilgan', value: status.done, color: 'n-s1' },
+    { label: 'Jarayonda', value: status.in_progress, color: 'n-s2' },
+    { label: 'Yangi', value: status.new, color: 'n-s3' },
+    { label: 'Rad etilgan', value: status.rejected, color: 'n-s4' },
+  ] : [];
+  const recent = appeals ? doneRate(appeals.months.slice(-6)) : null;
+  const before = appeals ? doneRate(appeals.months.slice(0, 6)) : null;
+  const rateDelta = recent && before?.total ? (recent.rate - before.rate) * 100 : null;
+
   return (
-    <div className="f-wrap">
-      <header className="f-head">
-        <div>
-          <h1>Xush kelibsiz, {user.name}</h1>
-          <p>Sayt statistikasi · yangilangan: bugun, {updated}</p>
-        </div>
-        <div className="f-head__side">
+    <div className="n-wrap">
+      <h1 className="a-sr">Boshqaruv paneli</h1>
+      <div className="n-crumbs">
+        <nav aria-label="Yo‘l">
+          <Icon name="house" /><span>Bosh sahifa</span><Icon name="right" /><span aria-current="page">Boshqaruv paneli</span>
+        </nav>
+        <p>
           {stats.demo && <span className="f-demo" title="Bu raqamlar namuna, haqiqiy statistika emas"><Icon name="info" />Demo ma’lumotlar</span>}
-          {showContent && <Link href="/admin/yangiliklar/yangi" className="a-btn"><Icon name="plus" />Yangilik qo‘shish</Link>}
+          <span className="n-updated">Yangilangan: bugun, {updated}</span>
+        </p>
+      </div>
+
+      <div className="n-grid">
+        <div className="n-col n-col--wide">
+          <div className="n-pair">
+            {views && (
+              <NCard title="Ko‘rishlar (7 kun)" href={`${VIEWS_HREF}?davr=7`}>
+                <div className="n-statrow">
+                  <div className="n-stat"><b>{fmt(weekTotal)}</b><Trend cur={weekTotal} prev={prevWeekTotal} /></div>
+                  <MiniBars items={weekBars} />
+                </div>
+                <NFoot text={`O‘tgan hafta: ${fmt(prevWeekTotal)}`} href={`${VIEWS_HREF}?davr=7`} label="Ko‘rishlar: batafsil" />
+              </NCard>
+            )}
+            {views && (
+              <NCard title="Google’dan kirishlar (7 kun)" href={`${GOOGLE_HREF}?davr=7&m=clicks`} className="n-card--wave">
+                {search ? (
+                  <>
+                    <div className="n-stat"><b>{fmt(clicks7)}</b><Trend cur={clicks7} prev={prevClicks7} /></div>
+                    <WaveArea points={last7.map((d) => ({ label: WEEKDAYS[new Date(d.date).getUTCDay()], value: d.clicks }))} caption={`O‘tgan hafta: ${fmt(prevClicks7)}`} />
+                  </>
+                ) : <GscState error={searchError} />}
+              </NCard>
+            )}
+            {appeals && (
+              <NCard title="Murojaatlar holati">
+                <Link href={APPEALS_HREF} className="n-card__side">{appeals.statusScope} bajarilgan <b>{fmt(status.done)}</b></Link>
+                <span className="n-progress" role="img" aria-label={`Bajarilgan: ${share(status.done, statusTotal)}`}><i style={{ width: `${statusTotal ? (status.done / statusTotal) * 100 : 0}%` }} /></span>
+                <div className="n-tasks">
+                  <KeyList items={statusParts.map((p) => ({ ...p, text: fmt(p.value) }))} />
+                  <Ring parts={statusParts} center={fmt(statusTotal)} caption="jami" />
+                </div>
+              </NCard>
+            )}
+            {appeals && (
+              <NCard title="Murojaatlar (bu oy)" href={APPEALS_HREF}>
+                <div className="n-stat"><b>{fmt(appeals.month)}</b><Trend cur={appeals.month} prev={appeals.prevMonth} /></div>
+                <NFoot text={`O‘tgan oy: ${fmt(appeals.prevMonth)}`} href="/admin/murojaatlar" label="Murojaatlar ro‘yxati" />
+              </NCard>
+            )}
+          </div>
+
+          {views && (
+            <section className="n-card n-card--flow">
+              <ViewsFlow flow={views.flow} series={CATS} href={`${VIEWS_HREF}?davr=90`} />
+            </section>
+          )}
         </div>
-      </header>
 
-      {views && (
-        <div className="f-row f-row--3">
-          <Card icon="eye" tone="blue" title="Ko‘rishlar (7 kun)" href="/admin/yangiliklar">
-            <Big value={fmt(sum(views.week))} trend={<Trend cur={sum(views.week)} prev={sum(views.prevWeek)} suffix="o‘tgan haftaga nisbatan" />} />
-            <SegmentBars segments={CATS.map((c, i) => ({ ...c, tone: SEG_TONES[i], value: views.week[i], tip: i === 1 }))} />
-          </Card>
-
-          <Card icon="globe" tone="green" title="Google’da ko‘rsatildi (28 kun)" href={CONSOLE_URL}>
-            {search ? (
-              <>
-                <Big value={fmt(search.totals.impressions)} trend={<Trend cur={search.totals.impressions} prev={search.previous.impressions} suffix="oldingi 28 kunga nisbatan" />} />
-                {search.topDaily.length > 0
-                  ? <DotGroups groups={search.topDaily.map((q, i) => ({ label: q.query, value: q.impressions, series: q.series, tone: ['blue', 'pink', 'green'][i] }))} />
-                  : <p className="f-empty">Bu davrda so‘rovlar yo‘q</p>}
-              </>
-            ) : <GscState error={searchError} />}
-          </Card>
-
-          <Card icon="search" tone="pink" title="Google’dan kirishlar (7 kun)" href={CONSOLE_URL}>
-            {search ? (
-              <>
-                <Big value={fmt(clicks7)} trend={<Trend cur={clicks7} prev={sum(prev7.map((d) => d.clicks))} suffix="o‘tgan haftaga nisbatan" />} />
-                <LineChart points={last7.map((d) => ({ label: WEEKDAYS[new Date(d.date).getUTCDay()], value: d.clicks }))} />
-              </>
-            ) : <GscState error={searchError} />}
-          </Card>
-        </div>
-      )}
-
-      <div className="f-row f-row--mid">
-        {appeals && (
-          <Card icon="appeals" tone="orange" title="Murojaatlar" href="/admin/murojaatlar">
-            <Big value={fmt(appeals.month)} trend={<Trend cur={appeals.month} prev={appeals.prevMonth} suffix="o‘tgan oyga nisbatan" />} />
-            {appeals.columns.some((c) => c.up || c.down)
-              ? <MirrorBars columns={appeals.columns} labels={appeals.labels} />
-              : <p className="f-empty">Hozircha murojaat kelib tushmagan</p>}
-            <div className="f-actions">
-              {showContent && <Link href="/admin/yangiliklar/yangi" className="f-act f-act--dark"><Icon name="plus" />Yangilik qo‘shish</Link>}
-              <Link href="/admin/murojaatlar?status=new" className="f-act f-act--line"><Icon name="appeals" />Murojaatlar</Link>
-              {showContent && <Link href="/admin/sahifalar" className="f-act"><Icon name="pages" />Sahifalar</Link>}
-              <Link href="/admin/jurnal" className="f-act"><Icon name="audit" />Jurnal</Link>
-            </div>
-          </Card>
+        {(views || appeals) && (
+          <div className="n-col">
+            {views && (
+              <NCard title="Qidiruv so‘rovlari" href={`${GOOGLE_HREF}?davr=28#tafsilot`} className="n-card--traffic">
+                {search ? (queryParts.length ? (
+                  <>
+                    <ShareBlocks parts={queryParts} />
+                    <KeyList items={queryParts.map((p) => ({ ...p, text: share(p.value, search.totals.clicks) }))} />
+                  </>
+                ) : <p className="f-empty">Bu davrda bosishlar yo‘q</p>) : <GscState error={searchError} />}
+                <footer className="n-report">
+                  <b>To‘liq hisobot</b>
+                  <Link href={`${GOOGLE_HREF}?davr=28`} className="n-outbtn"><Icon name="chart" />Ochish</Link>
+                </footer>
+              </NCard>
+            )}
+            {appeals && (
+              <NCard title="Bajarish darajasi" href={`${APPEALS_HREF}?davr=180`} className="n-card--grow">
+                <div className="n-rate">
+                  <b>{recent.total ? `${Math.round(recent.rate * 100)}%` : '—'}</b>
+                  <span>
+                    {rateDelta === null
+                      ? 'oxirgi 6 oyda'
+                      : `${rateDelta > 0 ? '+' : ''}${rateDelta.toFixed(1).replace('.', ',')} punkt, oldingi 6 oyga nisbatan`}
+                  </span>
+                </div>
+                {recent.total ? (
+                  <StackColumns
+                    series={APPEAL_SERIES}
+                    columns={appeals.months.slice(-6).map((m) => ({ key: m.key, label: m.label, title: m.title, parts: [m.done, m.rejected, m.open] }))}
+                  />
+                ) : <p className="f-empty">Hozircha murojaat kelib tushmagan</p>}
+              </NCard>
+            )}
+          </div>
         )}
 
         {views && (
-          <Card icon="chart" tone="violet" title="Ko‘rishlar dinamikasi" className="f-card--wide">
-            <ViewsFlow flow={views.flow} series={CATS.map((c, i) => ({ ...c, tone: STACK_TONES[i] }))} />
-          </Card>
-        )}
-
-        <section className="f-ai">
-          <div className="f-ai__orb" aria-hidden="true"><span /><span /></div>
-          {insight ? (
-            <div className="f-ai__note">
-              <span className="f-ai__ic"><Icon name={insight.icon} /></span>
-              <div>
-                <b>{insight.title}</b>
-                <p className="a-clamp">{insight.text}</p>
-                {insight.href && <Link href={insight.href}>Batafsil <Icon name="right" /></Link>}
+          <div className="n-col">
+            <section className="n-heroCard">
+              <img src="/logo.png" alt="" className="n-heroCard__mark" />
+              <header className="n-card__head"><h2>Jami ko‘rishlar (7 kun)</h2><Link href={`${VIEWS_HREF}?davr=7`} className="n-card__more" aria-label="Jami ko‘rishlar: batafsil" title="Batafsil"><Icon name="more" /></Link></header>
+              <Gauge share={weekTotal ? newsAndNotices / weekTotal : 0} value={fmt(weekTotal)} caption="ko‘rish" />
+              <div className="n-heroCard__pair">
+                <div><p><i className="is-solid" /><b>{fmt(newsAndNotices)}</b></p><small>Yangilik va e’lonlar</small></div>
+                <div><p><i /><b>{fmt(views.week[2])}</b></p><small>Himoya e’lonlari</small></div>
               </div>
-            </div>
-          ) : (
-            <div className="f-ai__note"><div><b>Hammasi joyida</b><p>Hozircha e’tibor talab qiladigan narsa yo‘q.</p></div></div>
-          )}
-          {showContent && (
-            <form action="/admin/yangiliklar" className="f-ai__ask" role="search">
-              <input type="search" name="q" placeholder="Yangiliklardan izlash…" aria-label="Yangiliklardan izlash" />
-              <button type="submit" aria-label="Izlash"><Icon name="send" /></button>
-            </form>
-          )}
-        </section>
+              <div className="n-heroCard__foot">
+                <h3>Ko‘rishlar tarkibi</h3>
+                <div className="n-heroCard__bar" role="img" aria-label={CATS.map((c, i) => `${c.label}: ${share(views.week[i], weekTotal)}`).join(', ')}>
+                  {CATS.map((c, i) => (views.week[i] > 0 ? <span key={c.id} className={`is-${i}`} style={{ flexGrow: views.week[i] }} title={`${c.label}: ${fmt(views.week[i])}`} /> : null))}
+                </div>
+                <ul>
+                  {CATS.map((c, i) => <li key={c.id}><i className={`is-${i}`} /><span>{c.label}</span><b>{share(views.week[i], weekTotal)}</b></li>)}
+                </ul>
+              </div>
+            </section>
+            <NCard title="Kunlar bo‘yicha ko‘rishlar" href={`${VIEWS_HREF}?davr=28`} className="n-card--grow">
+              <WeekHeat rows={heatRows(views.days, today)} days={WEEK_ORDER} />
+            </NCard>
+          </div>
+        )}
       </div>
 
       {views && (
-        <div className="f-row f-row--3">
-          <Card icon="eye" tone="pink" title="Eng ko‘p ko‘rilganlar" href="/admin/yangiliklar">
+        <div className="n-bottom">
+          <NCard title="Eng ko‘p ko‘rilganlar" href={`${VIEWS_HREF}?davr=28#materiallar`}>
             {views.top.length ? (
               <ul className="f-tx">
                 {views.top.map((t) => {
@@ -304,45 +341,24 @@ export default async function DashboardPage() {
                 })}
               </ul>
             ) : <p className="f-empty">Ko‘rishlar hali yozilmagan. Saytda yangilik yoki e’lon ochilganda shu yerda ko‘rinadi.</p>}
-          </Card>
+          </NCard>
 
-          <Card icon="search" tone="green" title="Qidiruv so‘rovlari" href={CONSOLE_URL}>
-            {search ? (donutParts.length ? (
-              <div className="f-donut">
-                <Donut parts={donutParts} center={fmt(search.totals.clicks)} caption="bosish" />
-                <ul>
-                  {donutParts.map((p) => (
-                    <li key={p.label}>
-                      <i className={`t-${p.tone}`} />
-                      <span className="f-donut__label" title={p.label}>{p.label}</span>
-                      <b>{fmt(p.value)}</b>
-                      <small>{Math.round((p.value / Math.max(1, search.totals.clicks)) * 100)}%</small>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : <p className="f-empty">Bu davrda bosishlar yo‘q</p>) : <GscState error={searchError} />}
-          </Card>
-
-          <Card icon="award" tone="orange" title="Qidiruv samaradorligi" href={CONSOLE_URL}>
+          <NCard title="Qidiruv samaradorligi" href={`${GOOGLE_HREF}?davr=28&sort=ctr&m=ctr#tafsilot`}>
             {search ? (goals.length ? (
               <ul className="f-goals">
-                {goals.map((q, i) => {
-                  const tone = ['green', 'blue', 'pink'][i];
-                  return (
-                    <li key={q.query}>
-                      <span className={`f-goals__ic t-soft-${tone}`}><Icon name="search" /></span>
-                      <div>
-                        <p className="f-goals__top"><b>{q.query}</b><em>{pct1(q.ctr)}</em></p>
-                        <DotProgress value={q.ctr} tone={tone} />
-                        <p className="f-goals__sub"><span>O‘rtacha o‘rin: {q.position.toFixed(1).replace('.', ',')}</span><span><b>{fmt(q.clicks)}</b> / {fmt(q.impressions)}</span></p>
-                      </div>
-                    </li>
-                  );
-                })}
+                {goals.map((q) => (
+                  <li key={q.query}>
+                    <span className="f-goals__ic t-soft-blue"><Icon name="search" /></span>
+                    <div>
+                      <p className="f-goals__top"><b>{q.query}</b><em>{pct1(q.ctr)}</em></p>
+                      <DotProgress value={q.ctr} tone="blue" />
+                      <p className="f-goals__sub"><span>O‘rtacha o‘rin: {q.position.toFixed(1).replace('.', ',')}</span><span><b>{fmt(q.clicks)}</b> / {fmt(q.impressions)}</span></p>
+                    </div>
+                  </li>
+                ))}
               </ul>
             ) : <p className="f-empty">Bu davrda so‘rovlar yo‘q</p>) : <GscState error={searchError} />}
-          </Card>
+          </NCard>
         </div>
       )}
     </div>

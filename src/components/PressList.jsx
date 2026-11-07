@@ -56,7 +56,7 @@ export default function PressList({ block }) {
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
 
-  const source = PRESS_LISTS[block.list] ?? PRESS_LISTS[18];
+  const source = PRESS_LISTS[block.list] ?? PRESS_LISTS[18] ?? [];
   const all = useMemo(() => source.map((it) => ({ ...it, hay: norm(`${it.title} ${it.text}`) })), [source]);
   const years = useMemo(() => [...new Set(all.map((it) => yearOf(it.date)))], [all]);
 
@@ -116,9 +116,6 @@ export default function PressList({ block }) {
         </span>
         <span className="ifaq__actions">
           {(q || year) && <button type="button" onClick={reset}>Tozalash <Icon name="close" size="sm" /></button>}
-          <a href={block.source} target="_blank" rel="noopener noreferrer">
-            Manba: oak.uz <Icon name="external" size="sm" />
-          </a>
         </span>
       </div>
 

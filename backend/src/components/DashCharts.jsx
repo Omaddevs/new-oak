@@ -5,10 +5,12 @@ const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
 const pctOf = (v, total) => (total ? Math.round((v / total) * 100) : 0);
 
 /** O'zgarish foizi. Oldingi davr 0 bo'lsa foiz hisoblanmaydi */
-export function Trend({ cur, prev, suffix }) {
+export function Trend({ cur, prev, suffix, invert = false }) {
   if (!prev) return <span className="f-trend"><em className="is-flat">{cur ? 'yangi' : '0%'}</em> {suffix}</span>;
   const p = ((cur - prev) / prev) * 100;
-  const tone = p > 0 ? 'is-up' : p < 0 ? 'is-down' : 'is-flat';
+  // invert: kamayish yaxshi (masalan, Google'dagi o'rin)
+  const good = invert ? p < 0 : p > 0;
+  const tone = p === 0 ? 'is-flat' : good ? 'is-up' : 'is-down';
   return <span className="f-trend"><em className={tone}>{p > 0 ? '+' : ''}{p.toFixed(1).replace('.', ',')}%</em> {suffix}</span>;
 }
 
@@ -20,62 +22,8 @@ export function Legend({ items, className = '' }) {
   );
 }
 
-/** Segmentli chiziq: bo'laklar ulushi, `tip: true` bo'lak ustida qora yorliq bilan aniq son */
-export function SegmentBars({ segments }) {
-  const total = segments.reduce((s, x) => s + x.value, 0);
-  return (
-    <div className="c-seg">
-      <div className="c-seg__bars">
-        {segments.map((s) => (
-          <div key={s.label} className="c-seg__part" style={{ flexGrow: total ? Math.max(s.value, total * 0.12) : 1 }}>
-            {s.tip && total > 0
-              ? <span className="c-seg__tip">{fmt(s.value)} ta</span>
-              : <span className="c-seg__pct">{pctOf(s.value, total)}%</span>}
-            <span className={`c-seg__bar ${total ? `t-${s.tone}` : 'c-seg__bar--off'}`} title={`${s.label}: ${fmt(s.value)}`} />
-          </div>
-        ))}
-      </div>
-      <Legend items={segments} />
-    </div>
-  );
-}
-
-/** Nuqtali guruhlar: har bir guruh — bir nechta nuqta ustuni, tepasida ulushi */
-export function DotGroups({ groups, rows = 6, cols = 14 }) {
-  const step = 9;
-  const gap = 16;
-  const total = groups.reduce((s, g) => s + g.value, 0);
-  const gw = cols * step;
-  const w = groups.length * gw + (groups.length - 1) * gap;
-  const h = rows * step + 22;
-  const max = Math.max(1, ...groups.flatMap((g) => g.series));
-  return (
-    <div className="c-dotgroups">
-      <svg viewBox={`0 0 ${w} ${h}`} className="c-svg" role="img" aria-label={groups.map((g) => `${g.label}: ${fmt(g.value)}`).join(', ')}>
-        {groups.map((g, gi) => {
-          const x0 = gi * (gw + gap);
-          const series = g.series.slice(-cols);
-          return (
-            <g key={g.label}>
-              <text x={x0 + 2} y={12} className="c-svg__pct">{pctOf(g.value, total)}%</text>
-              {Array.from({ length: cols }, (_, c) => {
-                const v = series[c] ?? 0;
-                const filled = v > 0 ? Math.max(1, Math.round((v / max) * rows)) : 0;
-                return Array.from({ length: filled }, (_, r) => (
-                  <circle key={`${c}-${r}`} cx={x0 + c * step + step / 2} cy={h - r * step - step / 2} r={3} className={`t-${g.tone}`} />
-                ));
-              })}
-            </g>
-          );
-        })}
-      </svg>
-      <Legend items={groups} />
-    </div>
-  );
-}
-
 /** Nuqtalardan o'tuvchi silliq chiziq (Catmull-Rom → Bezier) */
-function smooth(pts, from, to) {
+export function smooth(pts, from, to) {
   let d = '';
   for (let i = from; i <= to; i += 1) {
     const [x, y] = pts[i];
@@ -91,34 +39,11 @@ function smooth(pts, from, to) {
   return d;
 }
 
-/** Chiziqli grafik. Oxirgi `fade` nuqta kulrang: Google'ning so'nggi kunlari hali to'liq emas */
-export function LineChart({ points, tone = 'pink', fade = 2 }) {
-  const w = 340;
-  const h = 104;
-  const pad = 14;
-  const max = Math.max(1, ...points.map((p) => p.value)) * 1.1;
-  const min = Math.min(...points.map((p) => p.value)) * 0.7;
-  const xs = (i) => pad + (i * (w - pad * 2)) / Math.max(1, points.length - 1);
-  const ys = (v) => h - 22 - ((v - min) / Math.max(1, max - min)) * (h - 34);
-  const pts = points.map((p, i) => [xs(i), ys(p.value)]);
-  const split = Math.max(0, points.length - 1 - fade);
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="c-svg c-line" role="img" aria-label={points.map((p) => `${p.label}: ${fmt(p.value)}`).join(', ')}>
-      {pts.length > 1 && <path d={smooth(pts, 0, split)} className={`c-line__path t-${tone}`} />}
-      {split < pts.length - 1 && <path d={smooth(pts, split, pts.length - 1)} className="c-line__path c-line__path--fade" />}
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3} className={`c-line__dot ${i > split ? 'is-fade' : `t-${tone}`}`} />)}
-      {points.map((p, i) => <text key={i} x={xs(i)} y={h - 4} textAnchor="middle" className="c-svg__label">{p.label}</text>)}
-    </svg>
-  );
-}
-
 /** To'lqin: yuqorida kelganlar, pastda yopilganlar; eng baland ustunlar to'q rangda */
-export function MirrorBars({ columns, labels }) {
-  const w = 300;
-  const h = 128;
-  const mid = 64;
+export function MirrorBars({ columns, labels, w = 300, h = 128, maxBar = 5 }) {
+  const mid = h / 2;
   const step = w / columns.length;
-  const bw = Math.min(5, step * 0.5);
+  const bw = Math.min(maxBar, step * 0.5);
   const max = Math.max(1, ...columns.flatMap((c) => [c.up, c.down]));
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="c-svg" role="img" aria-label={columns.map((c) => `${c.label}: ${c.up} / ${c.down}`).join(', ')}>
@@ -128,6 +53,7 @@ export function MirrorBars({ columns, labels }) {
         const down = Math.max(2, (c.down / max) * (mid - 20));
         return (
           <g key={i}>
+            <title>{`${c.title ?? c.label}: ${fmt(c.up)} kelgan, ${fmt(c.down)} yopilgan`}</title>
             <rect x={x} y={mid - up} width={bw} height={up} rx={bw / 2} className={c.up / max >= 0.55 ? 't-blue' : 't-blue is-soft'} />
             <rect x={x} y={mid + 3} width={bw} height={down} rx={bw / 2} className={c.down / max >= 0.3 ? 't-midgray' : 't-gray'} />
           </g>
@@ -144,9 +70,7 @@ const STRIPES = { blue: '#2f6bff', pink: '#e8437c', green: '#1fa64a' };
  * Ustma-ust ustunlar: ajratilgan ustun shtrixli, ustida izoh oynasi; qolganlari och rangda.
  * onSelect berilsa, har bir ustun ustida tugma bo'ladi (bosish, klaviatura, sichqoncha bilan ko'rish).
  */
-export function StackedBars({ columns, series, highlight, selected, onSelect, onPreview, money = '' }) {
-  const w = 560;
-  const h = 236;
+export function StackedBars({ columns, series, highlight, selected, onSelect, onPreview, money = '', w = 560, h = 236, labelEvery = 1 }) {
   const right = 54;
   const bottom = 20;
   const top = 8;
@@ -155,7 +79,7 @@ export function StackedBars({ columns, series, highlight, selected, onSelect, on
   const bw = step * 0.8;
   const totals = columns.map((c) => c.parts.reduce((s, v) => s + v, 0));
   // Tepada izoh oynasi uchun joy qoladi
-  const max = niceMax(Math.max(5, Math.max(...totals) * 1.4));
+  const max = niceMax(Math.max(5, Math.max(...totals) * 1.7));
   const hi = highlight ?? totals.indexOf(Math.max(...totals));
   const barTop = top + plotH - (totals[hi] / max) * plotH;
   return (
@@ -188,12 +112,12 @@ export function StackedBars({ columns, series, highlight, selected, onSelect, on
                 if (bh <= 0) return null;
                 y -= bh;
                 return (
-                  <rect key={si} x={x} y={y + 1.5} width={bw} height={Math.max(1, bh - 3)} rx={6}
+                  <rect key={si} x={x} y={y + 1.5} width={bw} height={Math.max(1, bh - 3)} rx={Math.min(6, bw / 2)}
                     className={i === hi ? '' : `t-${series[si].tone} is-pale`}
                     fill={i === hi ? `url(#c-hatch-${series[si].tone})` : undefined} />
                 );
               })}
-              <text x={x + bw / 2} y={h - 4} textAnchor="middle" className={`c-svg__label${i === hi ? ' is-strong' : ''}`}>{c.label}</text>
+              {(i === hi || (columns.length - 1 - i) % labelEvery === 0) && <text x={x + bw / 2} y={h - 4} textAnchor="middle" className={`c-svg__label${i === hi ? ' is-strong' : ''}`}>{c.label}</text>}
             </g>
           );
         })}
@@ -233,33 +157,6 @@ const niceMax = (v) => {
   return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v);
 };
 const short = (v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k`.replace('.', ',') : String(Math.round(v * 10) / 10).replace('.', ','));
-
-/** Donut: qalin halqa, tashqarida ingichka yoy, ichkarida nuqtali aylana, markazda jami */
-export function Donut({ parts, center, caption }) {
-  const total = parts.reduce((s, p) => s + p.value, 0);
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  const outer = 2 * Math.PI * 57;
-  let offset = 0;
-  return (
-    <svg viewBox="0 0 120 120" className="c-svg c-donut" role="img" aria-label={parts.map((p) => `${p.label}: ${fmt(p.value)}`).join(', ')}>
-      <circle cx="60" cy="60" r="57" className="c-donut__outer" strokeDasharray={`${outer * 0.72} ${outer}`} transform="rotate(-50 60 60)" />
-      <circle cx="60" cy="60" r={r} className="c-donut__track" />
-      {total > 0 && parts.map((p) => {
-        const len = (p.value / total) * c;
-        const el = (
-          <circle key={p.label} cx="60" cy="60" r={r} className={`c-donut__arc t-${p.tone}`}
-            strokeDasharray={`${Math.max(0, len - 1.2)} ${c}`} strokeDashoffset={-offset} transform="rotate(-90 60 60)" />
-        );
-        offset += len;
-        return el;
-      })}
-      <circle cx="60" cy="60" r="29" className="c-donut__inner" />
-      <text x="60" y="59" textAnchor="middle" className="c-donut__value">{center}</text>
-      <text x="60" y="71" textAnchor="middle" className="c-svg__label">{caption}</text>
-    </svg>
-  );
-}
 
 /** Nuqtali progress chizig'i */
 export function DotProgress({ value, cells = 30, tone = 'green' }) {

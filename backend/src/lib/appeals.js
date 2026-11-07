@@ -1,6 +1,6 @@
 // Saytdan keladigan murojaatlar. Murojaatchi IP manzili saqlanmaydi.
 import { getDb } from './db';
-import { clientKey, fail, limited, readJson, route, str } from './http';
+import { assertSameOrigin, clientKey, durableLimited, fail, readJson, route, str } from './http';
 
 const WINDOW = 10 * 60 * 1000; // 10 daqiqa
 const MAX_PER_WINDOW = 10;
@@ -34,7 +34,8 @@ const PARSERS = { contact: parseContact, corruption: parseCorruption };
 
 /** POST /api/contact, /api/corruption uchun umumiy handler */
 export const appealHandler = (kind) => route(async (req) => {
-  if (limited(`appeal:${clientKey(req)}`, MAX_PER_WINDOW, WINDOW)) fail(429, 'Juda ko‘p urinish. Birozdan keyin qayta yuboring.');
+  assertSameOrigin(req);
+  if (durableLimited(`appeal:${clientKey(req)}`, MAX_PER_WINDOW, WINDOW)) fail(429, 'Juda ko‘p urinish. Birozdan keyin qayta yuboring.');
   const data = await readJson(req, 64 * 1024);
   // Botlar uchun yashirin maydon: to'ldirilgan bo'lsa saqlamaymiz, lekin bot buni bilmaydi
   if (data.website) return { ok: true };

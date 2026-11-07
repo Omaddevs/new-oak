@@ -20,7 +20,7 @@ function Stat({ value, suffix = '', label, icon, delay }) {
 export default function Steps() {
   return (
     <section className="section section--pattern">
-      <div className="container container--narrow">
+      <div className="container">
         <h2 className="section__title section__title--center">{OPEN_DATA.title}</h2>
         <div className="steps">
           {OPEN_DATA.items.map((s, i) => (

@@ -50,13 +50,20 @@ export default function Footer() {
 
         <nav className="footer__quick" aria-label="Tezkor havolalar">
           {QUICK_LINKS.map((l) => <SmartLink key={l.href} href={l.href}>{l.title}</SmartLink>)}
+          <SmartLink href="/hujjatlar-arxivi">Hujjatlar arxivi</SmartLink>
         </nav>
 
         <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} OAK. Barcha huquqlar himoyalangan. {COPYRIGHT_NOTE}</span>
-          <span>
-            Barcha materiallar <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a> litsenziyasi ostida
-          </span>
+          <div className="footer__legal">
+            <span>© {new Date().getFullYear()} OAK. Barcha huquqlar himoyalangan. {COPYRIGHT_NOTE}</span>
+            <span>
+              Barcha materiallar <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a> litsenziyasi ostida
+            </span>
+          </div>
+          <a className="footer__dev" href="https://fibertech.uz/" target="_blank" rel="noopener noreferrer">
+            <span>Ishlab chiquvchi:</span>
+            <img src="/fibertech-logo.png" alt="Fibertech" width="1618" height="277" loading="lazy" />
+          </a>
         </div>
       </div>
     </footer>

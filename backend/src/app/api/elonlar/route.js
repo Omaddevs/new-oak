@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
-import { LISTS, loadList } from '@/lib/elonlar';
+import { ELON_LISTS, elonListPage } from '@/lib/archive';
+import { readLimit } from '@/lib/http';
 
-/** GET /api/elonlar?list=31&page=2 */
+const DEGREES = ['PhD', 'DSc'];
+
+/** GET /api/elonlar?list=31&page=2&q=karimov&degree=PhD */
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
-  const list = sp.get('list') ?? '';
+  const q = (sp.get('q') ?? '').slice(0, 100);
+  // Qidiruv oddiy sahifadan qimmatroq
+  const over = q.trim() ? readLimit(req, 'oak-search', 60) : readLimit(req, 'oak');
+  if (over) return over;
+  const list = Number(sp.get('list'));
   const page = Math.min(9999, Math.max(1, Number.parseInt(sp.get('page'), 10) || 1));
-  if (!LISTS.has(list)) return NextResponse.json({ error: 'Noma’lum ro‘yxat' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
-  try {
-    return NextResponse.json(await loadList(list, page), { headers: { 'Cache-Control': 'public, max-age=300' } });
-  } catch (e) {
-    return NextResponse.json({ error: 'oak.uz bilan bog‘lanib bo‘lmadi', detail: String(e.message || e) }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
-  }
+  if (!ELON_LISTS.includes(list)) return NextResponse.json({ error: 'Noma’lum ro‘yxat' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  const degree = DEGREES.includes(sp.get('degree')) ? sp.get('degree') : '';
+  return NextResponse.json(elonListPage(list, page, { q, degree }), { headers: { 'Cache-Control': 'public, max-age=60' } });
 }

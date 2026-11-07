@@ -1,3 +1,4 @@
+import { deleteMaterialOfHref } from '@/lib/archive';
 import { contentChanged } from '@/lib/audit';
 import { getDb } from '@/lib/db';
 import { adminRoute, fail, readJson } from '@/lib/http';
@@ -19,6 +20,7 @@ export const PUT = adminRoute('content', async ({ req, user, params }) => {
 export const DELETE = adminRoute('content', async ({ user, params }) => {
   const row = find(params.id);
   getDb().prepare('DELETE FROM press WHERE id = ?').run(params.id);
+  deleteMaterialOfHref(row.href);
   contentChanged(user, 'delete', 'press', params.id, row.title);
   return { ok: true };
 });

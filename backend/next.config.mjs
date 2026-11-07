@@ -20,15 +20,37 @@ export default {
   // backend/ — alohida loyiha; yuqoridagi package-lock.json ildiz deb olinmasin
   turbopack: { root },
   outputFileTracingRoot: root,
+  // Baza va yuklangan fayllar build'ga aralashmasin: katta, maxfiy, ishlab turgan server qulflagan bo'lishi ham mumkin
+  outputFileTracingExcludes: { '*': ['storage/**', 'seed-data/**'] },
   async headers() {
     return [
+      {
+        // /oak-fayl dagi PDF'lar sayt sahifasi ichida ochiladi, shuning uchun SAMEORIGIN.
+        // HSTS eski oak.uz siyosati bilan bir xil: includeSubDomains brauzerlarda allaqachon amalda
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        ],
+      },
       {
         source: '/admin/:path*',
         headers: [
           { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'same-origin' },
           { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        // Murojaatchilarning shaxsiy ma'lumotlari brauzer yoki proksi keshida qolmasin
+        source: '/api/admin/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       },
     ];

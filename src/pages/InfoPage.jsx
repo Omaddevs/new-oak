@@ -205,7 +205,11 @@ function Covers({ block }) {
 }
 
 /** "(+99871) 233-78-05" -> "tel:+998712337805" */
-const telHref = (ph) => `tel:+${ph.replace(/\D/g, '')}`;
+/** "(71) 233-11-43" -> "tel:+998712331143"; kodi yozilgan raqam o'zgarmaydi */
+const telHref = (ph) => {
+  const digits = ph.replace(/\D/g, '');
+  return `tel:+${digits.length === 9 ? `998${digits}` : digits}`;
+};
 
 /** "Маҳманов Ориф" -> "МО" (rasm yo'q bo'lsa) */
 const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -294,47 +298,59 @@ function Leaders({ block }) {
 
 /** Sahifa ichidagi tuzilmalarga tezkor havolalar */
 function UnitNav({ block, page }) {
-  const counts = Object.fromEntries(
-    page.blocks.filter((b) => b.type === 'unit').map((b) => [b.id, b.staff?.length ?? 0]),
-  );
+  // Ro'yxat bo'linmalardan quriladi: yangisi avtomatik qo'shiladi, o'chirilgani yo'qoladi.
+  // block.items faqat bo'linma uchun boshqa nom yoki ikonka berishga xizmat qiladi.
+  const units = page.blocks.filter((b) => b.type === 'unit');
+  if (!units.length) return null;
   return (
     <nav className="unav" aria-label={block.title}>
-      {block.items.map((it) => (
-        <a key={it.id} href={`#${it.id}`} className="unav__item">
-          <span className="unav__ic"><Icon name={it.icon} /></span>
-          <span className="unav__body">
-            <b>{it.title}</b>
-            {counts[it.id] > 0 && <span>{counts[it.id]} nafar xodim</span>}
-          </span>
-          <Icon name="chevron" size="sm" />
-        </a>
-      ))}
+      {units.map((u) => {
+        const it = block.items?.find((x) => x.id === u.id);
+        const count = namedStaff(u).length;
+        return (
+          <a key={u.id} href={`#${u.id}`} className="unav__item">
+            <span className="unav__ic"><Icon name={it?.icon || u.icon} /></span>
+            <span className="unav__body">
+              <b>{it?.title || u.title}</b>
+              {count > 0 && <span>{count} nafar xodim</span>}
+            </span>
+            <Icon name="chevron" size="sm" />
+          </a>
+        );
+      })}
     </nav>
   );
 }
+
+/** Ism yozilgan xodimlar: admin paneldagi to'ldirilmagan element saytga chiqmaydi */
+const namedStaff = (unit) => (unit.staff ?? []).filter((p) => p.name?.trim());
+const filled = (list) => (list ?? []).filter((t) => t?.trim());
 
 /** Tuzilma xodimi: rasm + lavozim + ilmiy daraja + yig'iladigan biografiya */
 function StaffCard({ p }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
+  const bio = filled(p.bio);
 
   return (
     <article className={`staff${open ? ' is-open' : ''}`}>
       <div className="staff__top">
         <div className="staff__photo">
-          <img src={p.photo} alt={p.name} loading="lazy" />
+          {p.photo
+            ? <img src={p.photo} alt={p.name} loading="lazy" />
+            : <span className="staff__nophoto" aria-hidden="true"><Icon name="users" /></span>}
         </div>
         <div className="staff__main">
-          <span className="staff__role">{p.role}</span>
+          {p.role && <span className="staff__role">{p.role}</span>}
           <h3 className="staff__name">{p.name}</h3>
           {p.degree && <p className="staff__degree">{p.degree}</p>}
           {(p.phone || p.email) && (
             <ul className="staff__contacts">
-              {p.phone && <li><a href={p.phoneHref}><Icon name="phone" size="sm" />{p.phone}</a></li>}
+              {p.phone && <li><a href={p.phoneHref || telHref(p.phone)}><Icon name="phone" size="sm" />{p.phone}</a></li>}
               {p.email && <li><a href={`mailto:${p.email}`}><Icon name="mail" size="sm" />{p.email}</a></li>}
             </ul>
           )}
-          {p.bio?.length > 0 && (
+          {bio.length > 0 && (
             <button
               type="button"
               className="staff__toggle"
@@ -347,9 +363,9 @@ function StaffCard({ p }) {
           )}
         </div>
       </div>
-      {p.bio?.length > 0 && (
+      {bio.length > 0 && (
         <div id={bodyId} className="staff__bio" hidden={!open}>
-          {p.bio.map((t) => <p key={t.slice(0, 48)}>{t}</p>)}
+          {bio.map((t, i) => <p key={i}>{t}</p>)}
         </div>
       )}
     </article>
@@ -358,28 +374,32 @@ function StaffCard({ p }) {
 
 /** Tarkibiy tuzilma: sarlavha + xodimlar + yig'iladigan asosiy vazifalar */
 function Unit({ block }) {
+  const staff = namedStaff(block);
+  const duties = filled(block.duties);
   return (
     <section className="ipage__block unit" id={block.id}>
       <BlockTitle icon={block.icon}>
         {block.title}
-        {block.staff?.length > 0 && <span className="unit__count">{block.staff.length} nafar</span>}
+        {staff.length > 0 && <span className="unit__count">{staff.length} nafar</span>}
       </BlockTitle>
 
-      <div className="staff-grid">
-        {block.staff.map((p) => <StaffCard key={p.name} p={p} />)}
-      </div>
+      {staff.length > 0 && (
+        <div className="staff-grid">
+          {staff.map((p, i) => <StaffCard key={`${i}-${p.name}`} p={p} />)}
+        </div>
+      )}
 
-      {block.duties?.length > 0 && (
+      {duties.length > 0 && (
         <details className="unit__duties">
           <summary>
             <Icon name="list" />
-            <span>{block.dutiesTitle}</span>
-            <em>{block.duties.length} ta</em>
+            <span>{block.dutiesTitle || 'Asosiy vazifalar'}</span>
+            <em>{duties.length} ta</em>
             <Icon name="chevron" size="sm" />
           </summary>
           <ul className="unit__list">
-            {block.duties.map((t) => (
-              <li key={t.slice(0, 48)}>
+            {duties.map((t, i) => (
+              <li key={i}>
                 <span className="icheck__box" aria-hidden="true">
                   <Icon name="check" />
                 </span>

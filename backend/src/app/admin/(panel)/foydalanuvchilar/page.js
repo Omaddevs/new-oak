@@ -48,7 +48,7 @@ function UserForm({ item, onClose, onSaved }) {
             {Object.entries(ROLES).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}
           </select>
         </Field>
-        <Field label={item ? 'Yangi parol' : 'Parol'} required={!item} error={errors.password} hint={item ? 'O‘zgartirmaslik uchun bo‘sh qoldiring. Kamida 8 belgi.' : 'Kamida 8 belgi'}>
+        <Field label={item ? 'Yangi parol' : 'Parol'} required={!item} error={errors.password} hint={item ? 'O‘zgartirmaslik uchun bo‘sh qoldiring. Kamida 12 belgi, harf va raqam.' : 'Kamida 12 belgi, harf va raqam'}>
           <input type="password" value={form.password} onChange={set('password')} autoComplete="new-password" />
         </Field>
         {item && (
@@ -82,6 +82,16 @@ export default function UsersPage() {
     } catch (e) { toast(e.message, 'err'); }
   };
 
+  const resetTwoFactor = async (u) => {
+    const ok = await confirm({ title: 'Ikki bosqichli tasdiqni tiklash', text: `${u.name} tizimdan chiqariladi va keyingi kirishda tasdiqni qaytadan yoqadi. Buni faqat shaxsini tekshirgandan keyin qiling: telefon yo‘qolgan bo‘lishi kerak.`, action: 'Tiklash', danger: true });
+    if (!ok) return;
+    try {
+      await api(`/users/${u.id}/two-factor`, { method: 'DELETE' });
+      toast('Tiklandi');
+      reload();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+
   return (
     <>
       <PageHead title="Foydalanuvchilar" desc="Admin panelga kirish huquqi va rollar">
@@ -105,9 +115,13 @@ export default function UsersPage() {
                         ? <span className="a-badge a-badge--good"><Icon name="done" />Faol</span>
                         : <span className="a-badge a-badge--bad"><Icon name="reject" />Bloklangan</span>}
                       {u.is_demo === 1 && <> <span className="a-badge a-badge--warn"><Icon name="alert" />Demo parol</span></>}
+                      {u.totp_enabled === 1
+                        ? <> <span className="a-badge a-badge--good"><Icon name="lock" />2FA</span></>
+                        : <> <span className="a-badge a-badge--muted"><Icon name="lock" />2FA yo‘q</span></>}
                     </td>
                     <td className="a-hide-sm a-table__nowrap">{fmtDateTime(u.last_login_at)}</td>
                     <td className="a-table__actions">
+                      {u.totp_enabled === 1 && u.id !== me.id && <button type="button" className="a-iconbtn" onClick={() => resetTwoFactor(u)} aria-label="Ikki bosqichli tasdiqni tiklash" title="Ikki bosqichli tasdiqni tiklash"><Icon name="restore" /></button>}
                       <button type="button" className="a-iconbtn" onClick={() => setEditing(u)} aria-label="Tahrirlash"><Icon name="edit" /></button>
                       {u.id !== me.id && <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => remove(u)} aria-label="O‘chirish"><Icon name="trash" /></button>}
                     </td>

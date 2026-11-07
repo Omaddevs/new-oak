@@ -1,15 +1,14 @@
-// oak.uz dagi fayllarning (PDF, rasm, hujjat) saytdagi nusxasi: birinchi so'rovda oak.uz dan olinib
-// diskka yoziladi, keyin diskdan beriladi. Shunda oak.uz ishlamasa ham fayllar ochiladi.
+// Eski saytdan ko'chirilgan fayllar (PDF, rasm, hujjat). Sayt ularni faqat diskdan beradi;
+// diskka `npm run mirror` yozadi (lib/oak-source.js), o'chirish — admin paneldan.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { STORAGE_DIR } from './db.js';
+import { getDb, STORAGE_DIR } from './db.js';
+import { markDeleted } from './archive.js';
 
-const OAK = 'https://oak.uz';
 const DIR = path.join(STORAGE_DIR, 'oak-files');
 const ROOTS = new Set(['userfiles', 'images']);
-const MAX_SIZE = 200 * 1024 * 1024;
-const TIMEOUT = 120000;
+export const OAK_MAX_SIZE = 200 * 1024 * 1024;
 
 // Faqat shu turlar: HTML va SVG bu yerdan berilmaydi (sayt nomidan skript ishlamasligi uchun)
 const TYPES = {
@@ -44,43 +43,18 @@ export function resolveOakFile(parts) {
   return type ? { rel: parts.join('/'), type } : null;
 }
 
-const fileOf = (rel) => path.join(DIR, createHash('sha256').update(rel).digest('hex') + path.extname(rel).toLowerCase());
+export const oakFilePath = (rel) => path.join(DIR, createHash('sha256').update(rel).digest('hex') + path.extname(rel).toLowerCase());
 
-const pending = new Map();
+export const hasOakFile = (rel) => fs.access(oakFilePath(rel)).then(() => true, () => false);
 
-async function download(rel, file) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
-  try {
-    const url = `${OAK}/${rel.split('/').map(encodeURIComponent).join('/')}`;
-    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; oak-site)' } });
-    if (res.status === 404) return false;
-    if (!res.ok) throw new Error(`oak.uz ${res.status}`);
-    // oak.uz yo'q fayl o'rniga HTML sahifa qaytarishi mumkin
-    if ((res.headers.get('content-type') ?? '').includes('text/html')) return false;
-    if (Number(res.headers.get('content-length')) > MAX_SIZE) return false;
-    const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length > MAX_SIZE) return false;
-    await fs.mkdir(DIR, { recursive: true });
-    // Avval vaqtinchalik faylga: yarim yozilgan fayl hech qachon berilmaydi
-    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
-    await fs.writeFile(tmp, bytes);
-    await fs.rename(tmp, file);
-    return true;
-  } finally {
-    clearTimeout(timer);
-  }
+export function registerOakFile(rel, size, type) {
+  getDb().prepare(`INSERT INTO oak_files (rel, size, type) VALUES (?, ?, ?)
+    ON CONFLICT(rel) DO UPDATE SET size = excluded.size, type = excluded.type`).run(rel, size, type);
 }
 
-/** Faylni diskda tayyorlaydi. Natija: fayl yo'li; oak.uz da yo'q bo'lsa — null. Tarmoq xatosida throw */
-export async function ensureOakFile(rel) {
-  const file = fileOf(rel);
-  try {
-    await fs.access(file);
-    return file;
-  } catch { /* hali yuklanmagan */ }
-  if (!pending.has(rel)) {
-    pending.set(rel, download(rel, file).finally(() => pending.delete(rel)));
-  }
-  return (await pending.get(rel)) ? file : null;
+/** Admin o'chirgan fayl: diskdan o'chadi va qayta ko'chirilmaydi */
+export async function deleteOakFile(rel) {
+  markDeleted('oak_file', rel);
+  getDb().prepare('DELETE FROM oak_files WHERE rel = ?').run(rel);
+  await fs.rm(oakFilePath(rel), { force: true });
 }

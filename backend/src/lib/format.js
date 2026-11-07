@@ -17,6 +17,9 @@ export const fmtDateTime = (v) => {
   return `${parts.day}.${parts.month}.${parts.year} ${parts.hour}:${parts.minute}`;
 };
 
+/** Yangiliklar ro'yxatining oxirgi filtrlari: muharrirdan shu holatga qaytiladi (sessionStorage) */
+export const NEWS_LIST_KEY = 'oak-news-list';
+
 export const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 /** Saytning public/ dagi rasmi admin panelda /site-assets orqali ko'rinadi */
@@ -26,4 +29,9 @@ export const assetUrl = (src) => {
   return src.startsWith('/') ? `/site-assets${src}` : src;
 };
 
-export const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const LATIN = { ʻ: '', ʼ: '', '‘': '', '’': '', "'": '', а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h' };
+
+/** "Kadrlar bo‘limi" -> "kadrlar-bolimi" */
+export const slugify = (s) => s.toLowerCase().replace(/./g, (c) => LATIN[c] ?? c).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+
+export const todayIso =() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);

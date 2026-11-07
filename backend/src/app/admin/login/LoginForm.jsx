@@ -3,20 +3,20 @@
 import { useState } from 'react';
 import { Icon, api } from '@/components/ui';
 
-const DEMO = { phone: '+999 877353636', password: '123456' };
-
 /** Tashqi saytga yo'naltirib yubormaslik uchun: faqat /admin ichidagi manzil */
 const safeNext = () => {
   const next = new URLSearchParams(window.location.search).get('next');
   return next && /^\/admin(\/|$)/.test(next) ? next : '/admin';
 };
 
-export default function LoginForm({ showDemo }) {
+export default function LoginForm({ demo }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState('');
 
   const submit = async (e) => {
     e.preventDefault();
@@ -24,10 +24,13 @@ export default function LoginForm({ showDemo }) {
     setBusy(true);
     setError('');
     try {
-      await api('/auth/login', { method: 'POST', body: { phone, password } });
+      await api('/auth/login', { method: 'POST', body: { phone, password, code: needCode ? code : undefined } });
       window.location.href = safeNext();
     } catch (err) {
-      setError(err.message);
+      if (err.fields?.code) setNeedCode(true);
+      // Birinchi bosqich o'tdi: bu xato emas, keyingi maydonga taklif
+      setError(err.fields?.code && !needCode ? '' : err.message);
+      setCode('');
       setBusy(false);
     }
   };
@@ -70,15 +73,26 @@ export default function LoginForm({ showDemo }) {
             </div>
           </div>
 
+          {needCode && (
+            <div className="a-field">
+              <label htmlFor="code">Tasdiq kodi</label>
+              <div className="a-inputic">
+                <Icon name="shield" />
+                <input id="code" autoComplete="one-time-code" required autoFocus value={code} onChange={(e) => setCode(e.target.value)} placeholder="Ilovadagi 6 xonali kod" />
+              </div>
+              <small>Telefon yo‘q bo‘lsa, zaxira kodni kiriting</small>
+            </div>
+          )}
+
           <button type="submit" className="a-btn a-btn--block" disabled={busy}>
             {busy && <Icon name="spin" spin />}{busy ? 'Tekshirilmoqda…' : 'Kirish'}
           </button>
 
-          {showDemo && (
-            <button type="button" className="a-login__demo" onClick={() => { setPhone(DEMO.phone); setPassword(DEMO.password); setError(''); }}>
+          {demo && (
+            <button type="button" className="a-login__demo" onClick={() => { setPhone(demo.phone); setPassword(demo.password); setError(''); }}>
               <span><Icon name="info" /> Demo uchun kirish ma’lumotlari</span>
-              <b>{DEMO.phone}</b>
-              <b>Parol: {DEMO.password}</b>
+              <b>{demo.phone}</b>
+              <b>Parol: {demo.password}</b>
               <small>Bosing — maydonlar to‘ldiriladi</small>
             </button>
           )}

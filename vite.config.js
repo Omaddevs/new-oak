@@ -10,7 +10,8 @@ export default defineConfig(({ mode }) => {
   const proxy = Object.fromEntries(BACKEND_PATHS.map((p) => [p, { target, xfwd: true, ws: p === '/_next' }]));
   return {
     plugins: [react()],
-    build: { target: 'es2022' }, // main.jsx da top-level await
+    // target: main.jsx da top-level await. Inline yo'q: CSP data: shriftni to'sadi, ў қ ғ ҳ harflari yo'qolardi
+    build: { target: 'es2022', assetsInlineLimit: 0 },
     server: { proxy },
     preview: { proxy },
   };

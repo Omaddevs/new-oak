@@ -1,14 +1,17 @@
 // Ovozli o'qish: Microsoft Edge "Read Aloud" neyron ovozlari (msedge-tts) — bepul, kalit talab qilmaydi.
-// Brauzer bu xizmatga to'g'ridan-to'g'ri ulana olmaydi, shuning uchun so'rov server orqali o'tadi.
+// Brauzer bu xizmatga to'g'ridan-to'g'ri ulana olmaydi, shuning uchun so'rov server orqali o'tadi: tashrifchi IP manzili ketmaydi,
+// lekin matn Microsoft serveriga yuboriladi. Bu rasmiy API emas. TTS_ENABLED=0 — o'chiradi, sayt brauzer ovozidan foydalanadi.
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+import { createAudioGate } from './tts-gate';
 
 export const VOICES = {
   uz: { female: 'uz-UZ-MadinaNeural', male: 'uz-UZ-SardorNeural' },
   ru: { female: 'ru-RU-SvetlanaNeural', male: 'ru-RU-DmitryNeural' },
   en: { female: 'en-US-JennyNeural', male: 'en-US-GuyNeural' },
 };
-export const MAX_TEXT = 600;
-const CACHE_SIZE = 400;
+export const MAX_TEXT = 300; // Sayt matnni 180 belgilik bo'laklarga bo'ladi
+const CACHE_BYTES = 64 * 1024 * 1024;
+const MAX_ACTIVE = 8;
 const TIMEOUT = 15000;
 
 // O'zbekcha ovoz faqat lotin yozuvini o'qiydi — kirill matni lotinga o'giriladi
@@ -37,8 +40,6 @@ export function cyrToLatin(text) {
 
 const escapeXml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const cache = (globalThis.__oakTtsCache ??= new Map()); // kalit → Promise<Buffer>
-
 async function synthesize(text, voice) {
   const tts = new MsEdgeTTS();
   let timer;
@@ -64,18 +65,16 @@ async function synthesize(text, voice) {
   }
 }
 
-export function getAudio(text, lang, gender) {
-  const voice = VOICES[lang][gender];
-  const key = `${voice}|${text}`;
-  if (cache.has(key)) {
-    const hit = cache.get(key);
-    cache.delete(key); // LRU: oxirgi ishlatilgan oxiriga o'tadi
-    cache.set(key, hit);
-    return hit;
-  }
-  const job = synthesize(text, voice);
-  cache.set(key, job);
-  job.catch(() => cache.delete(key));
-  if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value);
-  return job;
-}
+const gate = (globalThis.__oakTtsGate ??= createAudioGate({
+  maxBytes: CACHE_BYTES,
+  maxActive: MAX_ACTIVE,
+  make: (key) => {
+    const at = key.indexOf('|');
+    return synthesize(key.slice(at + 1), key.slice(0, at));
+  },
+}));
+
+const keyOf = (text, lang, gender) => `${VOICES[lang][gender]}|${text}`;
+export const hasAudio = (text, lang, gender) => gate.has(keyOf(text, lang, gender));
+export const getAudio = (text, lang, gender) => gate.get(keyOf(text, lang, gender));
+export const ttsEnabled = () => process.env.TTS_ENABLED !== '0';

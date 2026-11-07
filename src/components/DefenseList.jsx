@@ -2,9 +2,6 @@ import { useEffect, useId, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Icon from './Icon';
 
-/** Qidiruv uchun: kichik harf + turli apostroflarni bittaga keltirish */
-const norm = (s) => s.toLowerCase().replace(/[‘’ʻʼ`´']/g, '\'').replace(/\s+/g, ' ');
-
 /** Maydon nomiga qarab qisqa sarlavha va ikonka (oak.uz da nomlar e'londan e'longa biroz farq qiladi) */
 const KINDS = [
   { re: /мавзуси,|ихтисослик шифри/i, key: 'topic' },
@@ -125,54 +122,66 @@ function DefenseCard({ item }) {
             {open ? 'Qisqartirish' : 'Barcha ma’lumotlar'} <Icon name="chevron" size="sm" />
           </button>
         )}
-        {/^\d+$/.test(item.id) ? (
-          <Link to={`/himoya-elonlari/${item.id}`} state={{ from: pathname + search }} className="idoc__btn idoc__btn--ghost">
-            To‘liq o‘qish <Icon name="chevronR" size="sm" />
-          </Link>
-        ) : (
-          <a href={item.href} target="_blank" rel="noopener noreferrer" className="idoc__btn idoc__btn--ghost">
-            <Icon name="external" size="sm" />oak.uz da ochish
-          </a>
-        )}
+        <Link to={`/himoya-elonlari/${item.id}`} state={{ from: pathname + search }} className="idoc__btn idoc__btn--ghost">
+          To‘liq o‘qish <Icon name="chevronR" size="sm" />
+        </Link>
       </footer>
     </article>
   );
 }
 
-/** Himoya e'lonlari ro'yxati: oak.uz/page/{list} dan jonli (/api/elonlar), sahifalash URL'da (?sahifa=N) */
+/** Himoya e'lonlari (/api/elonlar). Qidiruv butun arxivda, holat URL'da: ?q=&daraja=&sahifa= */
 export default function DefenseList({ block }) {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('sahifa')) || 1);
+  const applied = params.get('q') ?? '';
+  const degree = ['PhD', 'DSc'].includes(params.get('daraja')) ? params.get('daraja') : '';
   const [state, setState] = useState({ status: 'loading', data: null });
-  const [query, setQuery] = useState('');
-  const [degree, setDegree] = useState('');
+  const [query, setQuery] = useState(applied);
   const [retry, setRetry] = useState(0);
+
+  // Orqaga tugmasi bosilganda maydon URL bilan bir xil bo'lsin
+  useEffect(() => { setQuery(applied); }, [applied]);
+
+  /** Yangi qidiruv yoki filtr birinchi sahifadan boshlanadi */
+  const update = (changes, options) => {
+    const next = new URLSearchParams(params);
+    next.delete('sahifa');
+    Object.entries(changes).forEach(([k, v]) => { if (v) next.set(k, v); else next.delete(k); });
+    setParams(next, options);
+  };
+
+  // Yozish tugagach qidiradi: har bir harfga so'rov ketmasin
+  useEffect(() => {
+    if (query.trim() === applied) return undefined;
+    const timer = setTimeout(() => update({ q: query.trim() }, { replace: true }), 400);
+    return () => clearTimeout(timer);
+  }, [query, applied]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const ctrl = new AbortController();
     setState((s) => ({ status: 'loading', data: s.data }));
-    fetch(`/api/elonlar?list=${block.list}&page=${page}`, { signal: ctrl.signal })
+    const qs = new URLSearchParams({ list: block.list, page });
+    if (applied) qs.set('q', applied);
+    if (degree) qs.set('degree', degree);
+    fetch(`/api/elonlar?${qs}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data) => setState({ status: 'ok', data }))
       .catch((e) => { if (e.name !== 'AbortError') setState({ status: 'error', data: null }); });
     return () => ctrl.abort();
-  }, [block.list, page, retry]);
+  }, [block.list, page, applied, degree, retry]);
 
   const goto = (n) => {
     const next = new URLSearchParams(params);
     if (n > 1) next.set('sahifa', String(n)); else next.delete('sahifa');
     setParams(next);
-    setQuery('');
-    setDegree('');
     document.querySelector('.dlist')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const items = state.data?.items ?? [];
+  const shown = state.data?.items ?? [];
   const last = state.data?.lastPage ?? page;
-  const q = norm(query.trim());
-  const shown = items.filter((it) => (!degree || it.degree === degree)
-    && (!q || norm(`${it.title} ${it.fields.map((f) => f.value).join(' ')}`).includes(q)));
-  const count = (d) => items.filter((it) => it.degree === d).length;
+  const current = state.data?.page ?? page;
+  const counts = state.data?.counts ?? { all: 0, PhD: 0, DSc: 0 };
 
   return (
     <section className="dlist" aria-label={block.title} aria-busy={state.status === 'loading'}>
@@ -183,13 +192,13 @@ export default function DefenseList({ block }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ushbu sahifadan izlash: F.I.Sh., mavzu, shifr, kengash…"
-            aria-label="Ushbu sahifadagi e’lonlardan izlash"
+            placeholder="Butun arxivdan izlash: F.I.Sh., mavzu, shifr, kengash…"
+            aria-label="Barcha e’lonlardan izlash"
           />
         </label>
         <div className="ifaq__chips" role="group" aria-label="Ilmiy daraja">
-          <button type="button" className={`ifaq__chip${degree ? '' : ' is-active'}`} aria-pressed={!degree} onClick={() => setDegree('')}>
-            Barchasi <em>{items.length}</em>
+          <button type="button" className={`ifaq__chip${degree ? '' : ' is-active'}`} aria-pressed={!degree} onClick={() => update({ daraja: '' })}>
+            Barchasi <em>{counts.all}</em>
           </button>
           {['PhD', 'DSc'].map((d) => (
             <button
@@ -197,9 +206,9 @@ export default function DefenseList({ block }) {
               type="button"
               className={`ifaq__chip${degree === d ? ' is-active' : ''}`}
               aria-pressed={degree === d}
-              onClick={() => setDegree(degree === d ? '' : d)}
+              onClick={() => update({ daraja: degree === d ? '' : d })}
             >
-              <Icon name={d === 'DSc' ? 'award' : 'cap'} size="sm" />{d === 'DSc' ? 'Fan doktori (DSc)' : 'Falsafa doktori (PhD)'} <em>{count(d)}</em>
+              <Icon name={d === 'DSc' ? 'award' : 'cap'} size="sm" />{d === 'DSc' ? 'Fan doktori (DSc)' : 'Falsafa doktori (PhD)'} <em>{counts[d]}</em>
             </button>
           ))}
         </div>
@@ -207,11 +216,8 @@ export default function DefenseList({ block }) {
 
       <div className="nresult" role="status">
         <span>
-          {state.data ? <>Sahifa <b>{page}</b> / {last} · ko‘rsatilmoqda: <b>{shown.length}</b> ta e’lon</> : 'Yuklanmoqda…'}
+          {state.data ? <>Topildi: <b>{state.data.total}</b> ta e’lon · sahifa <b>{current}</b> / {last}</> : 'Yuklanmoqda…'}
         </span>
-        <a href={`${block.source}${page > 1 ? `?page=${page}` : ''}`} target="_blank" rel="noopener noreferrer">
-          Manba: oak.uz <Icon name="external" size="sm" />
-        </a>
       </div>
 
       {state.status === 'error' && (
@@ -220,9 +226,6 @@ export default function DefenseList({ block }) {
           <p>E’lonlarni yuklab bo‘lmadi. Internet aloqasini tekshiring yoki birozdan so‘ng qayta urinib ko‘ring.</p>
           <span className="dlist__err">
             <button type="button" className="idoc__btn" onClick={() => setRetry((n) => n + 1)}>Qayta urinish</button>
-            <a href={block.source} target="_blank" rel="noopener noreferrer" className="idoc__btn idoc__btn--ghost">
-              <Icon name="external" size="sm" />oak.uz da ko‘rish
-            </a>
           </span>
         </div>
       )}
@@ -240,11 +243,11 @@ export default function DefenseList({ block }) {
       ) : (
         <div className="nempty">
           <Icon name="search" />
-          <p>Bu sahifada mos e’lon topilmadi. Boshqa so‘z bilan izlang yoki keyingi sahifalarni ko‘ring.</p>
+          <p>Mos e’lon topilmadi. Boshqa so‘z bilan izlab ko‘ring: kamida 2 ta belgi kiriting.</p>
         </div>
       ))}
 
-      {state.data && <Pager page={page} last={last} onChange={goto} />}
+      {state.data && <Pager page={current} last={last} onChange={goto} />}
     </section>
   );
 }

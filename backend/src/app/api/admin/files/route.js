@@ -25,7 +25,9 @@ export const GET = adminRoute('files', async ({ req }) => {
 });
 
 export const POST = adminRoute('files', async ({ req, user }) => {
+  // Hajmsiz (chunked) so'rov formData() da cheksiz o'qilardi: brauzer hajmni doim bildiradi
   const declared = Number(req.headers.get('content-length') || 0);
+  if (!declared) fail(411, 'So‘rov hajmi ko‘rsatilmagan');
   if (declared > MAX_UPLOAD + 1024 * 1024) fail(413, 'Fayl hajmi 50 MB dan oshmasligi kerak');
 
   const form = await req.formData();

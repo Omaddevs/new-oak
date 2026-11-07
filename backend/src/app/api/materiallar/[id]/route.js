@@ -1,18 +1,14 @@
 import { NextResponse } from 'next/server';
-import { loadMaterial } from '@/lib/oak-page';
+import { materialDetail } from '@/lib/archive';
+import { readLimit } from '@/lib/http';
 
-const noStore = { 'Cache-Control': 'no-store' };
-
-/** GET /api/materiallar/9049 — oak.uz dagi material to'liq matni (tuzilgan bloklar) */
-export async function GET(_req, { params }) {
+/** GET /api/materiallar/9049 — material to'liq matni (tuzilgan bloklar) */
+export async function GET(req, { params }) {
+  const over = readLimit(req, 'oak');
+  if (over) return over;
   const { id } = await params;
-  if (!/^\d{1,7}$/.test(id)) return NextResponse.json({ error: 'Material topilmadi' }, { status: 404, headers: noStore });
-  try {
-    const item = await loadMaterial(id);
-    return item
-      ? NextResponse.json(item, { headers: { 'Cache-Control': 'public, max-age=300' } })
-      : NextResponse.json({ error: 'Material topilmadi' }, { status: 404, headers: noStore });
-  } catch (e) {
-    return NextResponse.json({ error: 'oak.uz bilan bog‘lanib bo‘lmadi', detail: String(e.message || e) }, { status: 502, headers: noStore });
-  }
+  const item = /^\d{1,7}$/.test(id) ? materialDetail(Number(id)) : null;
+  return item
+    ? NextResponse.json(item, { headers: { 'Cache-Control': 'public, max-age=60' } })
+    : NextResponse.json({ error: 'Material topilmadi' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 }

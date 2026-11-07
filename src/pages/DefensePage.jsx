@@ -6,6 +6,7 @@ import PageAside from '../components/PageAside';
 import { kindOf } from '../components/DefenseList';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { localHref } from '../lib/oakLinks';
 import { useTrackView } from '../lib/trackView';
 
 const SECTION = 'Himoya e’lonlari';
@@ -69,11 +70,22 @@ function Article({ item }) {
           </div>
         </section>
       ))}
+
+      {item.attachments?.length > 0 && (
+        <section className="ipage__block">
+          <Heading icon="file">Ilovalar</Heading>
+          <div className="ipage__text">
+            {item.attachments.map((a) => (a.kind === 'image'
+              ? <p key={a.url}><img src={localHref(a.url)} alt="" loading="lazy" /></p>
+              : <p key={a.url}><a href={localHref(a.url)} target="_blank" rel="noopener noreferrer">{a.label}</a></p>))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
 
-/** /himoya-elonlari/:id — bitta himoya e'loni: oak.uz dan jonli (/api/elonlar/:id) */
+/** /himoya-elonlari/:id — bitta himoya e'loni (/api/elonlar/:id) */
 export default function DefensePage() {
   const { id } = useParams();
   const { state: nav } = useLocation();
@@ -122,9 +134,6 @@ export default function DefensePage() {
                 <p>E’lonni yuklab bo‘lmadi. Internet aloqasini tekshiring yoki birozdan so‘ng qayta urinib ko‘ring.</p>
                 <span className="dlist__err">
                   <button type="button" className="idoc__btn" onClick={() => setRetry((n) => n + 1)}>Qayta urinish</button>
-                  <a href={`https://oak.uz/pages/${id}`} target="_blank" rel="noopener noreferrer" className="idoc__btn idoc__btn--ghost">
-                    <Icon name="external" size="sm" />oak.uz da ko‘rish
-                  </a>
                 </span>
               </div>
             )}
@@ -135,11 +144,6 @@ export default function DefensePage() {
               <Link to={backHref} className="delon__back">
                 <Icon name="chevronR" size="sm" className="flip" /> Barcha e’lonlar
               </Link>
-              {status === 'ok' && (
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className="delon__source">
-                  Manba: oak.uz <Icon name="external" size="sm" />
-                </a>
-              )}
             </footer>
           </article>
 

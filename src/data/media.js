@@ -41,5 +41,7 @@ export const ALBUMS = buildAlbums();
 export const youtubeId = (v) => {
   if (!v) return null;
   const m = String(v).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
-  return m ? m[1] : v;
+  if (m) return m[1];
+  // Iframe manziliga tushadi: faqat haqiqiy video identifikatori o'tadi
+  return /^[\w-]{11}$/.test(String(v)) ? String(v) : null;
 };

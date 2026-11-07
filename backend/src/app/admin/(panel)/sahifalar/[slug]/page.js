@@ -29,16 +29,18 @@ const TEMPLATES = {
   reqs: { type: 'reqs', icon: 'clipboard', title: 'Talablar', items: [{ icon: 'check', label: '', value: '' }] },
   apply: { type: 'apply', icon: 'send', title: 'Bosqichlar', steps: [{ icon: 'send', title: '', text: '' }] },
   faq: { type: 'faq', title: 'Savol-javoblar', topics: [], items: [{ q: '', a: [''] }] },
-  press: { type: 'press', list: 18, title: 'Matbuot', source: 'https://oak.uz/page/18', searchLabel: 'Izlash' },
-  defense: { type: 'defense', list: 8, title: 'Himoya e’lonlari', source: 'https://oak.uz/page/8' },
+  press: { type: 'press', list: 18, title: 'Matbuot', searchLabel: 'Izlash' },
+  defense: { type: 'defense', list: 8, title: 'Himoya e’lonlari' },
   corruption: { type: 'corruption', icon: 'alert', title: 'Onlayn murojaat yuborish' },
+  unit: { type: 'unit', id: '', icon: 'users', title: 'Yangi bo‘linma', staff: [], dutiesTitle: 'Asosiy vazifalar', duties: [] },
+  unitnav: { type: 'unitnav', title: 'Tuzilmalar', items: [] },
 };
 
 /** Blok sarlavhasi: qisqa nom */
 const blockName = (b) => b.title || b.head || b.text || '(sarlavhasiz)';
 
-function Block({ block, i, n, onChange, onMove, onRemove }) {
-  const [open, setOpen] = useState(false);
+function Block({ block, i, n, onChange, onMove, onRemove, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <article className="a-block">
       <header className="a-block__head">
@@ -102,6 +104,7 @@ export default function PageEditor({ params }) {
   const [mode, setMode] = useState('form');
   const [jsonOk, setJsonOk] = useState(true);
   const [addType, setAddType] = useState('docs');
+  const [added, setAdded] = useState(-1);
   const [history, setHistory] = useState(false);
   useDirtyGuard(dirty);
 
@@ -175,7 +178,18 @@ export default function PageEditor({ params }) {
     const ok = await confirm({ title: 'Blokni o‘chirish', text: `“${blockName(blocks[i])}” bloki olib tashlanadi. Saqlashdan oldin bekor qilish uchun sahifani yangilang.`, action: 'O‘chirish', danger: true });
     if (ok) setBlocks(blocks.filter((_, k) => k !== i));
   };
-  const addBlock = () => setBlocks([...blocks, structuredClone(TEMPLATES[addType])]);
+  const addBlock = () => {
+    const block = structuredClone(TEMPLATES[addType]);
+    // Bo'linma havolasi (#id) uchun band bo'lmagan identifikator
+    if (addType === 'unit') {
+      const used = new Set(blocks.map((b) => b.id));
+      let k = 1;
+      while (used.has(`bolim-${k}`)) k += 1;
+      block.id = `bolim-${k}`;
+    }
+    setAdded(blocks.length);
+    setBlocks([...blocks, block]);
+  };
 
   return (
     <form onSubmit={save} noValidate>
@@ -214,6 +228,7 @@ export default function PageEditor({ params }) {
                       block={b}
                       i={i}
                       n={blocks.length}
+                      defaultOpen={i === added}
                       onChange={(v) => setBlocks(blocks.map((x, k) => (k === i ? v : x)))}
                       onMove={moveBlock}
                       onRemove={removeBlock}

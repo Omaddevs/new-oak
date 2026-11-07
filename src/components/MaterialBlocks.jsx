@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import ConsentFrame from './ConsentFrame';
 import Lightbox from './Lightbox';
 import RichText from './RichText';
 
@@ -88,7 +89,7 @@ function Block({ block, title }) {
     case 'table': return <Table block={block} />;
     case 'embed':
       return (
-        <iframe className="mdoc__embed" src={block.src} title={title} height={block.height} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" />
+        <ConsentFrame className="mdoc__embed" src={block.src} label={title} height={block.height} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" />
       );
     default: return null;
   }
