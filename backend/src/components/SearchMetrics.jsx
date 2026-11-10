@@ -8,10 +8,10 @@ const fmtPct = (v) => `${(v * 100).toFixed(1).replace('.', ',')}%`;
 const fmtPos = (v) => v.toFixed(1).replace('.', ',');
 
 const METRICS = [
-  { id: 'clicks', label: 'Bosishlar', tone: 'blue', format: fmt },
-  { id: 'impressions', label: 'Ko‘rsatilishlar', tone: 'violet', format: fmt },
-  { id: 'ctr', label: 'CTR (bosish ulushi)', tone: 'green', format: fmtPct },
-  { id: 'position', label: 'O‘rtacha o‘rin', tone: 'pink', format: fmtPos, invert: true },
+  { id: 'clicks', label: 'Bosişlar', tone: 'blue', format: fmt },
+  { id: 'impressions', label: 'Körsatilişlar', tone: 'violet', format: fmt },
+  { id: 'ctr', label: 'CTR (bosiş uluşi)', tone: 'green', format: fmtPct },
+  { id: 'position', label: 'Örtaça örin', tone: 'pink', format: fmtPos, invert: true },
 ];
 
 const W = 1100;
@@ -97,7 +97,7 @@ export default function SearchMetrics({ daily, totals, previous, initial, prevLa
   const metric = METRICS.find((m) => m.id === metricId);
   return (
     <>
-      <div className="s-kpis" role="group" aria-label="Grafikdagi ko‘rsatkich">
+      <div className="s-kpis" role="group" aria-label="Grafikdagi körsatkiç">
         {METRICS.map((m) => (
           <button key={m.id} type="button" className={`s-kpi s-kpi--link${m.id === metricId ? ' is-active' : ''}`} aria-pressed={m.id === metricId} onClick={() => setMetricId(m.id)}>
             <span className="s-kpi__label"><i className={`t-${m.tone}`} />{m.label}</span>
@@ -109,7 +109,7 @@ export default function SearchMetrics({ daily, totals, previous, initial, prevLa
       <div className="s-panel">
         {daily.length > 0
           ? <Chart daily={daily} metric={metric} />
-          : <p className="f-empty">Bu davrda Google ma’lumoti yo‘q</p>}
+          : <p className="f-empty">Bu davrda Google ma’lumoti yöq</p>}
       </div>
     </>
   );

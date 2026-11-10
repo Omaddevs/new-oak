@@ -6,19 +6,17 @@ import PageAside from '../components/PageAside';
 import SmartLink from '../components/SmartLink';
 import RichText from '../components/RichText';
 import Lightbox from '../components/Lightbox';
+import LangNotice from '../components/LangNotice';
 import MaterialBlocks, { useMaterial, withoutFirstImage } from '../components/MaterialBlocks';
 import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { LikeButton, formatCount } from '../components/NewsStats';
 import { useNewsEngagement } from '../lib/newsEngagement';
 import { getNews } from '../data/news';
+import { formatDate, localizeText, t } from '../i18n';
 
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
-/** "31.10.2026" -> "31 oktyabr, 2026" */
-export const formatDate = (d) => {
-  const [day, month, year] = d.split('.');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]}, ${year}`;
-};
+export { formatDate };
+const SECTION = localizeText('Axborot xizmati');
 
 export function ShareButton({ title }) {
   const [copied, setCopied] = useState(false);
@@ -36,7 +34,7 @@ export function ShareButton({ title }) {
   };
   return (
     <button type="button" className="ndetail__share" onClick={share}>
-      <Icon name="share" />{copied ? 'Nusxalandi' : 'Ulashish'}
+      <Icon name="share" />{copied ? t('news.copied') : t('news.share')}
     </button>
   );
 }
@@ -82,15 +80,15 @@ function Gallery({ images, title }) {
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <section className={`ngallery${isCarousel ? ' ngallery--carousel' : ''}`} aria-label="Fotogalereya">
+    <section className={`ngallery${isCarousel ? ' ngallery--carousel' : ''}`} aria-label={t('news.gallery')}>
       <div className="ngallery__head">
-        <h2>Fotogalereya <span>{images.length}</span></h2>
+        <h2>{t('news.gallery')} <span>{images.length}</span></h2>
         {isCarousel && (
           <div className="ngallery__arrows">
-            <button type="button" onClick={() => scrollBy(-1)} disabled={state.atStart} aria-label="Oldingi">
+            <button type="button" onClick={() => scrollBy(-1)} disabled={state.atStart} aria-label={t('prev')}>
               <Icon name="chevronR" className="flip" />
             </button>
-            <button type="button" onClick={() => scrollBy(1)} disabled={state.atEnd} aria-label="Keyingi">
+            <button type="button" onClick={() => scrollBy(1)} disabled={state.atEnd} aria-label={t('next')}>
               <Icon name="chevronR" />
             </button>
           </div>
@@ -103,7 +101,7 @@ function Gallery({ images, title }) {
         onScroll={isCarousel ? measure : undefined}
       >
         {images.map((src, i) => (
-          <button type="button" key={src + i} className="ngallery__item" onClick={() => setOpen(i)} aria-label={`${i + 1}-rasmni kattalashtirish`}>
+          <button type="button" key={src + i} className="ngallery__item" onClick={() => setOpen(i)} aria-label={t('news.zoom', { n: i + 1 })}>
             <img src={src} alt={`${title} — ${i + 1}`} loading="lazy" draggable="false" />
           </button>
         ))}
@@ -117,7 +115,7 @@ function Gallery({ images, title }) {
               key={i}
               className={i === Math.min(state.page, state.pages - 1) ? 'is-active' : ''}
               onClick={() => goTo(i)}
-              aria-label={`${i + 1}-slayd`}
+              aria-label={t('news.slide', { n: i + 1 })}
             />
           ))}
         </div>
@@ -132,11 +130,13 @@ export default function NewsDetailPage() {
   const { id } = useParams();
   const item = getNews(id);
   const material = useMaterial(id, Boolean(item) && !item.body?.length && /oak\.uz\/+pages\/\d+/.test(item.href ?? ''));
-  useDocumentTitle(item?.title || 'Yangilik');
+  useDocumentTitle(item?.title || t('type.news'));
   const engagement = useNewsEngagement(id, item);
   if (!item) return <NotFoundPage />;
 
-  const section = item.type === 'elon' ? { title: 'E’lonlar', href: '/yangiliklar?tur=elon' } : { title: 'Yangiliklar', href: '/yangiliklar' };
+  const section = item.type === 'elon'
+    ? { title: t('list.elon'), href: '/yangiliklar?tur=elon', back: t('news.backAllElon') }
+    : { title: t('list.news'), href: '/yangiliklar', back: t('news.backAll') };
   const hasBody = item.body?.length > 0;
   const body = hasBody ? item.body : [item.excerpt];
   const images = (item.images || []).filter((src) => src && src !== item.image);
@@ -154,7 +154,7 @@ export default function NewsDetailPage() {
 
   return (
     <>
-      <PageBanner title={section.title} crumbs={[{ title: 'Axborot xizmati' }, section]} />
+      <PageBanner title={section.title} crumbs={[{ title: SECTION }, { title: section.title, href: section.href }]} />
 
       <section className="npage">
         <div className="container container--narrow npage__grid">
@@ -163,7 +163,7 @@ export default function NewsDetailPage() {
               <div className="ndetail__meta">
                 <span><Icon name="calendar" />{formatDate(item.date)}</span>
                 {engagement.views != null && (
-                  <span title={`Ko‘rishlar: ${engagement.views}`}><Icon name="eye" />{formatCount(engagement.views)}</span>
+                  <span title={t('news.views', { n: engagement.views })}><Icon name="eye" />{formatCount(engagement.views)}</span>
                 )}
               </div>
               <div className="ndetail__actions">
@@ -173,6 +173,7 @@ export default function NewsDetailPage() {
             </div>
 
             <h1 className="ndetail__title">{item.title}</h1>
+            <LangNotice />
 
             <figure className="ndetail__hero">
               {item.image ? (
@@ -197,17 +198,17 @@ export default function NewsDetailPage() {
 
             {canLike && (
               <div className="nreact">
-                <p>Bu yangilik sizga yoqdimi?</p>
-                <LikeButton {...likeProps} label="Yoqdi" />
+                <p>{t('news.likeQ')}</p>
+                <LikeButton {...likeProps} label={t('news.like')} />
               </div>
             )}
 
             <SmartLink href={section.href} className="ndetail__back">
-              <Icon name="chevronR" size="sm" className="flip" /> Barcha {section.title.toLowerCase()}
+              <Icon name="chevronR" size="sm" className="flip" /> {section.back}
             </SmartLink>
           </article>
 
-          <PageAside section="Axborot xizmati" activeHref={section.href} />
+          <PageAside section={SECTION} activeHref={section.href} />
         </div>
       </section>
     </>

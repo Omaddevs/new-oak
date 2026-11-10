@@ -59,7 +59,7 @@ function adoptSnapshots() {
     }
   }
   db.prepare("DELETE FROM oak_snapshots WHERE key LIKE 'material:%' OR key LIKE 'open-data:%'").run();
-  if (rows.length) say(`Eski nusxalar bazaga o'tkazildi: ${rows.length}`);
+  if (rows.length) say(`Eski nusxalar bazaga ötkazildi: ${rows.length}`);
 }
 
 /* ---------- 1. Himoya e'lonlari ro'yxatlari ---------- */
@@ -92,7 +92,7 @@ async function mirrorLists() {
       done += 1;
       if (done % 200 === 0) say(`/page/${list}: ${done}/${pages.length} bet, ${items} ta karta`);
     });
-    say(`/page/${list}: ${pages.length} bet, shu safar ${items} ta karta, xato: ${failed.length}`);
+    say(`/page/${list}: ${pages.length} bet, şu safar ${items} ta karta, xato: ${failed.length}`);
   }
 }
 
@@ -136,9 +136,9 @@ async function mirrorPages() {
   // Tahlilchi yaxshilanganda: faqat bo'limlarga ajralmagan e'lonlar qayta o'qiladi
   if (plain) {
     const ids = db.prepare(`SELECT id FROM elonlar WHERE sections LIKE '[{"title":""%' AND edited_at IS NULL AND id < 1000000`).pluck().all();
-    say(`Bo'limlarga ajralmagan e'lonlar: ${ids.length}`);
+    say(`Bölimlarga ajralmagan e'lonlar: ${ids.length}`);
     await eachLimit(ids, visit);
-    say(`Qayta o'qildi: ${JSON.stringify(stat)}`);
+    say(`Qayta öqildi: ${JSON.stringify(stat)}`);
     return;
   }
 
@@ -163,11 +163,11 @@ async function mirrorRegisters() {
     for (const n of [1, 2, 3, 4]) {
       const html = await fetchHtml(`/open-data-${kind}/${n}`);
       const data = html && parseOpenData(html);
-      if (!data) { say(`Reestr ${kind}/${n}: jadval yo'q`); log(`register:${kind}/${n}`, 'missing'); continue; }
+      if (!data) { say(`Reestr ${kind}/${n}: jadval yöq`); log(`register:${kind}/${n}`, 'missing'); continue; }
       const stat = importRegister(kind, n, data);
       log(`register:${kind}/${n}`, 'ok', String(data.rows.length));
       const inDb = db.prepare('SELECT COUNT(*) c FROM register_rows WHERE kind = ? AND n = ?').get(kind, n).c;
-      say(`Reestr ${kind}/${n}: manbada ${data.rows.length}, bazada ${inDb}, admin o'chirgan: ${stat.deleted}`);
+      say(`Reestr ${kind}/${n}: manbada ${data.rows.length}, bazada ${inDb}, admin öçirgan: ${stat.deleted}`);
     }
   }
 }
@@ -222,7 +222,7 @@ async function measureFiles(list) {
       if (res.ok && size && !(res.headers.get('content-type') ?? '').includes('text/html')) { bytes += size; known += 1; } else unknown.push(rel);
     } catch { unknown.push(rel); }
   });
-  say(`O'lchov: ${list.length} ta fayl, hajmi ma'lum ${known} ta — ${(bytes / 1048576).toFixed(0)} MB; aniqlanmadi: ${unknown.length}`);
+  say(`Ölçov: ${list.length} ta fayl, hajmi ma'lum ${known} ta — ${(bytes / 1048576).toFixed(0)} MB; aniqlanmadi: ${unknown.length}`);
   fs.writeFileSync(path.join(STORAGE_DIR, 'mirror-unknown-files.txt'), unknown.join('\n'));
 }
 
@@ -266,7 +266,7 @@ async function mirrorFiles() {
   });
   for (const s of skipped) problems.push(`turi ruxsat etilmagan: ${s}`);
   fs.writeFileSync(path.join(STORAGE_DIR, 'mirror-file-problems.txt'), problems.join('\n'));
-  say(`Fayllar tugadi: ${JSON.stringify(stat)}. Ro'yxat: ${path.join(STORAGE_DIR, 'mirror-file-problems.txt')}`);
+  say(`Fayllar tugadi: ${JSON.stringify(stat)}. Röyxat: ${path.join(STORAGE_DIR, 'mirror-file-problems.txt')}`);
 }
 
 /* ---------- 5. Hisobot: launch oldidan shu raqamlarga qaraladi ---------- */
@@ -275,18 +275,18 @@ function report() {
   const logCount = (s) => count("SELECT COUNT(*) c FROM mirror_log WHERE key LIKE 'page:%' AND status = ?", s);
   console.log('\n=== Hisobot ===');
   console.log("Himoya e'lonlari:", ELON_LISTS.map((l) => `${l}: ${count('SELECT COUNT(*) c FROM elonlar WHERE list = ?', l)}`).join(', '));
-  console.log("  to'liq matnsiz (faqat karta):", count("SELECT COUNT(*) c FROM elonlar WHERE sections = '[]' AND fields = '[]' AND edited_at IS NULL"));
-  console.log("  bo'limlarga ajralmagan:", count(`SELECT COUNT(*) c FROM elonlar WHERE sections LIKE '[{"title":""%' AND edited_at IS NULL`));
-  console.log('  ichida havola/rasm bor:', count("SELECT COUNT(*) c FROM elonlar WHERE attachments != '[]'"));
+  console.log("  töliq matnsiz (faqat karta):", count("SELECT COUNT(*) c FROM elonlar WHERE sections = '[]' AND fields = '[]' AND edited_at IS NULL"));
+  console.log("  bölimlarga ajralmagan:", count(`SELECT COUNT(*) c FROM elonlar WHERE sections LIKE '[{"title":""%' AND edited_at IS NULL`));
+  console.log('  içida havola/rasm bor:', count("SELECT COUNT(*) c FROM elonlar WHERE attachments != '[]'"));
   console.log('Materiallar:', count('SELECT COUNT(*) c FROM materials'));
   console.log('Reestr qatorlari:', count('SELECT COUNT(*) c FROM register_rows'));
   console.log('Fayllar:', count('SELECT COUNT(*) c FROM oak_files'), `(${(db.prepare('SELECT COALESCE(SUM(size), 0) s FROM oak_files').get().s / 1048576).toFixed(0)} MB)`);
   console.log(`Sahifalar: elon ${logCount('elon')}, material ${logCount('material')}, mavjud emas ${logCount('missing')}, xato ${logCount('error')}`);
 
   const errors = db.prepare("SELECT key, note FROM mirror_log WHERE status = 'error' LIMIT 20").all();
-  if (errors.length) console.log('Xatolar (qayta ishga tushiring):', errors);
+  if (errors.length) console.log('Xatolar (qayta işga tuşiring):', errors);
 
-  console.log("\nRo'yxat bo'yicha materiallar va saytdagi ro'yxatlarda ko'rinishi:");
+  console.log("\nRöyxat böyiça materiallar va saytdagi röyxatlarda körinişi:");
   for (const { list, c } of db.prepare('SELECT list, COUNT(*) c FROM materials WHERE list IS NOT NULL GROUP BY list ORDER BY c DESC').all()) {
     const press = count('SELECT COUNT(*) c FROM press WHERE list = ?', list);
     const news = list === 5 || list === 6 ? count("SELECT COUNT(*) c FROM news WHERE type = ?", list === 6 ? 'yangilik' : 'elon') : null;

@@ -4,8 +4,8 @@ import { appealsFilter } from '@/lib/appeals-filter';
 import { adminRoute } from '@/lib/http';
 
 const COLUMNS = [
-  ['id', 'ID'], ['created_at', 'Sana'], ['kind', 'Turi'], ['status', 'Holat'], ['person_type', 'Shaxs turi'],
-  ['name', 'FISh'], ['phone', 'Telefon'], ['email', 'E-mail'], ['address', 'Manzil'], ['subject', 'Mavzu'],
+  ['id', 'ID'], ['created_at', 'Sana'], ['kind', 'Turi'], ['status', 'Holat'], ['person_type', 'Şaxs turi'],
+  ['name', 'FIŞ'], ['phone', 'Telefon'], ['email', 'E-mail'], ['address', 'Manzil'], ['subject', 'Mavzu'],
   ['message', 'Matn'], ['note', 'Izoh'],
 ];
 

@@ -32,7 +32,7 @@ export default function ProfilePage() {
     try {
       await api('/profile', { method: 'PATCH', body: { name, currentPassword: pw.currentPassword, newPassword: pw.newPassword } });
       setPw({ currentPassword: '', newPassword: '', repeat: '' });
-      toast(pw.newPassword ? 'Parol o‘zgartirildi' : 'Saqlandi');
+      toast(pw.newPassword ? 'Parol özgartirildi' : 'Saqlandi');
       router.refresh();
     } catch (err) {
       setErrors(err.fields ?? {});
@@ -48,11 +48,11 @@ export default function ProfilePage() {
       <PageHead title="Profil" desc={`${ROLES[user.role]?.label} · ${formatPhone(user.phone)}`} />
       <div className="a-stack">
         <section className="a-card a-section">
-          <h2>Shaxsiy ma’lumotlar</h2>
-          <Field label="F.I.Sh." required error={errors.name}><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
+          <h2>Şaxsiy ma’lumotlar</h2>
+          <Field label="F.I.Ş." required error={errors.name}><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         </section>
         <section className="a-card a-section a-stack">
-          <h2 style={{ marginBottom: 0 }}>Parolni almashtirish</h2>
+          <h2 style={{ marginBottom: 0 }}>Parolni almaştiriş</h2>
           <Field label="Joriy parol" error={errors.currentPassword}><input type="password" value={pw.currentPassword} onChange={setP('currentPassword')} autoComplete="current-password" /></Field>
           <Field label="Yangi parol" error={errors.newPassword} hint="Kamida 12 belgi, harf va raqam"><input type="password" value={pw.newPassword} onChange={setP('newPassword')} autoComplete="new-password" /></Field>
           <Field label="Yangi parolni takrorlang" error={errors.repeat}><input type="password" value={pw.repeat} onChange={setP('repeat')} autoComplete="new-password" /></Field>

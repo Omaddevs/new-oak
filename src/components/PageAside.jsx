@@ -3,8 +3,9 @@ import Icon from './Icon';
 import SmartLink from './SmartLink';
 import { NAV, ORG, SECTION_MENUS } from '../data/content';
 import { ALL_NEWS, newsUrl } from '../data/news';
+import { t } from '../i18n';
 
-const typeLabel = (v) => (v === 'elon' ? 'E’lon' : 'Yangilik');
+const typeLabel = (v) => (v === 'elon' ? t('type.elon') : t('type.news'));
 
 /** Ichki sahifalar yon paneli: bo'lim menyusi + bog'lanish + so'nggi yangilik */
 export default function PageAside({ section, activeHref, showNews = true }) {
@@ -33,19 +34,19 @@ export default function PageAside({ section, activeHref, showNews = true }) {
       )}
 
       <div className="nside__ask">
-        <h3>Savolingiz bormi?</h3>
-        <p>Bizga qo‘ng‘iroq qilishingiz yoki xabar yuborishingiz mumkin</p>
+        <h3>{t('aside.ask')}</h3>
+        <p>{t('aside.askText')}</p>
         <a href={`mailto:${ORG.email}`}><Icon name="mail" />{ORG.email}</a>
         <a href={ORG.phoneHref}><Icon name="phone" />{ORG.phone}</a>
         <a href={ORG.trustPhoneHref}><Icon name="phone" />{ORG.trustPhone}</a>
-        <SmartLink href="/#feedback" className="nside__btn"><Icon name="send" />Murojaat yuborish</SmartLink>
+        <SmartLink href="/#feedback" className="nside__btn"><Icon name="send" />{t('aside.send')}</SmartLink>
       </div>
 
       {latest && (
         <div className="nside__news">
           <div className="nside__news-head">
-            <h3>So‘nggi yangiliklar</h3>
-            <Link to="/yangiliklar">Barchasi <Icon name="chevronR" size="sm" /></Link>
+            <h3>{t('aside.latest')}</h3>
+            <Link to="/yangiliklar">{t('viewAll')} <Icon name="chevronR" size="sm" /></Link>
           </div>
           <Link to={newsUrl(latest)} className="lcard">
             {latest.image ? (

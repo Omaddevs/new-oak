@@ -3,7 +3,7 @@
 
 import { T } from './strings';
 
-const UZ_WORDS = /\b(va|bilan|uchun|ham|yoki|bu|ushbu|bo['‘’ʻ]yicha|hamda|qilish|etish|oliy|ilmiy|sahifa|haqida)\b/gi;
+const UZ_WORDS = /\b(va|bilan|uchun|ham|yoki|bu|ushbu|bo['‘’ʻ]yicha|böyiça|uçun|uşbu|hamda|qilish|qiliş|etish|etiş|oliy|ilmiy|sahifa|haqida)\b/gi;
 const EN_WORDS = /\b(the|and|of|to|is|in|for|with|that|this|are|on|by|from)\b/gi;
 
 /** Matn tilini aniqlash: uz | uz-cyrl | ru | en */
@@ -19,11 +19,15 @@ export function detectLang(text, el) {
   const cyr = (text.match(/[Ѐ-ӿ]/g) || []).length;
   const lat = (text.match(/[a-z]/gi) || []).length;
   if (cyr > lat) return /[ўқғҳЎҚҒҲ]/.test(text) ? 'uz-cyrl' : 'ru';
-  if (/[oOgG][‘’ʻ']/.test(text)) return 'uz';
+  if (/[oOgG][‘’ʻ']|[ğĞöÖşŞçÇ]/.test(text)) return 'uz';
   const uz = (text.match(UZ_WORDS) || []).length;
   const en = (text.match(EN_WORDS) || []).length;
   if (en > uz && en >= 2) return 'en';
-  return (document.documentElement.lang || 'uz').startsWith('ru') ? 'ru' : 'uz';
+  // Aniq belgi yo'q — sayt tili (uz | uz-Cyrl | ru | en)
+  const page = (document.documentElement.lang || 'uz').toLowerCase();
+  if (page.startsWith('ru')) return 'ru';
+  if (page.startsWith('en')) return en > 0 ? 'en' : 'uz';
+  return page.includes('cyrl') && cyr > 0 ? 'uz-cyrl' : 'uz';
 }
 
 const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();

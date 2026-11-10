@@ -9,16 +9,16 @@ import { Field, Icon, LoadState, Modal, PageHead, SaveButton, Tabs, api, useDirt
 import { fmtDateTime } from '@/lib/format';
 
 const BLOCK_LABELS = {
-  checks: 'Belgili kartalar', numbered: 'Raqamli ro‘yxat', topics: 'Mavzuli kartalar', orgchart: 'Tashkiliy sxema', figure: 'Rasm', note: 'Izoh',
-  leaders: 'Rahbariyat kartalari', unitnav: 'Tezkor havolalar', unit: 'Tarkibiy bo‘linma', status: 'Holat banneri', reqs: 'Talablar', apply: 'Bosqichlar',
-  docs: 'Hujjatlar ro‘yxati', faq: 'Savol-javoblar', councils: 'Ilmiy kengashlar', regulation: 'Nizom matni', defense: 'Himoya e’lonlari', press: 'Matbuot ro‘yxati',
+  checks: 'Belgili kartalar', numbered: 'Raqamli röyxat', topics: 'Mavzuli kartalar', orgchart: 'Taşkiliy sxema', figure: 'Rasm', note: 'Izoh',
+  leaders: 'Rahbariyat kartalari', unitnav: 'Tezkor havolalar', unit: 'Tarkibiy bölinma', status: 'Holat banneri', reqs: 'Talablar', apply: 'Bosqiçlar',
+  docs: 'Hujjatlar röyxati', faq: 'Savol-javoblar', councils: 'Ilmiy kengaşlar', regulation: 'Nizom matni', defense: 'Himoya e’lonlari', press: 'Matbuot röyxati',
   table: 'Jadval', symbol: 'Davlat ramzi', sitemap: 'Sayt xaritasi', covers: 'Muqovalar', hotlines: 'Aloqa kanallari', schedule: 'Qabul jadvali', stats: 'Statistika', contacts: 'Aloqa kartalari', corruption: 'Korrupsiya formasi',
 };
 
 // Yangi blok qoliplari: sayt komponentlari kutgan maydonlar bilan
 const TEMPLATES = {
   docs: { type: 'docs', icon: 'book', title: 'Hujjatlar', items: [{ kind: 'Hujjat', title: '', href: '' }] },
-  table: { type: 'table', icon: 'list', title: 'Jadval', columns: ['1-ustun', '2-ustun'], rows: [['', '']], search: 'Jadvaldan izlash' },
+  table: { type: 'table', icon: 'list', title: 'Jadval', columns: ['1-ustun', '2-ustun'], rows: [['', '']], search: 'Jadvaldan izlaş' },
   checks: { type: 'checks', icon: 'check', title: 'Sarlavha', items: [''] },
   numbered: { type: 'numbered', icon: 'list', title: 'Sarlavha', items: [''] },
   topics: { type: 'topics', icon: 'book', title: 'Sarlavha', items: [{ icon: 'file', title: '', text: '' }] },
@@ -27,12 +27,12 @@ const TEMPLATES = {
   figure: { type: 'figure', icon: 'image', title: 'Rasm', src: '', alt: '' },
   covers: { type: 'covers', icon: 'book', title: 'Muqovalar', items: [{ src: '', caption: '' }] },
   reqs: { type: 'reqs', icon: 'clipboard', title: 'Talablar', items: [{ icon: 'check', label: '', value: '' }] },
-  apply: { type: 'apply', icon: 'send', title: 'Bosqichlar', steps: [{ icon: 'send', title: '', text: '' }] },
+  apply: { type: 'apply', icon: 'send', title: 'Bosqiçlar', steps: [{ icon: 'send', title: '', text: '' }] },
   faq: { type: 'faq', title: 'Savol-javoblar', topics: [], items: [{ q: '', a: [''] }] },
-  press: { type: 'press', list: 18, title: 'Matbuot', searchLabel: 'Izlash' },
+  press: { type: 'press', list: 18, title: 'Matbuot', searchLabel: 'Izlaş' },
   defense: { type: 'defense', list: 8, title: 'Himoya e’lonlari' },
-  corruption: { type: 'corruption', icon: 'alert', title: 'Onlayn murojaat yuborish' },
-  unit: { type: 'unit', id: '', icon: 'users', title: 'Yangi bo‘linma', staff: [], dutiesTitle: 'Asosiy vazifalar', duties: [] },
+  corruption: { type: 'corruption', icon: 'alert', title: 'Onlayn murojaat yuboriş' },
+  unit: { type: 'unit', id: '', icon: 'users', title: 'Yangi bölinma', staff: [], dutiesTitle: 'Asosiy vazifalar', duties: [] },
   unitnav: { type: 'unitnav', title: 'Tuzilmalar', items: [] },
 };
 
@@ -50,7 +50,7 @@ function Block({ block, i, n, onChange, onMove, onRemove, defaultOpen }) {
         </button>
         <button type="button" className="a-iconbtn" disabled={i === 0} onClick={() => onMove(i, -1)} aria-label="Yuqoriga"><Icon name="up" /></button>
         <button type="button" className="a-iconbtn" disabled={i === n - 1} onClick={() => onMove(i, 1)} aria-label="Pastga"><Icon name="down" /></button>
-        <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onRemove(i)} aria-label="Blokni o‘chirish"><Icon name="trash" /></button>
+        <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onRemove(i)} aria-label="Blokni öçiriş"><Icon name="trash" /></button>
       </header>
       {open && <div className="a-block__body"><JsonValue value={block} onChange={onChange} /></div>}
     </article>
@@ -61,7 +61,7 @@ function Revisions({ slug, onClose, onRestored }) {
   const { toast, confirm } = useFeedback();
   const { data, loading, error, reload } = useLoad(`/pages/${slug}/revisions`);
   const restore = async (r) => {
-    const ok = await confirm({ title: 'Tarixdan tiklash', text: `Sahifa ${fmtDateTime(r.created_at)} dagi holatiga qaytariladi. Hozirgi holat ham tarixda saqlanib qoladi.`, action: 'Tiklash' });
+    const ok = await confirm({ title: 'Tarixdan tiklaş', text: `Sahifa ${fmtDateTime(r.created_at)} dagi holatiga qaytariladi. Hozirgi holat ham tarixda saqlanib qoladi.`, action: 'Tiklaş' });
     if (!ok) return;
     try {
       await api(`/pages/${slug}/revisions`, { method: 'POST', body: { id: r.id } });
@@ -70,17 +70,17 @@ function Revisions({ slug, onClose, onRestored }) {
     } catch (e) { toast(e.message, 'err'); }
   };
   return (
-    <Modal title="O‘zgarishlar tarixi" onClose={onClose}>
+    <Modal title="Özgarişlar tarixi" onClose={onClose}>
       <div style={{ margin: '-18px' }}>
-        <LoadState loading={loading} error={error} onRetry={reload} empty={!data?.items?.length} emptyText="Bu sahifa hali o‘zgartirilmagan">
+        <LoadState loading={loading} error={error} onRetry={reload} empty={!data?.items?.length} emptyText="Bu sahifa hali özgartirilmagan">
           <ul className="a-rows">
             {data?.items.map((r) => (
               <li key={r.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 18px' }}>
                 <span className="a-rows__main">
                   <b>{fmtDateTime(r.created_at)}</b>
-                  <small>{r.created_by ?? 'Tizim'} saqlashidan oldingi holat</small>
+                  <small>{r.created_by ?? 'Tizim'} saqlaşidan oldingi holat</small>
                 </span>
-                <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => restore(r)}><Icon name="restore" />Tiklash</button>
+                <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => restore(r)}><Icon name="restore" />Tiklaş</button>
               </li>
             ))}
           </ul>
@@ -146,17 +146,17 @@ export default function PageEditor({ params }) {
   };
 
   const remove = async () => {
-    const ok = await confirm({ title: 'Sahifani o‘chirish', text: 'Sahifa va uning tarixi butunlay o‘chiriladi. Menyudagi havola 404 ga aylanadi — uni sozlamalardan olib tashlang.', action: 'O‘chirish', danger: true });
+    const ok = await confirm({ title: 'Sahifani öçiriş', text: 'Sahifa va uning tarixi butunlay öçiriladi. Menyudagi havola 404 ga aylanadi — uni sozlamalardan olib taşlang.', action: 'Öçiriş', danger: true });
     if (!ok) return;
     try {
       await api(`/pages/${slug}`, { method: 'DELETE' });
       setDirty(false);
-      toast('Sahifa o‘chirildi');
+      toast('Sahifa öçirildi');
       router.replace('/admin/sahifalar');
     } catch (err) { toast(err.message, 'err'); }
   };
 
-  const back = { href: '/admin/sahifalar', label: 'Sahifalar ro‘yxati' };
+  const back = { href: '/admin/sahifalar', label: 'Sahifalar röyxati' };
   if (!page) {
     return (
       <>
@@ -175,7 +175,7 @@ export default function PageEditor({ params }) {
     setBlocks(next);
   };
   const removeBlock = async (i) => {
-    const ok = await confirm({ title: 'Blokni o‘chirish', text: `“${blockName(blocks[i])}” bloki olib tashlanadi. Saqlashdan oldin bekor qilish uchun sahifani yangilang.`, action: 'O‘chirish', danger: true });
+    const ok = await confirm({ title: 'Blokni öçiriş', text: `“${blockName(blocks[i])}” bloki olib taşlanadi. Saqlaşdan oldin bekor qiliş uçun sahifani yangilang.`, action: 'Öçiriş', danger: true });
     if (ok) setBlocks(blocks.filter((_, k) => k !== i));
   };
   const addBlock = () => {
@@ -201,15 +201,15 @@ export default function PageEditor({ params }) {
             <h2>Asosiy ma’lumotlar</h2>
             <div className="a-grid">
               <Field label="Sarlavha" required error={errors.title}><input value={data.title ?? ''} onChange={setField('title')} /></Field>
-              <Field label="Bo‘lim" required error={errors.section} hint="Yon menyu shu nomdagi menyu guruhidan olinadi"><input value={data.section ?? ''} onChange={setField('section')} /></Field>
-              <Field label="Ichki sarlavha" wide><input value={data.heading ?? ''} onChange={setField('heading')} /></Field>
-              <Field label="Tavsif (SEO)" wide hint="Qidiruv tizimlari uchun qisqa tavsif"><textarea rows={2} value={data.description ?? ''} onChange={setField('description')} /></Field>
-              <Field label="Kirish matni" wide><textarea rows={3} value={data.lead ?? ''} onChange={setField('lead')} /></Field>
+              <Field label="Bölim" required error={errors.section} hint="Yon menyu şu nomdagi menyu guruhidan olinadi"><input value={data.section ?? ''} onChange={setField('section')} /></Field>
+              <Field label="Içki sarlavha" wide><input value={data.heading ?? ''} onChange={setField('heading')} /></Field>
+              <Field label="Tavsif (SEO)" wide hint="Qidiruv tizimlari uçun qisqa tavsif"><textarea rows={2} value={data.description ?? ''} onChange={setField('description')} /></Field>
+              <Field label="Kiriş matni" wide><textarea rows={3} value={data.lead ?? ''} onChange={setField('lead')} /></Field>
               <Field label="Rasm"><FileField value={data.image ?? ''} onChange={setField('image')} /></Field>
               <Field label="Yangilangan sana" hint="Masalan: 29.03.2019"><input value={data.updated ?? ''} onChange={setField('updated')} /></Field>
             </div>
             <div style={{ marginTop: 14 }} className="a-stack">
-              <label className="a-check"><input type="checkbox" checked={Boolean(data.plain)} onChange={(e) => setData({ plain: e.target.checked })} />Umumiy oq kartasiz chiqarish</label>
+              <label className="a-check"><input type="checkbox" checked={Boolean(data.plain)} onChange={(e) => setData({ plain: e.target.checked })} />Umumiy oq kartasiz çiqariş</label>
               <JsonValue value={{ intro: data.intro ?? [], facts: data.facts ?? [] }} onChange={(v) => setData(v)} />
             </div>
           </section>
@@ -217,7 +217,7 @@ export default function PageEditor({ params }) {
           <section>
             <div className="a-head" style={{ alignItems: 'center', marginBottom: 10 }}>
               <h2 style={{ color: 'var(--ink)', fontSize: 16, fontWeight: 800 }}>Bloklar ({blocks.length})</h2>
-              <Tabs label="Tahrirlash usuli" value={mode} onChange={(m) => { if (jsonOk) setMode(m); else toast('Avval JSON xatosini tuzating', 'err'); }} tabs={[{ value: 'form', label: 'Forma', icon: 'list' }, { value: 'json', label: 'JSON', icon: 'code' }]} />
+              <Tabs label="Tahrirlaş usuli" value={mode} onChange={(m) => { if (jsonOk) setMode(m); else toast('Avval JSON xatosini tuzating', 'err'); }} tabs={[{ value: 'form', label: 'Forma', icon: 'list' }, { value: 'json', label: 'JSON', icon: 'code' }]} />
             </div>
             {mode === 'form' ? (
               <>
@@ -234,13 +234,13 @@ export default function PageEditor({ params }) {
                       onRemove={removeBlock}
                     />
                   ))}
-                  {!blocks.length && <div className="a-card a-card__empty">Sahifada hali blok yo‘q. Quyidan qo‘shing.</div>}
+                  {!blocks.length && <div className="a-card a-card__empty">Sahifada hali blok yöq. Quyidan qöşing.</div>}
                 </div>
                 <div className="a-blockadd">
                   <select value={addType} onChange={(e) => setAddType(e.target.value)} aria-label="Blok turi">
                     {Object.keys(TEMPLATES).map((t) => <option key={t} value={t}>{BLOCK_LABELS[t]}</option>)}
                   </select>
-                  <button type="button" className="a-btn a-btn--ghost" onClick={addBlock}><Icon name="plus" />Blok qo‘shish</button>
+                  <button type="button" className="a-btn a-btn--ghost" onClick={addBlock}><Icon name="plus" />Blok qöşiş</button>
                 </div>
               </>
             ) : (
@@ -254,19 +254,19 @@ export default function PageEditor({ params }) {
             <Field label="Holat">
               <select value={page.status} onChange={(e) => { setPage((p) => ({ ...p, status: e.target.value })); setDirty(true); }}>
                 <option value="published">E’lon qilingan</option>
-                <option value="draft">Qoralama (saytda ko‘rinmaydi)</option>
+                <option value="draft">Qoralama (saytda körinmaydi)</option>
               </select>
             </Field>
             <div className="a-sidefoot">
               <SaveButton saving={saving} />
               {meta?.status === 'published' && (
-                <a href={`${siteUrl}/${slug}`} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--ghost"><Icon name="external" />Saytda ko‘rish</a>
+                <a href={`${siteUrl}/${slug}`} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--ghost"><Icon name="external" />Saytda köriş</a>
               )}
-              <button type="button" className="a-btn a-btn--ghost" onClick={() => setHistory(true)}><Icon name="audit" />O‘zgarishlar tarixi</button>
-              <button type="button" className="a-btn a-btn--dangerghost" onClick={remove}><Icon name="trash" />O‘chirish</button>
+              <button type="button" className="a-btn a-btn--ghost" onClick={() => setHistory(true)}><Icon name="audit" />Özgarişlar tarixi</button>
+              <button type="button" className="a-btn a-btn--dangerghost" onClick={remove}><Icon name="trash" />Öçiriş</button>
             </div>
-            {dirty && <p className="a-meta" role="status" style={{ color: 'var(--warn)', fontWeight: 700 }}>Saqlanmagan o‘zgarishlar bor</p>}
-            {meta && <p className="a-meta">Oxirgi o‘zgarish: {fmtDateTime(meta.updated_at)}{meta.updated_by ? ` · ${meta.updated_by}` : ''}</p>}
+            {dirty && <p className="a-meta" role="status" style={{ color: 'var(--warn)', fontWeight: 700 }}>Saqlanmagan özgarişlar bor</p>}
+            {meta && <p className="a-meta">Oxirgi özgariş: {fmtDateTime(meta.updated_at)}{meta.updated_by ? ` · ${meta.updated_by}` : ''}</p>}
           </section>
         </aside>
       </div>

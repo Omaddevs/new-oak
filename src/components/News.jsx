@@ -3,14 +3,7 @@ import Reveal from './Reveal';
 import SmartLink from './SmartLink';
 import NewsStats from './NewsStats';
 import { NEWS, NEWS_ALL_URL, newsUrl } from '../data/news';
-
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
-
-/** "31.10.2026" -> "31 oktyabr, 2026" */
-function formatDate(d) {
-  const [day, month, year] = d.split('.');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]}, ${year}`;
-}
+import { formatDate, t } from '../i18n';
 
 /** Rasm ustidagi ko'k "pill"lar: sana (+ ko'rishlar va layklar soni bo'lsa) */
 function Pills({ date, views, likes }) {
@@ -51,8 +44,8 @@ export default function News() {
       <div className="container">
         <div className="nbox">
           <div className="section__head">
-            <h2 className="section__title">OAK <span className="accent">Yangiliklari</span></h2>
-            <SmartLink href={NEWS_ALL_URL} className="section__more section__more--accent">Barchasi <Icon name="chevronR" size="sm" /></SmartLink>
+            <h2 className="section__title">{t('news.heading', { a: <span className="accent">{t('news.headingAccent')}</span> })}</h2>
+            <SmartLink href={NEWS_ALL_URL} className="section__more section__more--accent">{t('viewAll')} <Icon name="chevronR" size="sm" /></SmartLink>
           </div>
 
           <div className="nwrap">

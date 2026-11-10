@@ -1,22 +1,18 @@
 import { useState } from 'react';
 import Icon from './Icon';
+import { formatCount, t } from '../i18n';
 
-/** 950 → "950", 1250 → "1,3 ming", 2400000 → "2,4 mln" */
-export function formatCount(n) {
-  if (n < 1000) return String(n);
-  const [value, unit] = n < 1e6 ? [n / 1e3, 'ming'] : [n / 1e6, 'mln'];
-  return `${value.toFixed(1).replace(/\.0$/, '').replace('.', ',')} ${unit}`;
-}
+export { formatCount };
 
 /** Ko'rishlar va layklar soni. Backend ishlamasa (son yo'q) ko'rinmaydi */
 export default function NewsStats({ views, likes, itemClass }) {
   return (
     <>
       {views != null && (
-        <span className={itemClass} title={`Ko‘rishlar: ${views}`}><Icon name="eye" />{formatCount(views)}</span>
+        <span className={itemClass} title={t('news.views', { n: views })}><Icon name="eye" />{formatCount(views)}</span>
       )}
       {likes != null && (
-        <span className={itemClass} title={`Yoqtirishlar: ${likes}`}><Icon name="like" />{formatCount(likes)}</span>
+        <span className={itemClass} title={t('news.likes', { n: likes })}><Icon name="like" />{formatCount(likes)}</span>
       )}
     </>
   );
@@ -36,7 +32,7 @@ export function LikeButton({ likes, liked, disabled, onToggle, label }) {
       onAnimationEnd={() => setPop(false)}
       disabled={disabled}
       aria-pressed={Boolean(liked)}
-      aria-label={`Yoqdi. Jami: ${likes ?? 0}`}
+      aria-label={t('news.likeAria', { n: likes ?? 0 })}
     >
       <Icon name="like" />
       {label && <span>{label}</span>}

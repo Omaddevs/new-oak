@@ -36,14 +36,14 @@ export default function PasswordRequired() {
 
   return (
     <form onSubmit={save} noValidate style={{ maxWidth: 620 }}>
-      <PageHead title="Parolni almashtiring" desc="Parolingiz xavfsizlik talablariga javob bermaydi. Panelni ochish uchun yangi parol o‘rnating." />
+      <PageHead title="Parolni almaştiring" desc="Parolingiz xavfsizlik talablariga javob bermaydi. Panelni oçiş uçun yangi parol örnating." />
       <div className="a-stack">
         <section className="a-card a-section a-stack">
           <Field label="Joriy parol" required error={errors.currentPassword}><input type="password" value={pw.currentPassword} onChange={set('currentPassword')} autoComplete="current-password" autoFocus /></Field>
           <Field label="Yangi parol" required error={errors.newPassword} hint="Kamida 12 belgi, harf va raqam"><input type="password" value={pw.newPassword} onChange={set('newPassword')} autoComplete="new-password" /></Field>
           <Field label="Yangi parolni takrorlang" required error={errors.repeat}><input type="password" value={pw.repeat} onChange={set('repeat')} autoComplete="new-password" /></Field>
         </section>
-        <div><SaveButton saving={saving}>Parolni saqlash</SaveButton></div>
+        <div><SaveButton saving={saving}>Parolni saqlaş</SaveButton></div>
       </div>
     </form>
   );

@@ -6,6 +6,10 @@ import PageBanner from '../components/PageBanner';
 import PageAside from '../components/PageAside';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { ALBUMS, AUDIOS, MEDIA_DEFAULT_TAB, MEDIA_TABS, VIDEOS, mediaUrl, youtubeId } from '../data/media';
+import { localizeText, t } from '../i18n';
+
+const SECTION = localizeText('Axborot xizmati');
+const TITLE = localizeText('Mediateka');
 
 const ASIDE_HREF = mediaUrl(MEDIA_DEFAULT_TAB); // NAV dagi "Mediateka" havolasi
 
@@ -46,7 +50,7 @@ function VideoModal({ video, onClose }) {
           <video src={video.src} poster={video.poster} controls autoPlay playsInline />
         )}
       </div>
-      <button type="button" className="nlbox__close" onClick={onClose} aria-label="Yopish"><Icon name="close" /></button>
+      <button type="button" className="nlbox__close" onClick={onClose} aria-label={t('close')}><Icon name="close" /></button>
     </div>
   );
 }
@@ -54,7 +58,7 @@ function VideoModal({ video, onClose }) {
 function VideoTab() {
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
-  if (!VIDEOS.length) return <Empty icon="play" text="Hozircha videolar joylanmagan." />;
+  if (!VIDEOS.length) return <Empty icon="play" text={t('media.noVideo')} />;
 
   return (
     <>
@@ -64,7 +68,7 @@ function VideoTab() {
           const poster = v.poster || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : null);
           return (
             <article key={v.title + i} className="ncard">
-              <button type="button" className="ncard__media mcard__play" onClick={() => setOpen(v)} aria-label={`Ko‘rish: ${v.title}`}>
+              <button type="button" className="ncard__media mcard__play" onClick={() => setOpen(v)} aria-label={t('media.watch', { v: v.title })}>
                 <span className="nframe">
                   {poster ? (
                     <img src={poster} alt="" loading="lazy" className="nthumb" />
@@ -98,14 +102,14 @@ function PhotoTab() {
     (d) => setOpen((o) => ({ ...o, index: (o.index + d + o.album.images.length) % o.album.images.length })),
     [],
   );
-  if (!ALBUMS.length) return <Empty icon="image" text="Hozircha fotosuratlar joylanmagan." />;
+  if (!ALBUMS.length) return <Empty icon="image" text={t('media.noPhoto')} />;
 
   return (
     <>
       <div className="ngrid">
         {ALBUMS.map((a) => (
           <article key={a.href} className="ncard">
-            <button type="button" className="ncard__media" onClick={() => setOpen({ album: a, index: 0 })} aria-label={`Fotoalbomni ochish: ${a.title}`}>
+            <button type="button" className="ncard__media" onClick={() => setOpen({ album: a, index: 0 })} aria-label={t('media.album', { v: a.title })}>
               <span className="nframe"><img src={a.images[0]} alt="" loading="lazy" className="nthumb" /></span>
               <span className="ncard__tag"><Icon name="image" size="sm" /> {a.images.length}</span>
             </button>
@@ -122,7 +126,7 @@ function PhotoTab() {
 }
 
 function AudioTab() {
-  if (!AUDIOS.length) return <Empty icon="volume" text="Hozircha audiolar joylanmagan." />;
+  if (!AUDIOS.length) return <Empty icon="volume" text={t('media.noAudio')} />;
   return (
     <ul className="maudio">
       {AUDIOS.map((a, i) => (
@@ -147,18 +151,18 @@ const COUNTS = { foto: ALBUMS.length, video: VIDEOS.length, audio: AUDIOS.length
 export default function MediaPage() {
   const { tab = MEDIA_DEFAULT_TAB } = useParams();
   const current = MEDIA_TABS.find((t) => t.value === tab);
-  useDocumentTitle(current ? `Mediateka — ${current.label}` : 'Mediateka');
+  useDocumentTitle(current ? t('media.docTitle', { v: current.label }) : TITLE);
   if (!current) return <Navigate to={mediaUrl()} replace />;
   const Panel = PANELS[tab];
 
   return (
     <>
-      <PageBanner title="Mediateka" crumbs={[{ title: 'Axborot xizmati' }, { title: 'Mediateka', href: mediaUrl() }, { title: current.label }]} />
+      <PageBanner title={TITLE} crumbs={[{ title: SECTION }, { title: TITLE, href: mediaUrl() }, { title: current.label }]} />
 
       <section className="npage">
         <div className="container container--narrow npage__grid">
           <div className="npage__main">
-            <nav className="mtabs" aria-label="Mediateka bo‘limlari">
+            <nav className="mtabs" aria-label={t('media.sections')}>
               {MEDIA_TABS.map((t) => (
                 <Link
                   key={t.value}
@@ -174,7 +178,7 @@ export default function MediaPage() {
             <Panel />
           </div>
 
-          <PageAside section="Axborot xizmati" activeHref={ASIDE_HREF} showNews={false} />
+          <PageAside section={SECTION} activeHref={ASIDE_HREF} showNews={false} />
         </div>
       </section>
     </>

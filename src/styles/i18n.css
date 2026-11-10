@@ -1,0 +1,125 @@
+/* =========================================================
+   Tillar: o'zbek (lotin/kirill), rus, ingliz.
+   html[data-lang] — uz | uzc | ru | en (src/i18n). Rus va ingliz matnlari o'zbekchadan
+   o'rtacha 15–30% uzun, kirill harflari kengroq — shu farqlar shu yerda moslanadi.
+   ========================================================= */
+
+/* ---------- Til almashganda silliq o'tish ---------- */
+html.is-lang-switching body { opacity: 0; transition: opacity 0.14s ease; }
+@media (prefers-reduced-motion: reduce) { html.is-lang-switching body { transition: none; } }
+
+/* ---------- Til tanlagich ---------- */
+.lang { gap: 7px; }
+.lang .lang__globe { width: 17px; height: 17px; color: #8fbaff; }
+.lang__label { min-width: 4.6em; text-align: left; }
+.header--solid .lang .lang__globe { color: var(--primary-light); }
+.dropdown__menu--lang { min-width: 196px; padding: 8px; gap: 2px; }
+.dropdown__menu--lang > button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 14px; border-radius: 8px; font-size: 16px; font-weight: 500;
+}
+.dropdown__menu--lang > button.is-active { font-weight: 600; }
+.lang__check { color: var(--primary); }
+.dropdown__menu--lang > button:focus-visible { outline: 2px solid var(--primary-light); outline-offset: -2px; }
+.drawer__langs button[aria-pressed='true'] { font-weight: 600; }
+
+/* ---------- Matnli logotip (rus, ingliz): emblema + nom ---------- */
+.brand--text { gap: 14px; color: #fff; }
+.brand__emblem { height: 66px; width: auto; flex-shrink: 0; }
+.brand__words { position: relative; display: grid; gap: 4px; padding-left: 14px; border-left: 2px solid currentColor; line-height: 1; }
+.brand__abbr { display: block; height: 34px; width: auto; } /* asl logotipdan qirqilgan "OAK" rasmi */
+.brand__name {
+  font-family: 'Montserrat Variable', var(--font); font-weight: 700; text-transform: uppercase;
+  font-size: 11.5px; line-height: 1.25; letter-spacing: 0.4px; white-space: nowrap;
+}
+.brand__flag {
+  display: block; height: 3px; width: 100%; margin-top: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #1e90d6 0 36%, #d8dde3 36% 64%, #1e9e3e 64%);
+}
+.brand--dark { color: var(--navy); }
+.brand--footer.brand--text .brand__emblem { height: 82px; }
+.brand--footer.brand--text .brand__abbr { height: 42px; }
+.brand--footer.brand--text .brand__name { font-size: 13px; }
+.brand--drawer.brand--text .brand__emblem { height: 50px; }
+.brand--drawer.brand--text .brand__abbr { height: 26px; }
+.brand--drawer.brand--text .brand__name { font-size: 10px; }
+@media (max-width: 640px) {
+  .brand__emblem { height: 50px; }
+  .brand__abbr { height: 26px; }
+  .brand__name { font-size: 9.5px; }
+  .brand--text { gap: 10px; }
+  .brand__words { padding-left: 10px; }
+}
+
+/* ---------- Tarjima qilinmagan rasmiy matn haqida ogohlantirish ---------- */
+.lang-notice {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 10px 14px;
+  border-radius: 10px; background: #eef4fd; border: 1px solid #d5e3f7; color: #34507a; font-size: 15px; line-height: 1.4;
+}
+.lang-notice .ic { color: var(--primary-light); }
+
+/* ---------- Uzun so'zlar: rus va ingliz tilida bo'g'in ko'chirish, tor kartalarda sig'dirish ---------- */
+:root:not([data-lang='uz']) :is(
+  h1, h2, h3, h4, .qcard__title, .scard, .step__box, .stat span, .field-card__title, .hplat__name,
+  .nav__sub a, .nside__menu a, .crumbs, .pbanner__title, .ncard__title, .ndetail__title, .ifaq__chip,
+  .icouncil__org, .idoc__title, .dcard__name, .unav__item b, .ccard h3, .reg__toc span, .faq__q span
+) {
+  overflow-wrap: break-word;
+}
+:root[data-lang='ru'] :is(.qcard__title, .scard, .step__box, .stat span, .field-card__title, .hplat__name, .pbanner__title, .ifaq__chip, .unav__item b),
+:root[data-lang='en'] :is(.qcard__title, .scard, .step__box, .stat span, .field-card__title, .hplat__name, .pbanner__title, .ifaq__chip, .unav__item b) {
+  hyphens: auto; -webkit-hyphens: auto;
+}
+
+/* ---------- Bosh sahifa: hero ---------- */
+/* "ВЫСШАЯ АТТЕСТАЦИОННАЯ" / "HIGHER ATTESTATION" — o'zbekchadan uzun, katta harfda */
+:root:is([data-lang='ru'], [data-lang='en']) .hero__title span,
+:root:is([data-lang='ru'], [data-lang='en']) .hero__title strong {
+  font-size: clamp(24px, 3.9vw, 58px); line-height: 1.04;
+}
+:root[data-lang='uzc'] .hero__title span,
+:root[data-lang='uzc'] .hero__title strong { font-size: clamp(26px, 4.1vw, 60px); }
+:root:not([data-lang='uz']) .hero__desc { max-width: 1000px; line-height: 1.3; }
+/* Tugmalar: qat'iy kenglik o'rniga matnga moslashadi */
+.hbtn { width: auto; min-width: 207px; padding: 0 24px; white-space: nowrap; }
+/* Hero kartalari: uzunroq sarlavhalar 3 qatorgacha sig'adi */
+:root:not([data-lang='uz']) .qcard__title { font-size: 16.5px; line-height: 1.2; }
+:root:not([data-lang='uz']) .hplat__name { font-size: 13.5px; }
+@media (max-width: 640px) {
+  .hbtn { min-width: 0; padding: 0 12px; }
+  :root:not([data-lang='uz']) .qcard__title { font-size: 14px; }
+}
+
+/* ---------- Header: menyu ---------- */
+/* Rus/ingliz menyusi uzunroq: shrift biroz kichik, oraliq tor */
+:root:is([data-lang='ru'], [data-lang='en']) .nav__link { font-size: 15.5px; padding: 0 11px; }
+:root:is([data-lang='ru'], [data-lang='en']) .nav__link::after { left: 11px; right: 11px; }
+:root:is([data-lang='ru'], [data-lang='en']) .nav__sub { max-width: 460px; }
+:root:is([data-lang='ru'], [data-lang='en']) .navbar__cta { font-size: 17px; }
+:root:is([data-lang='ru'], [data-lang='en']) .topbar__right { gap: 18px; }
+/* Yuqoridagi qoidalar global.css dagi tor ekran qoidalaridan kuchliroq: shuning uchun bu yerda ham kichraytiriladi,
+   aks holda rus/ingliz menyusi 1500px dan tor ekranda sig'may yon panelga o'tib ketadi */
+@media (max-width: 1500px) {
+  :root:is([data-lang='ru'], [data-lang='en']) .nav__link { font-size: 14px; padding: 0 8px; }
+  :root:is([data-lang='ru'], [data-lang='en']) .nav__link::after { left: 8px; right: 8px; }
+}
+
+/* Menyu sig'masa (har qanday til va ekran kengligida) — yon panelga o'tadi. Header.jsx o'lchab qo'yadi */
+.navbar--compact .nav {
+  position: absolute; visibility: hidden; pointer-events: none; width: max-content; left: 0; top: 0;
+}
+.navbar--compact .navbar__cta { width: auto; padding: 0 16px; }
+.navbar--compact .navbar__cta span { display: inline; }
+@media (max-width: 1080px) { .navbar--compact .navbar__cta { flex: 1; justify-content: center; } }
+
+/* ---------- Ichki sahifalar ---------- */
+:root:is([data-lang='ru'], [data-lang='en']) .pbanner__title { font-size: clamp(24px, 2.2vw, 36px); line-height: 1.2; }
+:root:is([data-lang='ru'], [data-lang='en']) .nside__menu a { font-size: 16px; }
+:root:is([data-lang='ru'], [data-lang='en']) .section__title { letter-spacing: -0.3px; }
+:root:is([data-lang='ru'], [data-lang='en']) .stat span { font-size: 17px; line-height: 1.3; }
+:root:is([data-lang='ru'], [data-lang='en']) .step__box h3 { font-size: 20px; }
+:root:is([data-lang='ru'], [data-lang='en']) .dpager__jump label { white-space: nowrap; }
+.nresult > span { min-width: 0; }
+
+/* ---------- Footer ---------- */
+:root:not([data-lang='uz']) .footer__quick { gap: 6px 22px; }

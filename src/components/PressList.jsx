@@ -4,11 +4,12 @@ import Icon from './Icon';
 import { Pager } from './DefenseList';
 import { PRESS_LISTS } from '../data/press';
 import { isRoute, localHref } from '../lib/oakLinks';
+import { foldSearch, t } from '../i18n';
 
 const PER_PAGE = 10;
 
-/** Qidiruv uchun: kichik harf + turli apostroflarni bittaga keltirish */
-const norm = (s) => s.toLowerCase().replace(/[‘’ʻʼ`´']/g, '\'').replace(/\s+/g, ' ');
+/** Qidiruv uchun: yozuv, harf kattaligi va apostroflar ahamiyatsiz */
+const norm = (s) => foldSearch(s);
 const yearOf = (d) => d.slice(-4);
 
 /** oak.uz/pages/N — saytning o'z sahifasida ochiladi; boshqa havola (PDF va h.k.) — yangi oynada */
@@ -43,7 +44,7 @@ function PressCard({ item }) {
         </h3>
         {showText && <p className="pcard__text">{item.text}</p>}
         <CardLink item={item} className="pcard__more">
-          Batafsil <Icon name={materialHref(item.href) ? 'chevronR' : 'external'} size="sm" />
+          {t('more')} <Icon name={materialHref(item.href) ? 'chevronR' : 'external'} size="sm" />
         </CardLink>
       </div>
     </article>
@@ -85,14 +86,14 @@ export default function PressList({ block }) {
             type="search"
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            placeholder={block.searchLabel ?? 'Matbuot materiallaridan izlash'}
-            aria-label={block.searchLabel ?? 'Matbuot materiallaridan izlash'}
+            placeholder={block.searchLabel ?? t('press.search')}
+            aria-label={block.searchLabel ?? t('press.search')}
           />
         </label>
         {years.length > 1 && (
-          <div className="ifaq__chips" role="group" aria-label="Yil">
+          <div className="ifaq__chips" role="group" aria-label={t('press.year')}>
             <button type="button" className={`ifaq__chip${year ? '' : ' is-active'}`} aria-pressed={!year} onClick={() => onYear('')}>
-              Barchasi <em>{all.length}</em>
+              {t('all')} <em>{all.length}</em>
             </button>
             {years.map((y) => (
               <button
@@ -111,11 +112,11 @@ export default function PressList({ block }) {
 
       <div className="nresult" role="status">
         <span>
-          Topildi: <b>{shown.length}</b> ta material
-          {last > 1 && <> · sahifa <b>{page}</b> / {last}</>}
+          {t('press.found', { n: <b>{shown.length}</b> })}
+          {last > 1 && <> · {t('pageOf', { p: <b>{page}</b>, last })}</>}
         </span>
         <span className="ifaq__actions">
-          {(q || year) && <button type="button" onClick={reset}>Tozalash <Icon name="close" size="sm" /></button>}
+          {(q || year) && <button type="button" onClick={reset}>{t('clear')} <Icon name="close" size="sm" /></button>}
         </span>
       </div>
 
@@ -126,7 +127,7 @@ export default function PressList({ block }) {
       ) : (
         <div className="nempty">
           <Icon name="search" />
-          <p>Hech narsa topilmadi. Boshqa so‘z bilan izlab ko‘ring.</p>
+          <p>{t('nothingFound')}</p>
         </div>
       )}
 

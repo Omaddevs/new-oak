@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import Icon from './Icon';
 import { ORG } from '../data/content';
+import { t } from '../i18n';
 
 const EMPTY = { type: 'jismoniy', name: '', address: '', phone: '', email: '', message: '', website: '' };
 
@@ -77,27 +78,27 @@ export default function CorruptionForm({ block }) {
 
       <form ref={formRef} className="cform" onSubmit={submit} noValidate>
         <fieldset className="cform__types">
-          <legend>Shaxs turini tanlang <em aria-hidden="true">*</em></legend>
+          <legend>{t('cform.who')} <em aria-hidden="true">*</em></legend>
           <label className={!legal ? 'is-active' : ''}>
             <input type="radio" name="type" value="jismoniy" checked={!legal} onChange={set('type')} />
-            <Icon name="users" size="sm" />Jismoniy shaxs
+            <Icon name="users" size="sm" />{t('cform.person')}
           </label>
           <label className={legal ? 'is-active' : ''}>
             <input type="radio" name="type" value="yuridik" checked={legal} onChange={set('type')} />
-            <Icon name="building" size="sm" />Yuridik shaxs
+            <Icon name="building" size="sm" />{t('cform.company')}
           </label>
         </fieldset>
 
-        {field('name', legal ? 'Yuridik shaxsning nomi' : 'Ariza beruvchi F.I.Sh', {
+        {field('name', legal ? t('cform.companyName') : t('cform.personName'), {
           autoComplete: legal ? 'organization' : 'name',
         })}
-        {field('address', 'Manzilingiz', { autoComplete: 'street-address' })}
+        {field('address', t('cform.address'), { autoComplete: 'street-address' })}
         <div className="cform__row">
-          {field('phone', 'Telefon', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '+998' })}
-          {field('email', 'Email', { type: 'email', autoComplete: 'email', placeholder: 'example@email.uz' })}
+          {field('phone', t('cform.phone'), { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '+998' })}
+          {field('email', t('cform.email'), { type: 'email', autoComplete: 'email', placeholder: 'example@email.uz' })}
         </div>
         <label className="cform__field">
-          <span>Murojaat matni <em aria-hidden="true">*</em></span>
+          <span>{t('cform.message')} <em aria-hidden="true">*</em></span>
           <textarea
             name="message"
             rows={7}
@@ -121,14 +122,14 @@ export default function CorruptionForm({ block }) {
 
         <div className="cform__foot">
           <button type="submit" className="nside__btn cform__submit" disabled={state === 'sending'}>
-            <Icon name="send" />{state === 'sending' ? 'Jo‘natilmoqda…' : 'Jo‘natish'}
+            <Icon name="send" />{state === 'sending' ? t('cform.sending') : t('cform.send')}
           </button>
           <div role="status" className="cform__status-wrap">
-            {state === 'sent' && <p className="cform__status is-ok">Murojaatingiz qabul qilindi. Rahmat!</p>}
-            {state === 'invalid' && <p className="cform__status is-err">Iltimos, belgilangan maydonlarni to‘g‘ri to‘ldiring.</p>}
+            {state === 'sent' && <p className="cform__status is-ok">{t('form.ok')}</p>}
+            {state === 'invalid' && <p className="cform__status is-err">{t('cform.invalid')}</p>}
             {state === 'failed' && (
               <p className="cform__status is-err">
-                Murojaat jo‘natilmadi. Qayta urinib ko‘ring yoki ishonch telefoniga qo‘ng‘iroq qiling:{' '}
+                {t('cform.failed')}{' '}
                 <a href={ORG.trustPhoneHref}>{ORG.trustPhone}</a>
               </p>
             )}

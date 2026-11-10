@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/ui';
 import { DotProgress, Trend } from '@/components/DashCharts';
-import { Gauge, KeyList, MiniBars, NCard, NFoot, Ring, ShareBlocks, StackColumns, WaveArea, WeekHeat } from '@/components/DashboardParts';
+import { Gauge, KeyList, MiniBars, NCard, NFoot, RankBars, Ring, ShareBlocks, StackColumns, WaveArea, WeekHeat } from '@/components/DashboardParts';
 import { GscState } from '@/components/StatParts';
 import ViewsFlow from '@/components/ViewsFlow';
 import { demoStats } from '@/lib/dashboard-demo';
@@ -9,16 +9,17 @@ import { assetUrl, fmtDate } from '@/lib/format';
 import { getCurrentUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { gscConfigured, loadSearchStats } from '@/lib/gsc';
+import { POLL_CHOICES, POLL_LABELS, pollResults } from '@/lib/poll';
 import { can } from '@/lib/roles';
 import { addDays, addMonths, CATS, CAT_SQL, fmt, isDemoUser, MONTHS, MONTHS_FULL, refLabel, refTitle, sum } from '@/lib/stats';
 import { tashkentDay } from '@/lib/views';
 import '../../dashboard.css';
 
-export const metadata = { title: 'Boshqaruv paneli' };
+export const metadata = { title: 'Boşqaruv paneli' };
 export const dynamic = 'force-dynamic';
 
-const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
-const WEEK_ORDER = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ç', 'Pa', 'Ju', 'Ş'];
+const WEEK_ORDER = ['Du', 'Se', 'Ç', 'Pa', 'Ju', 'Ş', 'Ya'];
 const QUERY_COLORS = ['n-c1', 'n-c2', 'n-c3', 'n-c4', 'n-c5'];
 const APPEAL_SERIES = [
   { label: 'Bajarilgan', color: 'n-s1' },
@@ -157,9 +158,12 @@ export default async function DashboardPage() {
         searchError = String(e.message || e).slice(0, 200);
       }
     }
-    stats = { demo: false, views, appeals, search, searchError };
+    stats = { demo: false, views, appeals, search, searchError, audience: null };
   }
   const { views, appeals, search, searchError } = stats;
+  // Sahifalar, davlatlar va manbalar hozircha faqat demo rejimda: haqiqiy yig'ish hali ulanmagan
+  const audience = views ? stats.audience : null;
+  const audienceEmpty = <p className="f-empty">Hozirça ma’lumot yöq. Taşriflar statistikasi tez orada ulanadi.</p>;
 
   // Sana bo'yicha: Google so'nggi kunni hali bermagan bo'lsa ham davr batafsil sahifadagi bilan bir xil
   const weekStart = search ? addDays(search.range.end, -6) : '';
@@ -170,7 +174,7 @@ export default async function DashboardPage() {
   const queryParts = search ? (() => {
     const top = [...search.queries].sort((a, b) => b.clicks - a.clicks).slice(0, 4);
     const rest = search.totals.clicks - sum(top.map((q) => q.clicks));
-    return [...top.map((q) => ({ label: q.query, value: q.clicks })), ...(rest > 0 ? [{ label: 'Boshqalar', value: rest }] : [])]
+    return [...top.map((q) => ({ label: q.query, value: q.clicks })), ...(rest > 0 ? [{ label: 'Boşqalar', value: rest }] : [])]
       .map((p, i) => ({ ...p, color: QUERY_COLORS[i] }));
   })() : [];
   const goals = search ? [...search.queries].sort((a, b) => b.clicks - a.clicks).slice(0, 3) : [];
@@ -195,12 +199,15 @@ export default async function DashboardPage() {
   const before = appeals ? doneRate(appeals.months.slice(0, 6)) : null;
   const rateDelta = recent && before?.total ? (recent.rate - before.rate) * 100 : null;
 
+  // Saytdagi "Sörovnoma": haqiqiy ovozlar (demo akkauntda ham)
+  const poll = showContent ? pollResults() : null;
+
   return (
     <div className="n-wrap">
-      <h1 className="a-sr">Boshqaruv paneli</h1>
+      <h1 className="a-sr">Boşqaruv paneli</h1>
       <div className="n-crumbs">
-        <nav aria-label="Yo‘l">
-          <Icon name="house" /><span>Bosh sahifa</span><Icon name="right" /><span aria-current="page">Boshqaruv paneli</span>
+        <nav aria-label="Yöl">
+          <Icon name="house" /><span>Boş sahifa</span><Icon name="right" /><span aria-current="page">Boşqaruv paneli</span>
         </nav>
         <p>
           {stats.demo && <span className="f-demo" title="Bu raqamlar namuna, haqiqiy statistika emas"><Icon name="info" />Demo ma’lumotlar</span>}
@@ -212,20 +219,20 @@ export default async function DashboardPage() {
         <div className="n-col n-col--wide">
           <div className="n-pair">
             {views && (
-              <NCard title="Ko‘rishlar (7 kun)" href={`${VIEWS_HREF}?davr=7`}>
+              <NCard title="Körişlar (7 kun)" href={`${VIEWS_HREF}?davr=7`}>
                 <div className="n-statrow">
                   <div className="n-stat"><b>{fmt(weekTotal)}</b><Trend cur={weekTotal} prev={prevWeekTotal} /></div>
                   <MiniBars items={weekBars} />
                 </div>
-                <NFoot text={`O‘tgan hafta: ${fmt(prevWeekTotal)}`} href={`${VIEWS_HREF}?davr=7`} label="Ko‘rishlar: batafsil" />
+                <NFoot text={`Ötgan hafta: ${fmt(prevWeekTotal)}`} href={`${VIEWS_HREF}?davr=7`} label="Körişlar: batafsil" />
               </NCard>
             )}
             {views && (
-              <NCard title="Google’dan kirishlar (7 kun)" href={`${GOOGLE_HREF}?davr=7&m=clicks`} className="n-card--wave">
+              <NCard title="Google’dan kirişlar (7 kun)" href={`${GOOGLE_HREF}?davr=7&m=clicks`} className="n-card--wave">
                 {search ? (
                   <>
                     <div className="n-stat"><b>{fmt(clicks7)}</b><Trend cur={clicks7} prev={prevClicks7} /></div>
-                    <WaveArea points={last7.map((d) => ({ label: WEEKDAYS[new Date(d.date).getUTCDay()], value: d.clicks }))} caption={`O‘tgan hafta: ${fmt(prevClicks7)}`} />
+                    <WaveArea points={last7.map((d) => ({ label: WEEKDAYS[new Date(d.date).getUTCDay()], value: d.clicks }))} caption={`Ötgan hafta: ${fmt(prevClicks7)}`} />
                   </>
                 ) : <GscState error={searchError} />}
               </NCard>
@@ -243,7 +250,7 @@ export default async function DashboardPage() {
             {appeals && (
               <NCard title="Murojaatlar (bu oy)" href={APPEALS_HREF}>
                 <div className="n-stat"><b>{fmt(appeals.month)}</b><Trend cur={appeals.month} prev={appeals.prevMonth} /></div>
-                <NFoot text={`O‘tgan oy: ${fmt(appeals.prevMonth)}`} href="/admin/murojaatlar" label="Murojaatlar ro‘yxati" />
+                <NFoot text={`Ötgan oy: ${fmt(appeals.prevMonth)}`} href="/admin/murojaatlar" label="Murojaatlar röyxati" />
               </NCard>
             )}
           </div>
@@ -258,21 +265,21 @@ export default async function DashboardPage() {
         {(views || appeals) && (
           <div className="n-col">
             {views && (
-              <NCard title="Qidiruv so‘rovlari" href={`${GOOGLE_HREF}?davr=28#tafsilot`} className="n-card--traffic">
+              <NCard title="Qidiruv sörovlari" href={`${GOOGLE_HREF}?davr=28#tafsilot`} className="n-card--traffic">
                 {search ? (queryParts.length ? (
                   <>
                     <ShareBlocks parts={queryParts} />
                     <KeyList items={queryParts.map((p) => ({ ...p, text: share(p.value, search.totals.clicks) }))} />
                   </>
-                ) : <p className="f-empty">Bu davrda bosishlar yo‘q</p>) : <GscState error={searchError} />}
+                ) : <p className="f-empty">Bu davrda bosişlar yöq</p>) : <GscState error={searchError} />}
                 <footer className="n-report">
-                  <b>To‘liq hisobot</b>
-                  <Link href={`${GOOGLE_HREF}?davr=28`} className="n-outbtn"><Icon name="chart" />Ochish</Link>
+                  <b>Töliq hisobot</b>
+                  <Link href={`${GOOGLE_HREF}?davr=28`} className="n-outbtn"><Icon name="chart" />Oçiş</Link>
                 </footer>
               </NCard>
             )}
             {appeals && (
-              <NCard title="Bajarish darajasi" href={`${APPEALS_HREF}?davr=180`} className="n-card--grow">
+              <NCard title="Bajariş darajasi" href={`${APPEALS_HREF}?davr=180`} className="n-card--grow">
                 <div className="n-rate">
                   <b>{recent.total ? `${Math.round(recent.rate * 100)}%` : '—'}</b>
                   <span>
@@ -286,7 +293,7 @@ export default async function DashboardPage() {
                     series={APPEAL_SERIES}
                     columns={appeals.months.slice(-6).map((m) => ({ key: m.key, label: m.label, title: m.title, parts: [m.done, m.rejected, m.open] }))}
                   />
-                ) : <p className="f-empty">Hozircha murojaat kelib tushmagan</p>}
+                ) : <p className="f-empty">Hozirça murojaat kelib tuşmagan</p>}
               </NCard>
             )}
           </div>
@@ -296,14 +303,14 @@ export default async function DashboardPage() {
           <div className="n-col">
             <section className="n-heroCard">
               <img src="/logo.png" alt="" className="n-heroCard__mark" />
-              <header className="n-card__head"><h2>Jami ko‘rishlar (7 kun)</h2><Link href={`${VIEWS_HREF}?davr=7`} className="n-card__more" aria-label="Jami ko‘rishlar: batafsil" title="Batafsil"><Icon name="more" /></Link></header>
-              <Gauge share={weekTotal ? newsAndNotices / weekTotal : 0} value={fmt(weekTotal)} caption="ko‘rish" />
+              <header className="n-card__head"><h2>Jami körişlar (7 kun)</h2><Link href={`${VIEWS_HREF}?davr=7`} className="n-card__more" aria-label="Jami körişlar: batafsil" title="Batafsil"><Icon name="more" /></Link></header>
+              <Gauge share={weekTotal ? newsAndNotices / weekTotal : 0} value={fmt(weekTotal)} caption="köriş" />
               <div className="n-heroCard__pair">
                 <div><p><i className="is-solid" /><b>{fmt(newsAndNotices)}</b></p><small>Yangilik va e’lonlar</small></div>
                 <div><p><i /><b>{fmt(views.week[2])}</b></p><small>Himoya e’lonlari</small></div>
               </div>
               <div className="n-heroCard__foot">
-                <h3>Ko‘rishlar tarkibi</h3>
+                <h3>Körişlar tarkibi</h3>
                 <div className="n-heroCard__bar" role="img" aria-label={CATS.map((c, i) => `${c.label}: ${share(views.week[i], weekTotal)}`).join(', ')}>
                   {CATS.map((c, i) => (views.week[i] > 0 ? <span key={c.id} className={`is-${i}`} style={{ flexGrow: views.week[i] }} title={`${c.label}: ${fmt(views.week[i])}`} /> : null))}
                 </div>
@@ -312,7 +319,7 @@ export default async function DashboardPage() {
                 </ul>
               </div>
             </section>
-            <NCard title="Kunlar bo‘yicha ko‘rishlar" href={`${VIEWS_HREF}?davr=28`} className="n-card--grow">
+            <NCard title="Kunlar böyiça körişlar" href={`${VIEWS_HREF}?davr=28`} className="n-card--grow">
               <WeekHeat rows={heatRows(views.days, today)} days={WEEK_ORDER} />
             </NCard>
           </div>
@@ -320,8 +327,8 @@ export default async function DashboardPage() {
       </div>
 
       {views && (
-        <div className="n-bottom">
-          <NCard title="Eng ko‘p ko‘rilganlar" href={`${VIEWS_HREF}?davr=28#materiallar`}>
+        <div className={`n-bottom ${poll ? 'n-bottom--3' : ''}`}>
+          <NCard title="Eng köp körilganlar" href={`${VIEWS_HREF}?davr=28#materiallar`}>
             {views.top.length ? (
               <ul className="f-tx">
                 {views.top.map((t) => {
@@ -334,13 +341,13 @@ export default async function DashboardPage() {
                         <b className="f-tx__title">{t.title}</b>
                         <small className="f-tx__meta">{t.category}{t.date ? ` · ${fmtDate(t.date)}` : ''}</small>
                       </span>
-                      <span className="f-tx__n"><b>{fmt(t.count)}</b><small>ko‘rish</small></span>
+                      <span className="f-tx__n"><b>{fmt(t.count)}</b><small>köriş</small></span>
                     </>
                   );
                   return <li key={t.key}>{t.href ? <Link href={t.href}>{inner}</Link> : <div>{inner}</div>}</li>;
                 })}
               </ul>
-            ) : <p className="f-empty">Ko‘rishlar hali yozilmagan. Saytda yangilik yoki e’lon ochilganda shu yerda ko‘rinadi.</p>}
+            ) : <p className="f-empty">Körişlar hali yozilmagan. Saytda yangilik yoki e’lon oçilganda şu yerda körinadi.</p>}
           </NCard>
 
           <NCard title="Qidiruv samaradorligi" href={`${GOOGLE_HREF}?davr=28&sort=ctr&m=ctr#tafsilot`}>
@@ -352,12 +359,48 @@ export default async function DashboardPage() {
                     <div>
                       <p className="f-goals__top"><b>{q.query}</b><em>{pct1(q.ctr)}</em></p>
                       <DotProgress value={q.ctr} tone="blue" />
-                      <p className="f-goals__sub"><span>O‘rtacha o‘rin: {q.position.toFixed(1).replace('.', ',')}</span><span><b>{fmt(q.clicks)}</b> / {fmt(q.impressions)}</span></p>
+                      <p className="f-goals__sub"><span>Örtaça örin: {q.position.toFixed(1).replace('.', ',')}</span><span><b>{fmt(q.clicks)}</b> / {fmt(q.impressions)}</span></p>
                     </div>
                   </li>
                 ))}
               </ul>
-            ) : <p className="f-empty">Bu davrda so‘rovlar yo‘q</p>) : <GscState error={searchError} />}
+            ) : <p className="f-empty">Bu davrda sörovlar yöq</p>) : <GscState error={searchError} />}
+          </NCard>
+
+          {poll && (
+            <NCard title="Saytga baho (sörovnoma)">
+              <p className="n-card__sub">Jami ovozlar: {fmt(poll.total)}. Bitta qurilmadan bitta ovoz</p>
+              {poll.total ? (
+                <RankBars items={POLL_CHOICES.map((c) => ({
+                  key: c,
+                  label: `${POLL_LABELS[c]} · ${Math.round((poll.counts[c] / poll.total) * 100)}%`,
+                  value: poll.counts[c],
+                }))} />
+              ) : <p className="f-empty">Hali ovoz berilmagan. Sörovnoma saytning boş sahifasida, “Biz bilan boğlaning” bölimida.</p>}
+            </NCard>
+          )}
+        </div>
+      )}
+
+      {views && (
+        <div className="n-trio">
+          <NCard title="Ommabop sahifalar">
+            <p className="n-card__sub">Oxirgi 7 kun, körişlar</p>
+            {audience ? <RankBars items={audience.pages} /> : audienceEmpty}
+          </NCard>
+          <NCard title="Top 10 davlat">
+            <p className="n-card__sub">Oxirgi 7 kun, körişlar</p>
+            {audience ? <RankBars items={audience.countries} /> : audienceEmpty}
+          </NCard>
+          <NCard title="Qayerdan kelişmoqda">
+            <p className="n-card__sub">Oxirgi 7 kun, körişlar</p>
+            {audience ? (
+              <>
+                <RankBars items={audience.sources} />
+                <h3 className="n-rank__label">Havolalar</h3>
+                <RankBars items={audience.referrers} />
+              </>
+            ) : audienceEmpty}
           </NCard>
         </div>
       )}

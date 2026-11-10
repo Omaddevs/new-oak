@@ -1,8 +1,10 @@
 // Yangiliklar va e'lonlar. Ro'yxat saytda saqlanmaydi: ochilishda remote.js bazadan to'ldiradi.
 // type: 'yangilik' | 'elon'. image bo'sh bo'lsa logo bilan placeholder.
+import { t } from '../i18n';
+
 export const NEWS_TYPES = [
-  { value: 'yangilik', label: 'Yangiliklar' },
-  { value: 'elon', label: 'E’lonlar' },
+  { value: 'yangilik', label: t('list.news') },
+  { value: 'elon', label: t('list.elon') },
 ];
 
 export const ALL_NEWS = [];

@@ -44,7 +44,7 @@ export default function ViewsFlow({ flow, series, href }) {
     <>
       <div className="n-flowhead">
         <div className="n-flowtitle">
-          <h2>Ko‘rishlar dinamikasi</h2>
+          <h2>Körişlar dinamikasi</h2>
           <div className="n-hero">
             <b>{fmt(total(current))}</b>
             {active > 0
@@ -60,7 +60,7 @@ export default function ViewsFlow({ flow, series, href }) {
               </button>
             ))}
           </div>
-          <Link href={href} className="n-roundbtn" aria-label="Boshqa davrni tanlash" title="Boshqa davrni tanlash"><Icon name="calendar" /></Link>
+          <Link href={href} className="n-roundbtn" aria-label="Boşqa davrni tanlaş" title="Boşqa davrni tanlaş"><Icon name="calendar" /></Link>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ export default function ViewsFlow({ flow, series, href }) {
                 key={`${period}-${c.label}-${i}`}
                 type="button"
                 className={`n-bar${i === active ? ' is-active' : ''}${isLast ? ' is-partial' : ''}`}
-                aria-label={`${c.title}: ${fmt(t)} ta ko‘rish${isLast ? ', davr hali tugamagan' : ''}`}
+                aria-label={`${c.title}: ${fmt(t)} ta köriş${isLast ? ', davr hali tugamagan' : ''}`}
                 onMouseEnter={() => setHover(i)}
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}

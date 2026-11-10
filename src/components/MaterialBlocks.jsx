@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ConsentFrame from './ConsentFrame';
 import Lightbox from './Lightbox';
 import RichText from './RichText';
+import { localizeData, t } from '../i18n';
 
 /** oak.uz material matnini yuklash: { status: 'loading' | 'ok' | 'missing' | 'error', item }, retry */
 export function useMaterial(id, enabled = true) {
@@ -17,7 +18,7 @@ export function useMaterial(id, enabled = true) {
         if (r.status === 404) return { status: 'missing', item: null };
         // Statik hostingda SPA fallback index.html qaytarishi mumkin
         if (!r.ok || !r.headers.get('content-type')?.includes('json')) throw new Error(String(r.status));
-        return r.json().then((item) => ({ status: 'ok', item }));
+        return r.json().then((item) => ({ status: 'ok', item: localizeData(item) }));
       })
       .then(setState)
       .catch((e) => { if (e.name !== 'AbortError') setState({ status: 'error', item: null }); });
@@ -51,7 +52,7 @@ function Images({ items, title }) {
   return (
     <div className={`mdoc__images mdoc__images--n${Math.min(items.length, 3)}`}>
       {items.map((img, i) => (
-        <button type="button" key={img.src} className="mdoc__image" onClick={() => setOpen(i)} aria-label={`${i + 1}-rasmni kattalashtirish`}>
+        <button type="button" key={img.src} className="mdoc__image" onClick={() => setOpen(i)} aria-label={t('news.zoom', { n: i + 1 })}>
           <img src={img.src} alt={img.alt || `${title} — ${i + 1}`} loading="lazy" />
         </button>
       ))}

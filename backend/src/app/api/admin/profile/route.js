@@ -15,10 +15,10 @@ export const PATCH = adminRoute(null, async ({ req, user }) => {
   // Avval parol tekshiriladi: xato bo'lsa hech narsa saqlanmaydi
   let newHash = null;
   if (body.newPassword) {
-    if (durableLimited(`profile-password:${user.id}`, 5, 15 * 60 * 1000)) fail(429, 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.');
+    if (durableLimited(`profile-password:${user.id}`, 5, 15 * 60 * 1000)) fail(429, 'Urinişlar soni oşib ketdi. 15 daqiqadan keyin qayta urinib köring.');
     const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id);
     if (!(await verifyPassword(String(body.currentPassword ?? ''), row.password_hash))) {
-      fail(400, 'Joriy parol noto‘g‘ri', { currentPassword: true });
+      fail(400, 'Joriy parol notöğri', { currentPassword: true });
     }
     const problem = passwordProblem(body.newPassword, user.phone);
     if (problem) fail(400, problem, { newPassword: true });
@@ -28,12 +28,12 @@ export const PATCH = adminRoute(null, async ({ req, user }) => {
   if (name !== user.name) {
     db.prepare("UPDATE users SET name = ?, updated_at = datetime('now') WHERE id = ?").run(name, user.id);
     // Jurnalda foydalanuvchi ismi bilan yoziladi: ism almashgani ham iz qoldirsin
-    audit(user, 'update', 'user', user.id, `Ismini o‘zgartirdi: ${name}`);
+    audit(user, 'update', 'user', user.id, `Ismini özgartirdi: ${name}`);
   }
   if (newHash) {
     db.prepare("UPDATE users SET password_hash = ?, is_demo = 0, must_change_password = 0, updated_at = datetime('now') WHERE id = ?").run(newHash, user.id);
     deleteUserSessions(user.id, await currentToken());
-    audit({ name }, 'password', 'user', user.id, 'Parolini o‘zgartirdi');
+    audit({ name }, 'password', 'user', user.id, 'Parolini özgartirdi');
   }
   return { ok: true };
 }, { duringSetup: true });

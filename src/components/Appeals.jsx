@@ -1,4 +1,5 @@
 import Icon from './Icon';
+import { t } from '../i18n';
 
 /* "Murojaatlar bilan ishlash" sahifasi bloklari (oak.uz/pages/73).
  *   hotlines — murojaat kanallari: telefon/e-mail kartalari, ish vaqti, reglament PDF
@@ -35,7 +36,7 @@ export function Hotlines({ block }) {
             {it.hours && <span className="ahot__hours"><Icon name="clock" size="sm" />{it.hours}</span>}
             {it.file && (
               <a href={it.file.href} className="ahot__file" target="_blank" rel="noopener noreferrer" title={it.file.title}>
-                <Icon name="download" size="sm" />Регламент <small>PDF</small>
+                <Icon name="download" size="sm" />{t('appeals.regulation')} <small>PDF</small>
               </a>
             )}
           </li>
@@ -80,7 +81,7 @@ export function Schedule({ block }) {
         </ol>
       </div>
       {block.note && (
-        <p className="asched__note"><Icon name="alert" size="sm" /><span><b>Изоҳ:</b> {block.note}</span></p>
+        <p className="asched__note"><Icon name="alert" size="sm" /><span><b>{t('note')}:</b> {block.note}</span></p>
       )}
     </section>
   );

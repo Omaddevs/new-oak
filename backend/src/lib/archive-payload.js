@@ -6,7 +6,7 @@ const MAX_ITEMS = 200;
 const statusOf = (v) => (v === 'draft' ? 'draft' : 'published');
 
 function failIf(errors) {
-  if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni to‘ldiring', errors);
+  if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni töldiring', errors);
 }
 
 export function elonPayload(d) {
@@ -35,7 +35,7 @@ export function elonPayload(d) {
 }
 
 export function materialPayload(d) {
-  if (!Array.isArray(d.blocks)) fail(400, 'Noto‘g‘ri ma’lumot');
+  if (!Array.isArray(d.blocks)) fail(400, 'Notöğri ma’lumot');
   assertSafeUrls(d.blocks);
   const p = {
     status: statusOf(d.status),
@@ -52,8 +52,8 @@ export function materialPayload(d) {
 
 /** Reestr qatori: ustunlar soni jadvalniki bilan bir xil */
 export function cellsPayload(d, columns) {
-  if (!Array.isArray(d.cells) || d.cells.length !== columns.length) fail(400, 'Noto‘g‘ri ma’lumot');
+  if (!Array.isArray(d.cells) || d.cells.length !== columns.length) fail(400, 'Notöğri ma’lumot');
   const cells = d.cells.map((c) => str(c, 5000));
-  if (!cells.some(Boolean)) fail(400, 'Kamida bitta katakni to‘ldiring');
+  if (!cells.some(Boolean)) fail(400, 'Kamida bitta katakni töldiring');
   return cells;
 }

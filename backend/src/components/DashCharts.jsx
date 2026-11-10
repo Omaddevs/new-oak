@@ -133,7 +133,7 @@ export function StackedBars({ columns, series, highlight, selected, onSelect, on
               type="button"
               className={i === selected ? 'is-selected' : ''}
               aria-pressed={i === selected}
-              aria-label={`${c.title ?? c.label}: ${fmt(totals[i])} ta ko‘rish`}
+              aria-label={`${c.title ?? c.label}: ${fmt(totals[i])} ta köriş`}
               onClick={() => onSelect(i)}
               onMouseEnter={() => onPreview?.(i)}
             />

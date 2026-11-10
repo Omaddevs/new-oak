@@ -6,7 +6,7 @@ const STATUSES = ['new', 'in_progress', 'done', 'rejected'];
 export function appealsFilter(sp) {
   const where = [];
   const args = [];
-  if (['contact', 'corruption'].includes(sp.get('kind'))) { where.push('kind = ?'); args.push(sp.get('kind')); }
+  if (['contact', 'corruption', 'chat'].includes(sp.get('kind'))) { where.push('kind = ?'); args.push(sp.get('kind')); }
   if (STATUSES.includes(sp.get('status'))) { where.push('status = ?'); args.push(sp.get('status')); }
   if (sp.get('q')) {
     const t = likeTerm(sp.get('q'));

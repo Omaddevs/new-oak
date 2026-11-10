@@ -18,6 +18,6 @@ export const PATCH = adminRoute('appeals', async ({ req, user, params }) => {
 export const DELETE = adminRoute('users', async ({ user, params }) => {
   find(params.id);
   getDb().prepare('DELETE FROM appeals WHERE id = ?').run(params.id);
-  audit(user, 'delete', 'appeal', params.id, 'Murojaat o‘chirildi');
+  audit(user, 'delete', 'appeal', params.id, 'Murojaat öçirildi');
   return { ok: true };
 });

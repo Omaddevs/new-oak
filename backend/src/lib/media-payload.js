@@ -19,6 +19,6 @@ export function mediaPayload(d) {
     errors.src = true;
     fail(400, p.kind === 'video' ? 'YouTube havolasi yoki video fayl kerak' : 'Audio fayl kerak', errors);
   }
-  if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni to‘ldiring', errors);
+  if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni töldiring', errors);
   return p;
 }

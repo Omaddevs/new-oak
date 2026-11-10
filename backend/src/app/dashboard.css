@@ -251,6 +251,8 @@ a.s-breakdown__label:hover { color: var(--c-blue); }
 .n-col--wide { flex: 2.06 1 0; }
 .n-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .n-bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.n-bottom--3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); }
+@container (max-width: 1240px) { .n-bottom--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .n-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 20px 22px; background: var(--white); border: 1px solid var(--n-line); border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 40, 90, .04); }
 .n-card--grow { flex: 1; }
@@ -411,3 +413,17 @@ a.s-breakdown__label:hover { color: var(--c-blue); }
   .n-bars__axis small { width: 44px; font-size: 11.5px; }
   .n-bars__plot { left: 52px; }
 }
+
+/* Auditoriya: sahifalar, davlatlar, manbalar */
+.n-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.n-card__sub { margin: -8px 0 14px; color: var(--muted); font-size: 12.5px; }
+.n-rank { display: grid; gap: 14px; }
+.n-rank p { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; color: var(--ink); font-size: 14px; }
+.n-rank p span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n-rank p b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.n-rank em { flex: none; min-width: 28px; padding: 1px 6px; border-radius: 5px; background: var(--n-track); color: var(--muted); font-size: 11.5px; font-style: normal; font-weight: 600; text-align: center; }
+.n-rank__track { display: block; height: 8px; overflow: hidden; border-radius: 99px; background: var(--n-track); }
+.n-rank__track i { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
+.n-rank__label { margin: 18px 0 12px; padding-top: 16px; border-top: 1px solid var(--n-line); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+@container (max-width: 1240px) { .n-trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 700px) { .n-trio { grid-template-columns: minmax(0, 1fr); } }

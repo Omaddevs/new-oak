@@ -16,6 +16,6 @@ export function pressPayload(d) {
   if (p.title.length < 3) errors.title = true;
   if (!isIsoDate(p.date)) errors.date = true;
   if (!p.href) errors.href = true;
-  if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni to‘ldiring', errors);
+  if (Object.keys(errors).length) fail(400, 'Belgilangan maydonlarni töldiring', errors);
   return p;
 }

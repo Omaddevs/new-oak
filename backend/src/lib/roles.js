@@ -1,8 +1,8 @@
 // Rollar va ruxsatlar. Client komponentlar ham ishlatadi — server kodi import qilinmaydi.
 export const ROLES = {
-  admin: { label: 'Administrator', hint: 'Barcha bo‘limlar, foydalanuvchilar va sozlamalar' },
+  admin: { label: 'Administrator', hint: 'Barça bölimlar, foydalanuvçilar va sozlamalar' },
   editor: { label: 'Muharrir', hint: 'Yangiliklar, sahifalar, matbuot, mediateka va fayllar' },
-  operator: { label: 'Operator', hint: 'Faqat murojaatlar bilan ishlash' },
+  operator: { label: 'Operator', hint: 'Faqat murojaatlar bilan işlaş' },
 };
 
 const PERMS = {

@@ -2,19 +2,20 @@ import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import PageBanner from '../components/PageBanner';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { t } from '../i18n';
 
 /** Mavjud bo'lmagan manzillar uchun (GA'da bosh sahifa sifatida hisoblanmasligi uchun alohida sahifa) */
 export default function NotFoundPage() {
-  useDocumentTitle('Sahifa topilmadi');
+  useDocumentTitle(t('nf.title'));
   return (
     <>
-      <PageBanner title="Sahifa topilmadi" crumbs={[{ title: '404' }]} />
+      <PageBanner title={t('nf.title')} crumbs={[{ title: '404' }]} />
       <section className="npage">
         <div className="container container--narrow">
           <div className="nempty nf">
             <b className="nf__code">404</b>
-            <p>Siz qidirayotgan sahifa mavjud emas yoki boshqa manzilga ko‘chirilgan.</p>
-            <Link to="/" className="nside__btn nf__btn"><Icon name="chevronR" className="flip" />Bosh sahifaga qaytish</Link>
+            <p>{t('nf.text')}</p>
+            <Link to="/" className="nside__btn nf__btn"><Icon name="chevronR" className="flip" />{t('nf.back')}</Link>
           </div>
         </div>
       </section>

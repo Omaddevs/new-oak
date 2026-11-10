@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { t } from '../i18n';
 
-const SITE = 'Oliy attestatsiya komissiyasi | OAK';
+const ABBR = t('site.abbr');
+const SITE = `${t('site.name')} | ${ABBR}`;
 
 /**
  * Sahifa sarlavhasi va meta description'ni o'rnatadi.
@@ -10,7 +12,7 @@ const SITE = 'Oliy attestatsiya komissiyasi | OAK';
 export default function useDocumentTitle(title, description) {
   useEffect(() => {
     if (title === null) return undefined; // null — sarlavhani ichki komponent (masalan 404) o'rnatadi
-    document.title = title ? `${title} | OAK` : SITE;
+    document.title = title ? `${title} | ${ABBR}` : SITE;
     if (description) {
       const meta = document.querySelector('meta[name="description"]');
       const prev = meta?.getAttribute('content');

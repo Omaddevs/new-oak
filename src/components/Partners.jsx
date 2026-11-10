@@ -1,4 +1,5 @@
 import { PARTNERS } from '../data/content';
+import { t } from '../i18n';
 
 // Manba: oak.uz "Foydali resurslar" bloki
 function Row({ items, reverse }) {
@@ -34,7 +35,7 @@ export default function Partners() {
   const row2 = [...PARTNERS.slice(half), ...PARTNERS.slice(0, half)];
   return (
     <section className="partners">
-      <h2 className="section__title section__title--light section__title--center">Foydali resurslar</h2>
+      <h2 className="section__title section__title--light section__title--center">{t('partners.title')}</h2>
       <Row items={PARTNERS} />
       <Row items={row2} reverse />
     </section>

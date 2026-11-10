@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ToTop from './components/ToTop';
+import ChatBot from './components/ChatBot';
 import HomePage from './pages/HomePage';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
@@ -15,6 +16,7 @@ import ContactPage from './pages/ContactPage';
 import DefensePage from './pages/DefensePage';
 import MaterialPage from './pages/MaterialPage';
 import OpenDataPage from './pages/OpenDataPage';
+import SubscriptionPage from './pages/SubscriptionPage';
 import { PAGES, pageHref } from './data/pages';
 import { oakTarget } from './lib/oakLinks';
 import { initAnalytics, trackPageView } from './lib/analytics';
@@ -77,6 +79,7 @@ export default function App() {
           <Route path="/mediateka/:tab" element={<MediaPage />} />
           <Route path="/muhokamalar-forumi" element={<ProposalsPage />} />
           <Route path="/boglanish" element={<ContactPage />} />
+          <Route path="/obuna" element={<SubscriptionPage />} />
           <Route path="/contact" element={<Navigate to="/boglanish" replace />} />
           <Route path="/map" element={<Navigate to="/sayt-xaritasi" replace />} />
           <Route path="/corruption" element={<Navigate to="/korrupsiyaga-qarshi-murojaat" replace />} />
@@ -86,6 +89,7 @@ export default function App() {
       </main>
       <Footer />
       <ToTop />
+      <ChatBot />
       <AnalyticsTracker />
       <A11yWidget />
     </A11yProvider>

@@ -15,5 +15,5 @@ export async function GET(req) {
   const data = /^\d{1,4}$/.test(raw) ? materialList(Number(raw), { q: sp.get('q') ?? '', page }) : null;
   return data
     ? NextResponse.json(data, { headers: CACHE })
-    : NextResponse.json({ error: 'Bo‘lim topilmadi' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    : NextResponse.json({ error: 'Bölim topilmadi' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 }

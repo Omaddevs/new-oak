@@ -5,6 +5,7 @@ import SmartLink from '../components/SmartLink';
 import Councils from '../components/Councils';
 import PageBanner from '../components/PageBanner';
 import PageAside from '../components/PageAside';
+import LangNotice from '../components/LangNotice';
 import DefenseList from '../components/DefenseList';
 import PressList from '../components/PressList';
 import Regulation from '../components/Regulation';
@@ -17,6 +18,8 @@ import NotFoundPage from './NotFoundPage';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getPage, pageHref } from '../data/pages';
 import { isRoute, localHref } from '../lib/oakLinks';
+import Highlight from '../components/Highlight';
+import { foldSearch, t } from '../i18n';
 
 function BlockTitle({ icon, children }) {
   return (
@@ -115,7 +118,7 @@ function OrgNode({ node }) {
         </ul>
       )}
       {node.staff != null && (
-        <span className="org__staff" title="Shtat birligi"><Icon name="users" size="sm" />{node.staff} nafar</span>
+        <span className="org__staff" title={t('info.staffUnit')}><Icon name="users" size="sm" />{t('info.people', { n: node.staff })}</span>
       )}
     </div>
   );
@@ -173,12 +176,12 @@ function Figure({ block }) {
     <section className="ipage__block">
       <BlockTitle icon={block.icon}>{block.title}</BlockTitle>
       <figure className="ifig">
-        <a href={block.src} target="_blank" rel="noopener noreferrer" aria-label="To‘liq o‘lchamda ochish">
+        <a href={block.src} target="_blank" rel="noopener noreferrer" aria-label={t('info.openFull')}>
           <img src={block.src} alt={block.alt || ''} width={block.width} height={block.height} loading="lazy" />
         </a>
         <figcaption>
-          <a href={block.src} target="_blank" rel="noopener noreferrer"><Icon name="external" size="sm" />To‘liq o‘lchamda ochish</a>
-          <a href={block.src} download><Icon name="download" size="sm" />Yuklab olish</a>
+          <a href={block.src} target="_blank" rel="noopener noreferrer"><Icon name="external" size="sm" />{t('info.openFull')}</a>
+          <a href={block.src} download><Icon name="download" size="sm" />{t('download')}</a>
         </figcaption>
       </figure>
     </section>
@@ -194,7 +197,7 @@ function Covers({ block }) {
         {block.items.map((c) => (
           <li key={c.src}>
             <figure className="icover">
-              <img src={c.src} alt={`Muqova: ${c.caption}`} loading="lazy" />
+              <img src={c.src} alt={t('info.cover', { v: c.caption })} loading="lazy" />
               <figcaption>{c.caption}</figcaption>
             </figure>
           </li>
@@ -242,7 +245,7 @@ function Leader({ p }) {
             <li key={e}><a href={`mailto:${e}`}><Icon name="mail" size="sm" />{e}</a></li>
           ))}
           {p.reception && (
-            <li title="Qabul kunlari"><Icon name="clock" size="sm" />{p.reception}</li>
+            <li title={t('info.reception')}><Icon name="clock" size="sm" />{p.reception}</li>
           )}
         </ul>
 
@@ -254,7 +257,7 @@ function Leader({ p }) {
             aria-controls={bodyId}
             onClick={() => setOpen((v) => !v)}
           >
-            Biografiya <Icon name="chevron" size="sm" />
+            {t('info.bio')} <Icon name="chevron" size="sm" />
           </button>
         )}
       </div>
@@ -263,7 +266,7 @@ function Leader({ p }) {
         <div id={bodyId} className="leader__more" hidden={!open}>
           {p.bio?.length > 0 && (
             <div className="leader__bio">
-              <h4>Qisqa biografiya</h4>
+              <h4>{t('info.bioShort')}</h4>
               {p.bio.map((t) => <p key={t.slice(0, 48)}>{t}</p>)}
             </div>
           )}
@@ -312,7 +315,7 @@ function UnitNav({ block, page }) {
             <span className="unav__ic"><Icon name={it?.icon || u.icon} /></span>
             <span className="unav__body">
               <b>{it?.title || u.title}</b>
-              {count > 0 && <span>{count} nafar xodim</span>}
+              {count > 0 && <span>{t('info.employees', { n: count })}</span>}
             </span>
             <Icon name="chevron" size="sm" />
           </a>
@@ -358,7 +361,7 @@ function StaffCard({ p }) {
               aria-controls={bodyId}
               onClick={() => setOpen((v) => !v)}
             >
-              Biografiya <Icon name="chevron" size="sm" />
+              {t('info.bio')} <Icon name="chevron" size="sm" />
             </button>
           )}
         </div>
@@ -380,7 +383,7 @@ function Unit({ block }) {
     <section className="ipage__block unit" id={block.id}>
       <BlockTitle icon={block.icon}>
         {block.title}
-        {staff.length > 0 && <span className="unit__count">{staff.length} nafar</span>}
+        {staff.length > 0 && <span className="unit__count">{t('info.people', { n: staff.length })}</span>}
       </BlockTitle>
 
       {staff.length > 0 && (
@@ -393,8 +396,8 @@ function Unit({ block }) {
         <details className="unit__duties">
           <summary>
             <Icon name="list" />
-            <span>{block.dutiesTitle || 'Asosiy vazifalar'}</span>
-            <em>{duties.length} ta</em>
+            <span>{block.dutiesTitle || t('info.duties')}</span>
+            <em>{t('info.n', { n: duties.length })}</em>
             <Icon name="chevron" size="sm" />
           </summary>
           <ul className="unit__list">
@@ -480,8 +483,8 @@ function Apply({ block }) {
   );
 }
 
-/** Qidiruv uchun: kichik harf + turli apostroflarni bittaga keltirish */
-const norm = (s) => s.toLowerCase().replace(/[‘’ʻʼ`´']/g, '\'').replace(/\s+/g, ' ');
+/** Qidiruv uchun: yozuv, harf kattaligi va apostroflar ahamiyatsiz */
+const norm = (s) => foldSearch(s);
 
 /** Javob bo'laklarini bitta matnga yig'ish (qidiruv uchun) */
 const flatText = (parts) =>
@@ -490,21 +493,6 @@ const flatText = (parts) =>
     const list = (p.ul ?? p.ol ?? []).map((it) => (typeof it === 'string' ? it : `${it.text} ${it.ul.join(' ')}`));
     return [p.title, ...list].filter(Boolean).join(' ');
   }).join(' ');
-
-/** Savol matnida topilgan so'zni ajratib ko'rsatish */
-function Mark({ text, q }) {
-  if (!q) return text;
-  const n = norm(text);
-  const out = [];
-  let from = 0;
-  for (let i = n.indexOf(q); i !== -1; i = n.indexOf(q, i + q.length)) {
-    if (i > from) out.push(text.slice(from, i));
-    out.push(<mark key={i}>{text.slice(i, i + q.length)}</mark>);
-    from = i + q.length;
-  }
-  out.push(text.slice(from));
-  return out;
-}
 
 function FaqAnswer({ parts }) {
   return parts.map((p, i) => {
@@ -536,7 +524,7 @@ function FaqItem({ item, n, open, onToggle, q }) {
       <h3>
         <button type="button" className="ifaq__q" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
           <span className="ifaq__n" aria-hidden="true">{String(n).padStart(2, '0')}</span>
-          <span className="ifaq__text"><Mark text={item.q} q={q} /></span>
+          <span className="ifaq__text"><Highlight text={item.q} q={q} /></span>
           <Icon name="chevron" />
         </button>
       </h3>
@@ -582,13 +570,13 @@ function Faq({ block }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Savollar va javoblardan izlash"
-            aria-label="Savollar va javoblardan izlash"
+            placeholder={t('info.faqSearch')}
+            aria-label={t('info.faqSearch')}
           />
         </label>
-        <div className="ifaq__chips" role="group" aria-label="Mavzular">
+        <div className="ifaq__chips" role="group" aria-label={t('info.topics')}>
           <button type="button" className={`ifaq__chip${topic ? '' : ' is-active'}`} aria-pressed={!topic} onClick={() => setTopic('')}>
-            Barchasi <em>{all.length}</em>
+            {t('all')} <em>{all.length}</em>
           </button>
           {block.topics.map((t) => (
             <button
@@ -605,12 +593,12 @@ function Faq({ block }) {
       </div>
 
       <div className="nresult" role="status">
-        <span>Topildi: <b>{shown.length}</b> ta savol</span>
+        <span>{t('info.faqFound', { n: <b>{shown.length}</b> })}</span>
         <span className="ifaq__actions">
-          {(q || topic) && <button type="button" onClick={reset}>Tozalash <Icon name="close" size="sm" /></button>}
+          {(q || topic) && <button type="button" onClick={reset}>{t('clear')} <Icon name="close" size="sm" /></button>}
           {shown.length > 0 && (
             <button type="button" onClick={toggleAll}>
-              {allOpen ? 'Barchasini yopish' : 'Barchasini ochish'} <Icon name="chevron" size="sm" />
+              {allOpen ? t('info.closeAll') : t('info.openAll')} <Icon name="chevron" size="sm" />
             </button>
           )}
         </span>
@@ -625,7 +613,7 @@ function Faq({ block }) {
       ) : (
         <div className="nempty">
           <Icon name="search" />
-          <p>Hech narsa topilmadi. Boshqa so‘z bilan izlab ko‘ring.</p>
+          <p>{t('nothingFound')}</p>
         </div>
       )}
     </section>
@@ -639,7 +627,7 @@ function DocLink({ link, ghost }) {
   if (isRoute(to)) {
     return (
       <Link to={to} state={{ from: pathname }} className={`idoc__btn${ghost ? ' idoc__btn--ghost' : ''}`}>
-        {link.action ?? 'To‘liq matn'} <Icon name="chevronR" size="sm" />
+        {link.action ?? t('fullText')} <Icon name="chevronR" size="sm" />
       </Link>
     );
   }
@@ -651,7 +639,7 @@ function DocLink({ link, ghost }) {
       rel="noopener noreferrer"
     >
       <Icon name={link.pdf || link.format ? 'download' : 'external'} size="sm" />
-      {link.action ?? (link.pdf ? 'Yuklab olish' : 'To‘liq matn')}
+      {link.action ?? (link.pdf ? t('download') : t('fullText'))}
       {link.pdf && <small>PDF</small>}
     </a>
   );
@@ -681,7 +669,7 @@ function Docs({ block }) {
               <span className="idoc__ic"><Icon name={d.icon ?? (d.pdf ? 'file' : 'book')} /></span>
               <div className="idoc__body">
                 <span className="idoc__meta">
-                  <span className={`idoc__kind idoc__kind--${d.kind.toLowerCase()}`}>{d.kind}</span>
+                  <span className={`idoc__kind idoc__kind--${foldSearch(d._kind ?? d.kind).replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ö/g, 'o').replace(/ğ/g, 'g')}`}>{d.kind}</span>
                   {d.date && <span className="idoc__date"><Icon name="calendar" size="sm" />{d.date}</span>}
                 </span>
                 <p className="idoc__title">{d.title}</p>
@@ -709,6 +697,9 @@ function Docs({ block }) {
     </section>
   );
 }
+
+// Matni asosan o'zbek tilida qoladigan bloklar (rus/ingliz tilida ogohlantirish chiqadi)
+const UZ_ONLY = new Set(['checks', 'numbered', 'topics', 'leaders', 'unit', 'faq', 'docs', 'regulation', 'press', 'defense', 'councils', 'symbol', 'table']);
 
 const RENDER = {
   checks: Checks, numbered: Numbered, topics: Topics, orgchart: OrgChart, note: Note, figure: Figure, covers: Covers,
@@ -739,6 +730,7 @@ export default function InfoPage({ slug }) {
             )}
 
             {page.heading && <h2 className="ipage__heading">{page.heading}</h2>}
+            {(page.intro?.length > 0 || page.blocks.some((b) => UZ_ONLY.has(b.type))) && <LangNotice />}
             {page.lead && <p className="ipage__lead">{page.lead}</p>}
 
             {page.facts?.length > 0 && (
@@ -761,7 +753,7 @@ export default function InfoPage({ slug }) {
             })}
 
             {page.updated && (
-              <p className="ipage__updated"><Icon name="calendar" size="sm" />Sahifa yangilangan sana: {page.updated}</p>
+              <p className="ipage__updated"><Icon name="calendar" size="sm" />{t('info.updated', { d: page.updated })}</p>
             )}
           </article>
 

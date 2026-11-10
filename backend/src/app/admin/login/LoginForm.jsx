@@ -41,7 +41,7 @@ export default function LoginForm({ demo }) {
         <div className="a-login__ornament" />
         <div className="a-login__art-body">
           <img src="/logo.png" alt="" width="92" height="92" />
-          <p>O‘zbekiston Respublikasi Fanlar akademiyasi huzuridagi</p>
+          <p>Özbekiston Respublikasi Fanlar akademiyasi huzuridagi</p>
           <h2>Oliy attestatsiya komissiyasi</h2>
         </div>
       </section>
@@ -49,8 +49,8 @@ export default function LoginForm({ demo }) {
       <section className="a-login__panel">
         <form className="a-login__form" onSubmit={submit}>
           <img className="a-login__mark" src="/logo.png" alt="" width="56" height="56" />
-          <h1>Boshqaruv paneli</h1>
-          <p className="a-login__lead">Davom etish uchun telefon raqam va parolingizni kiriting</p>
+          <h1>Boşqaruv paneli</h1>
+          <p className="a-login__lead">Davom etiş uçun telefon raqam va parolingizni kiriting</p>
 
           {error && <p className="a-login__error" role="alert"><Icon name="alert" />{error}</p>}
 
@@ -67,7 +67,7 @@ export default function LoginForm({ demo }) {
             <div className="a-inputic">
               <Icon name="lock" />
               <input id="password" type={show ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parolingiz" />
-              <button type="button" className="a-inputic__toggle" onClick={() => setShow((v) => !v)} aria-label={show ? 'Parolni yashirish' : 'Parolni ko‘rsatish'} aria-pressed={show}>
+              <button type="button" className="a-inputic__toggle" onClick={() => setShow((v) => !v)} aria-label={show ? 'Parolni yaşiriş' : 'Parolni körsatiş'} aria-pressed={show}>
                 <Icon name={show ? 'eyeOff' : 'eye'} />
               </button>
             </div>
@@ -80,20 +80,20 @@ export default function LoginForm({ demo }) {
                 <Icon name="shield" />
                 <input id="code" autoComplete="one-time-code" required autoFocus value={code} onChange={(e) => setCode(e.target.value)} placeholder="Ilovadagi 6 xonali kod" />
               </div>
-              <small>Telefon yo‘q bo‘lsa, zaxira kodni kiriting</small>
+              <small>Telefon yöq bölsa, zaxira kodni kiriting</small>
             </div>
           )}
 
           <button type="submit" className="a-btn a-btn--block" disabled={busy}>
-            {busy && <Icon name="spin" spin />}{busy ? 'Tekshirilmoqda…' : 'Kirish'}
+            {busy && <Icon name="spin" spin />}{busy ? 'Tekşirilmoqda…' : 'Kiriş'}
           </button>
 
           {demo && (
             <button type="button" className="a-login__demo" onClick={() => { setPhone(demo.phone); setPassword(demo.password); setError(''); }}>
-              <span><Icon name="info" /> Demo uchun kirish ma’lumotlari</span>
+              <span><Icon name="info" /> Demo uçun kiriş ma’lumotlari</span>
               <b>{demo.phone}</b>
               <b>Parol: {demo.password}</b>
-              <small>Bosing — maydonlar to‘ldiriladi</small>
+              <small>Bosing — maydonlar töldiriladi</small>
             </button>
           )}
         </form>

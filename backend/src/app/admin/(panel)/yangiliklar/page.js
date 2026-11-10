@@ -15,7 +15,7 @@ const MONTH_NAMES = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Se
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Avval yangilari' },
   { value: 'oldest', label: 'Avval eskilari' },
-  { value: 'views', label: 'Ko‘p ko‘rilganlar' },
+  { value: 'views', label: 'Köp körilganlar' },
   { value: 'updated', label: 'Oxirgi tahrirlangan' },
   { value: 'title', label: 'Sarlavha (A–Z)' },
 ];
@@ -34,7 +34,7 @@ function relativeDay(iso) {
   const days = Math.round((Date.parse(todayIso()) - Date.parse(iso)) / 86400000);
   if (Number.isNaN(days) || days < 0) return '';
   if (days === 0) return 'Bugun';
-  if (days === 1) return 'Kecha';
+  if (days === 1) return 'Keça';
   if (days < 7) return `${days} kun oldin`;
   if (days < 30) return `${Math.floor(days / 7)} hafta oldin`;
   if (days < 365) return `${Math.floor(days / 30)} oy oldin`;
@@ -68,12 +68,12 @@ function Trend({ monthly }) {
   return (
     <div className="nl-trend">
       <div className="nl-trend__text">
-        <span className="nl-trend__title">Chop etish dinamikasi</span>
+        <span className="nl-trend__title">Çop etiş dinamikasi</span>
         <b>{fmtNum(current.n)}</b>
-        <small>shu oyda · 12 oyda {fmtNum(total)} ta</small>
+        <small>şu oyda · 12 oyda {fmtNum(total)} ta</small>
       </div>
       <div className="nl-trend__plot">
-        <div className="nl-trend__bars" role="img" aria-label={`Oylar bo‘yicha chop etilgan yozuvlar. ${summary}`}>
+        <div className="nl-trend__bars" role="img" aria-label={`Oylar böyiça çop etilgan yozuvlar. ${summary}`}>
           {monthly.map((m) => (
             <span key={m.month} className="nl-trend__col" data-tip={`${monthLabel(m.month)}: ${m.n} ta`}>
               <i className={m.n ? '' : 'is-zero'} style={{ height: m.n ? `${Math.max(8, (m.n / max) * 100)}%` : undefined }} />
@@ -114,7 +114,7 @@ function DateCell({ date }) {
 function Stats({ item }) {
   return (
     <span className="nl-stats">
-      <span title={`${fmtNum(item.views)} ta ko‘rish`}><Icon name="eye" /><span className="a-sr">Ko‘rishlar: </span>{fmtNum(item.views)}</span>
+      <span title={`${fmtNum(item.views)} ta köriş`}><Icon name="eye" /><span className="a-sr">Körişlar: </span>{fmtNum(item.views)}</span>
       <span title={`${fmtNum(item.likes)} ta layk`}><Icon name="heart" /><span className="a-sr">Layklar: </span>{fmtNum(item.likes)}</span>
     </span>
   );
@@ -128,7 +128,7 @@ function StatusSwitch({ status, pending, onToggle }) {
       role="switch"
       aria-checked={on}
       aria-label={`Holati: ${STATUS_LABEL[status]}`}
-      title={on ? 'Saytdan olib, qoralamaga o‘tkazish' : 'Saytda e’lon qilish'}
+      title={on ? 'Saytdan olib, qoralamaga ötkaziş' : 'Saytda e’lon qiliş'}
       className={`nl-switch${on ? ' is-on' : ''}`}
       disabled={pending}
       onClick={onToggle}
@@ -143,10 +143,10 @@ function RowActions({ item, siteUrl, onDelete }) {
   return (
     <span className="nl-actions">
       {item.status === 'published'
-        ? <a className="a-iconbtn" href={`${siteUrl}/yangiliklar/${item.public_id}`} target="_blank" rel="noopener noreferrer" aria-label="Saytda ko‘rish" title="Saytda ko‘rish"><Icon name="external" /></a>
-        : <button type="button" className="a-iconbtn" disabled aria-label="Qoralama saytda ko‘rinmaydi" title="Qoralama saytda ko‘rinmaydi"><Icon name="external" /></button>}
-      <Link className="a-iconbtn" href={`/admin/yangiliklar/${item.id}`} aria-label="Tahrirlash" title="Tahrirlash"><Icon name="edit" /></Link>
-      <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onDelete(item)} aria-label="O‘chirish" title="O‘chirish"><Icon name="trash" /></button>
+        ? <a className="a-iconbtn" href={`${siteUrl}/yangiliklar/${item.public_id}`} target="_blank" rel="noopener noreferrer" aria-label="Saytda köriş" title="Saytda köriş"><Icon name="external" /></a>
+        : <button type="button" className="a-iconbtn" disabled aria-label="Qoralama saytda körinmaydi" title="Qoralama saytda körinmaydi"><Icon name="external" /></button>}
+      <Link className="a-iconbtn" href={`/admin/yangiliklar/${item.id}`} aria-label="Tahrirlaş" title="Tahrirlaş"><Icon name="edit" /></Link>
+      <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onDelete(item)} aria-label="Öçiriş" title="Öçiriş"><Icon name="trash" /></button>
     </span>
   );
 }
@@ -167,7 +167,7 @@ function TableView({ items, selected, toggleOne, toggleAll, rowProps }) {
       <table className="nl-table">
         <thead>
           <tr>
-            <th className="nl-col-check"><CheckAll items={items} selected={selected} onChange={toggleAll} label="Sahifadagi barcha yozuvlarni tanlash" /></th>
+            <th className="nl-col-check"><CheckAll items={items} selected={selected} onChange={toggleAll} label="Sahifadagi barça yozuvlarni tanlaş" /></th>
             <th>Yozuv</th>
             <th>Sana</th>
             <th className="nl-col-stats">Faollik</th>
@@ -209,8 +209,8 @@ function GridView({ items, selected, toggleOne, toggleAll, rowProps }) {
   return (
     <>
       <label className="nl-gridall">
-        <CheckAll items={items} selected={selected} onChange={toggleAll} label="Sahifadagi barcha yozuvlarni tanlash" />
-        Sahifadagi barchasini tanlash
+        <CheckAll items={items} selected={selected} onChange={toggleAll} label="Sahifadagi barça yozuvlarni tanlaş" />
+        Sahifadagi barçasini tanlaş
       </label>
       <div className="nl-grid">
         {items.map((n) => {
@@ -386,7 +386,7 @@ function NewsList() {
     setPending((p) => new Set(p).add(n.id));
     try {
       await api(`/news/${n.id}`, { method: 'PATCH', body: { status: next } });
-      toast(next === 'published' ? 'Saytda e’lon qilindi' : 'Qoralamaga o‘tkazildi, saytdan olindi');
+      toast(next === 'published' ? 'Saytda e’lon qilindi' : 'Qoralamaga ötkazildi, saytdan olindi');
       await reload();
     } catch (e) {
       toast(e.message, 'err');
@@ -397,11 +397,11 @@ function NewsList() {
   };
 
   const remove = async (n) => {
-    const ok = await confirm({ title: 'Yozuvni o‘chirish', text: `“${n.title}” butunlay o‘chiriladi va saytdan yo‘qoladi.`, action: 'O‘chirish', danger: true });
+    const ok = await confirm({ title: 'Yozuvni öçiriş', text: `“${n.title}” butunlay öçiriladi va saytdan yöqoladi.`, action: 'Öçiriş', danger: true });
     if (!ok) return;
     try {
       await api(`/news/${n.id}`, { method: 'DELETE' });
-      toast('Yozuv o‘chirildi');
+      toast('Yozuv öçirildi');
       setSelected((s) => { const next = new Set(s); next.delete(n.id); return next; });
       await reload();
     } catch (e) { toast(e.message, 'err'); }
@@ -410,15 +410,15 @@ function NewsList() {
   const runBulk = async (action) => {
     const ids = [...selected];
     if (action === 'delete') {
-      const ok = await confirm({ title: `${ids.length} ta yozuvni o‘chirish`, text: 'Tanlangan yozuvlar butunlay o‘chiriladi va saytdan yo‘qoladi. Bu amalni qaytarib bo‘lmaydi.', action: 'O‘chirish', danger: true });
+      const ok = await confirm({ title: `${ids.length} ta yozuvni öçiriş`, text: 'Tanlangan yozuvlar butunlay öçiriladi va saytdan yöqoladi. Bu amalni qaytarib bölmaydi.', action: 'Öçiriş', danger: true });
       if (!ok) return;
     }
     setBulkBusy(true);
     try {
       const { done, skipped } = await api('/news/bulk', { method: 'POST', body: { action, ids } });
-      const verb = { publish: 'e’lon qilindi', draft: 'qoralamaga o‘tkazildi', delete: 'o‘chirildi' }[action];
+      const verb = { publish: 'e’lon qilindi', draft: 'qoralamaga ötkazildi', delete: 'öçirildi' }[action];
       toast(skipped
-        ? `${done} ta yozuv ${verb}. ${skipped} tasi o‘tkazib yuborildi: matni yoki manbasi yo‘q`
+        ? `${done} ta yozuv ${verb}. ${skipped} tasi ötkazib yuborildi: matni yoki manbasi yöq`
         : `${done} ta yozuv ${verb}`, skipped && !done ? 'err' : 'ok');
       setSelected(new Set());
       await reload();
@@ -447,18 +447,18 @@ function NewsList() {
 
   return (
     <div className="nl">
-      <PageHead title="Yangiliklar va e’lonlar" desc="Saytdagi “Yangiliklar” bo‘limi va bosh sahifa bloki shu yerdan boshqariladi">
-        <a href={`${siteUrl}/yangiliklar`} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--ghost"><Icon name="external" />Saytda ko‘rish</a>
+      <PageHead title="Yangiliklar va e’lonlar" desc="Saytdagi “Yangiliklar” bölimi va boş sahifa bloki şu yerdan boşqariladi">
+        <a href={`${siteUrl}/yangiliklar`} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--ghost"><Icon name="external" />Saytda köriş</a>
         <Link href="/admin/yangiliklar/yangi" className="a-btn"><Icon name="plus" />Yangi yozuv</Link>
       </PageHead>
 
-      <section className="nl-overview" aria-label="Umumiy ko‘rsatkichlar">
+      <section className="nl-overview" aria-label="Umumiy körsatkiçlar">
         {c ? (
           <>
-            <Kpi icon="news" tone="blue" label="Jami yozuvlar" value={c.all} sub={`${fmtNum(c.views)} ko‘rish · ${fmtNum(c.likes)} layk`} active={!status && !image} onClick={() => update({ status: '', image: '' })} />
-            <Kpi icon="done" tone="good" label="E’lon qilingan" value={c.published} sub="Saytda ko‘rinib turibdi" active={status === 'published'} onClick={() => update({ status: status === 'published' ? '' : 'published' })} />
-            <Kpi icon="draft" tone="muted" label="Qoralama" value={c.draft} sub="Saytda ko‘rinmaydi" active={status === 'draft'} onClick={() => update({ status: status === 'draft' ? '' : 'draft' })} />
-            <Kpi icon="image" tone="warn" label="Rasmsiz" value={c.noImage} sub={c.noImage ? 'Muqova qo‘shish tavsiya etiladi' : 'Hammasida rasm bor'} active={image === 'none'} onClick={() => update({ image: image ? '' : 'none' })} />
+            <Kpi icon="news" tone="blue" label="Jami yozuvlar" value={c.all} sub={`${fmtNum(c.views)} köriş · ${fmtNum(c.likes)} layk`} active={!status && !image} onClick={() => update({ status: '', image: '' })} />
+            <Kpi icon="done" tone="good" label="E’lon qilingan" value={c.published} sub="Saytda körinib turibdi" active={status === 'published'} onClick={() => update({ status: status === 'published' ? '' : 'published' })} />
+            <Kpi icon="draft" tone="muted" label="Qoralama" value={c.draft} sub="Saytda körinmaydi" active={status === 'draft'} onClick={() => update({ status: status === 'draft' ? '' : 'draft' })} />
+            <Kpi icon="image" tone="warn" label="Rasmsiz" value={c.noImage} sub={c.noImage ? 'Muqova qöşiş tavsiya etiladi' : 'Hammasida rasm bor'} active={image === 'none'} onClick={() => update({ image: image ? '' : 'none' })} />
             <Trend monthly={data.monthly} />
           </>
         ) : (
@@ -468,7 +468,7 @@ function NewsList() {
 
       <section className="nl-panel" aria-busy={loading}>
         <div className="nl-toolbar">
-          <div className="nl-seg" role="group" aria-label="Turi bo‘yicha">
+          <div className="nl-seg" role="group" aria-label="Turi böyiça">
             {TYPES.map((t) => (
               <button key={t.value} type="button" className={type === t.value ? 'is-active' : ''} aria-pressed={type === t.value} onClick={() => update({ type: t.value })}>
                 {t.label}{data && <em>{fmtNum(data.tabs[t.tab])}</em>}
@@ -478,28 +478,28 @@ function NewsList() {
 
           <label className="nl-search">
             <Icon name={loading && urlQ ? 'spin' : 'search'} spin={loading && Boolean(urlQ)} />
-            <input ref={searchRef} type="text" enterKeyHint="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Sarlavha yoki matn bo‘yicha qidirish" aria-label="Sarlavha yoki matn bo‘yicha qidirish" />
+            <input ref={searchRef} type="text" enterKeyHint="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Sarlavha yoki matn böyiça qidiriş" aria-label="Sarlavha yoki matn böyiça qidiriş" />
             {qInput
-              ? <button type="button" onClick={clearSearch} aria-label="Qidiruvni tozalash"><Icon name="close" /></button>
+              ? <button type="button" onClick={clearSearch} aria-label="Qidiruvni tozalaş"><Icon name="close" /></button>
               : <kbd aria-hidden="true">/</kbd>}
           </label>
 
           <span className="nl-select">
-            <select value={status} onChange={(e) => update({ status: e.target.value })} aria-label="Holati bo‘yicha">
-              <option value="">Barcha holatlar</option>
+            <select value={status} onChange={(e) => update({ status: e.target.value })} aria-label="Holati böyiça">
+              <option value="">Barça holatlar</option>
               <option value="published">E’lon qilingan</option>
               <option value="draft">Qoralama</option>
             </select>
             <Icon name="chevron" />
           </span>
           <span className="nl-select">
-            <select value={sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? '' : e.target.value })} aria-label="Saralash">
+            <select value={sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? '' : e.target.value })} aria-label="Saralaş">
               {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <Icon name="chevron" />
           </span>
 
-          <div className="nl-views" role="group" aria-label="Ko‘rinish">
+          <div className="nl-views" role="group" aria-label="Köriniş">
             <button type="button" className={view === 'table' ? 'is-active' : ''} aria-pressed={view === 'table'} onClick={() => chooseView('table')} aria-label="Jadval" title="Jadval"><Icon name="rows" /></button>
             <button type="button" className={view === 'grid' ? 'is-active' : ''} aria-pressed={view === 'grid'} onClick={() => chooseView('grid')} aria-label="Kartalar" title="Kartalar"><Icon name="grid" /></button>
           </div>
@@ -509,18 +509,18 @@ function NewsList() {
           <div className="nl-chips">
             <span>Filtr:</span>
             {chips.map((chip) => (
-              <button key={chip.key} type="button" className="nl-chip" onClick={chip.clear} aria-label={`Filtrni olib tashlash: ${chip.label}`}>{chip.label}<Icon name="close" /></button>
+              <button key={chip.key} type="button" className="nl-chip" onClick={chip.clear} aria-label={`Filtrni olib taşlaş: ${chip.label}`}>{chip.label}<Icon name="close" /></button>
             ))}
-            <button type="button" className="nl-chips__reset" onClick={resetFilters}>Hammasini tozalash</button>
+            <button type="button" className="nl-chips__reset" onClick={resetFilters}>Hammasini tozalaş</button>
           </div>
         )}
 
         {error ? (
           <div className="nl-state nl-state--err">
             <span className="nl-state__ic"><Icon name="alert" /></span>
-            <b>Ro‘yxatni yuklab bo‘lmadi</b>
+            <b>Röyxatni yuklab bölmadi</b>
             <p>{error}</p>
-            <button type="button" className="a-btn a-btn--ghost" onClick={reload}><Icon name="restore" />Qayta urinish</button>
+            <button type="button" className="a-btn a-btn--ghost" onClick={reload}><Icon name="restore" />Qayta uriniş</button>
           </div>
         ) : !data ? (
           <Skeleton />
@@ -528,15 +528,15 @@ function NewsList() {
           data.total > 0 ? <Skeleton rows={3} /> : hasFilters ? (
             <div className="nl-state">
               <span className="nl-state__ic"><Icon name="search" /></span>
-              <b>Hech narsa topilmadi</b>
-              <p>Boshqa so‘z bilan qidiring yoki filtrlarni olib tashlang.</p>
-              <button type="button" className="a-btn a-btn--ghost" onClick={resetFilters}>Filtrlarni tozalash</button>
+              <b>Heç narsa topilmadi</b>
+              <p>Boşqa söz bilan qidiring yoki filtrlarni olib taşlang.</p>
+              <button type="button" className="a-btn a-btn--ghost" onClick={resetFilters}>Filtrlarni tozalaş</button>
             </div>
           ) : (
             <div className="nl-state">
               <span className="nl-state__ic"><Icon name="news" /></span>
-              <b>Hozircha yozuv yo‘q</b>
-              <p>Birinchi yangilik yoki e’lonni qo‘shing, u saytda paydo bo‘ladi.</p>
+              <b>Hozirça yozuv yöq</b>
+              <p>Birinçi yangilik yoki e’lonni qöşing, u saytda paydo böladi.</p>
               <Link href="/admin/yangiliklar/yangi" className="a-btn"><Icon name="plus" />Yangi yozuv</Link>
             </div>
           )
@@ -563,10 +563,10 @@ function NewsList() {
         <div className="nl-bulkwrap">
           <div className="nl-bulk" role="toolbar" aria-label="Tanlangan yozuvlar bilan amallar">
             <b>{selected.size} ta tanlandi</b>
-            <button type="button" disabled={bulkBusy} onClick={() => runBulk('publish')}><Icon name="done" />E’lon qilish</button>
+            <button type="button" disabled={bulkBusy} onClick={() => runBulk('publish')}><Icon name="done" />E’lon qiliş</button>
             <button type="button" disabled={bulkBusy} onClick={() => runBulk('draft')}><Icon name="draft" />Qoralamaga</button>
-            <button type="button" disabled={bulkBusy} className="is-danger" onClick={() => runBulk('delete')}><Icon name="trash" />O‘chirish</button>
-            <button type="button" className="nl-bulk__close" onClick={() => setSelected(new Set())} aria-label="Tanlovni bekor qilish" title="Tanlovni bekor qilish (Esc)"><Icon name="close" /></button>
+            <button type="button" disabled={bulkBusy} className="is-danger" onClick={() => runBulk('delete')}><Icon name="trash" />Öçiriş</button>
+            <button type="button" className="nl-bulk__close" onClick={() => setSelected(new Set())} aria-label="Tanlovni bekor qiliş" title="Tanlovni bekor qiliş (Esc)"><Icon name="close" /></button>
           </div>
         </div>
       )}

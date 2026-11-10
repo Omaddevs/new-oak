@@ -34,7 +34,7 @@ export function newsPayload(d) {
   if (Object.keys(errors).length) {
     fail(400, errors.body && Object.keys(errors).length === 1
       ? 'Matnni yozing yoki manba havolasini kiriting'
-      : 'Belgilangan maydonlarni to‘ldiring', errors);
+      : 'Belgilangan maydonlarni töldiring', errors);
   }
   return p;
 }

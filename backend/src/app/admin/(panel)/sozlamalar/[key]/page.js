@@ -28,7 +28,7 @@ export default function SettingEditPage({ params }) {
       await api(`/settings/${key}`, { method: 'PUT', body: { value } });
       setDirty(false);
       setInfo(await api(`/settings/${key}`));
-      toast('Saqlandi. Saytda keyingi ochilishda ko‘rinadi.');
+      toast('Saqlandi. Saytda keyingi oçilişda körinadi.');
     } catch (err) {
       toast(err.message, 'err');
     } finally {
@@ -48,8 +48,8 @@ export default function SettingEditPage({ params }) {
         <section className="a-card a-section">
           <JsonValue value={value} onChange={(v) => { setValue(v); setDirty(true); }} />
           <p className="a-meta" style={{ marginTop: 14 }}>
-            {dirty ? <span style={{ color: 'var(--warn)', fontWeight: 700 }}><Icon name="alert" /> Saqlanmagan o‘zgarishlar bor</span>
-              : info?.updated_by ? `Oxirgi o‘zgarish: ${fmtDateTime(info.updated_at)} · ${info.updated_by}` : 'Hali o‘zgartirilmagan'}
+            {dirty ? <span style={{ color: 'var(--warn)', fontWeight: 700 }}><Icon name="alert" /> Saqlanmagan özgarişlar bor</span>
+              : info?.updated_by ? `Oxirgi özgariş: ${fmtDateTime(info.updated_at)} · ${info.updated_by}` : 'Hali özgartirilmagan'}
           </p>
         </section>
       )}

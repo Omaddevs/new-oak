@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Icon from './Icon';
+import { t } from '../i18n';
 
 /** Rasmni to'liq ekranda ko'rish */
 export default function Lightbox({ images, index, onClose, onMove }) {
@@ -19,15 +20,15 @@ export default function Lightbox({ images, index, onClose, onMove }) {
   }, [onClose, onMove]);
 
   return (
-    <div className="nlbox" role="dialog" aria-modal="true" aria-label="Rasm" onClick={onClose}>
+    <div className="nlbox" role="dialog" aria-modal="true" aria-label={t('lightbox.label')} onClick={onClose}>
       <img src={images[index]} alt="" onClick={(e) => e.stopPropagation()} />
-      <button type="button" className="nlbox__close" onClick={onClose} aria-label="Yopish"><Icon name="close" /></button>
+      <button type="button" className="nlbox__close" onClick={onClose} aria-label={t('close')}><Icon name="close" /></button>
       {images.length > 1 && (
         <>
-          <button type="button" className="nlbox__nav nlbox__nav--prev" onClick={(e) => { e.stopPropagation(); onMove(-1); }} aria-label="Oldingi">
+          <button type="button" className="nlbox__nav nlbox__nav--prev" onClick={(e) => { e.stopPropagation(); onMove(-1); }} aria-label={t('prev')}>
             <Icon name="chevronR" className="flip" />
           </button>
-          <button type="button" className="nlbox__nav nlbox__nav--next" onClick={(e) => { e.stopPropagation(); onMove(1); }} aria-label="Keyingi">
+          <button type="button" className="nlbox__nav nlbox__nav--next" onClick={(e) => { e.stopPropagation(); onMove(1); }} aria-label={t('next')}>
             <Icon name="chevronR" />
           </button>
           <span className="nlbox__count">{index + 1} / {images.length}</span>

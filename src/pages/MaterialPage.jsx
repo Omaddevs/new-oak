@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import MaterialBlocks, { useMaterial } from '../components/MaterialBlocks';
 import PageAside from '../components/PageAside';
+import LangNotice from '../components/LangNotice';
 import PageBanner from '../components/PageBanner';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { useTrackView } from '../lib/trackView';
@@ -9,6 +10,7 @@ import { PAGES, pageHref } from '../data/pages';
 import { oakTarget } from '../lib/oakLinks';
 import { ShareButton, formatDate } from './NewsDetailPage';
 import NotFoundPage from './NotFoundPage';
+import { localizeText, t } from '../i18n';
 
 const DEFENSE_LISTS = [8, 31];
 const NEWS_LISTS = [5, 6];
@@ -17,14 +19,14 @@ const parentOf = (slug) => ({ section: PAGES[slug].section, title: PAGES[slug].t
 
 /** Material qaysi sahifaga tegishli: ro'yxati press bloki bo'lgan yoki hujjatlar blokida unga havola bergan sahifa */
 function parentOfMaterial(id, list) {
-  if (NEWS_LISTS.includes(list)) return { section: 'Axborot xizmati', title: 'Yangiliklar', href: '/yangiliklar' };
+  if (NEWS_LISTS.includes(list)) return { section: localizeText('Axborot xizmati'), title: t('list.news'), href: '/yangiliklar' };
   const slugs = Object.keys(PAGES);
   const byList = slugs.find((k) => PAGES[k].blocks?.some((b) => b.type === 'press' && b.list === list));
   if (byList) return parentOf(byList);
   const link = new RegExp(`oak\\.uz/pages/${id}"`);
   const byDoc = slugs.find((k) => PAGES[k].blocks?.some((b) => b.type === 'docs' && link.test(JSON.stringify(b))));
   if (byDoc) return parentOf(byDoc);
-  return { section: 'Hujjatlar arxivi', title: 'Hujjatlar arxivi', href: list ? `/hujjatlar-arxivi/${list}` : '/hujjatlar-arxivi/0' };
+  return { section: t('archive'), title: t('archive'), href: list ? `/hujjatlar-arxivi/${list}` : '/hujjatlar-arxivi/0' };
 }
 
 /** /material/:id — matbuot, hisobot, tadbir va boshqa materiallar (/api/materiallar/:id) */
@@ -38,7 +40,7 @@ export default function MaterialPage() {
 
   const { status, item, retry } = useMaterial(id, valid && !redirect);
   const missing = !valid || status === 'missing';
-  useDocumentTitle(missing ? null : item?.title || 'Material');
+  useDocumentTitle(missing ? null : item?.title || t('material.title'));
   useTrackView('material', id, status === 'ok' && !redirect && !DEFENSE_LISTS.includes(item?.list));
 
   if (redirect) return <Navigate to={redirect} replace />;
@@ -61,9 +63,9 @@ export default function MaterialPage() {
             {status === 'error' && (
               <div className="nempty">
                 <Icon name="alert" />
-                <p>Materialni yuklab bo‘lmadi. Internet aloqasini tekshiring yoki birozdan so‘ng qayta urinib ko‘ring.</p>
+                <p>{t('material.error')}</p>
                 <span className="dlist__err">
-                  <button type="button" className="idoc__btn" onClick={retry}>Qayta urinish</button>
+                  <button type="button" className="idoc__btn" onClick={retry}>{t('retry')}</button>
                 </span>
               </div>
             )}
@@ -77,10 +79,11 @@ export default function MaterialPage() {
                   <ShareButton title={item.title} />
                 </div>
                 <h1 className="ndetail__title">{item.title}</h1>
+                <LangNotice />
                 {item.blocks.length > 0 ? (
                   <MaterialBlocks blocks={item.blocks} title={item.title} />
                 ) : (
-                  <p className="mdoc__p">Bu materialning matni joylashtirilmagan.</p>
+                  <p className="mdoc__p">{t('material.empty')}</p>
                 )}
               </>
             )}

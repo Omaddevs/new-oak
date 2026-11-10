@@ -1,0 +1,259 @@
+/* =========================================================
+   "Barcha bo'limlar" — to'liq ekranli menyu (MegaMenu.jsx) va animatsiyali hamburger
+   ========================================================= */
+
+/* ---------- Hamburger: uch chiziq → X ---------- */
+.burger-lines { position: relative; display: block; width: 26px; height: 18px; }
+.burger-lines i {
+  position: absolute; left: 0; height: 2.6px; width: 100%; border-radius: 3px; background: currentColor;
+  transition: transform 0.45s cubic-bezier(0.68, -0.4, 0.27, 1.4), width 0.3s ease, opacity 0.2s ease, top 0.3s ease;
+}
+.burger-lines i:nth-child(1) { top: 0; }
+.burger-lines i:nth-child(2) { top: calc(50% - 1.3px); width: 72%; }
+.burger-lines i:nth-child(3) { top: calc(100% - 2.6px); width: 86%; }
+.navbar__burger:not(.is-open):hover .burger-lines i:nth-child(2) { width: 100%; }
+.navbar__burger:not(.is-open):hover .burger-lines i:nth-child(3) { width: 58%; }
+.navbar__burger.is-open .burger-lines i { width: 100%; }
+.navbar__burger.is-open .burger-lines i:nth-child(1) { top: calc(50% - 1.3px); transform: rotate(45deg); }
+.navbar__burger.is-open .burger-lines i:nth-child(2) { opacity: 0; transform: translateX(-14px); }
+.navbar__burger.is-open .burger-lines i:nth-child(3) { top: calc(50% - 1.3px); transform: rotate(-45deg); }
+
+/* ---------- Qatlam ---------- */
+.mega {
+  --mg-ink: #1b2233; --mg-text: #2f3747; --mg-muted: #6b7486; --mg-line: #e6eaf0; --mg-card: #edf0f5; --mg-blue: #1e6fd9;
+  position: fixed; inset: 0; z-index: 180; visibility: hidden; pointer-events: none;
+  transition: visibility 0s linear 0.45s;
+}
+.mega.is-open { visibility: visible; pointer-events: auto; transition: none; }
+
+/* Ko'k parda: chapdan kirib, o'ngdan chiqib ketadi */
+.mega__wipe {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, var(--navy) 0%, var(--primary) 55%, var(--primary-light) 100%);
+  clip-path: inset(0 100% 0 0);
+}
+.mega.is-open .mega__wipe { animation: mega-wipe 1s cubic-bezier(0.77, 0, 0.18, 1) both; }
+@keyframes mega-wipe {
+  0% { clip-path: inset(0 100% 0 0); }
+  45% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* Oq sahifa pardaning ortidan ochiladi */
+.mega__sheet {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; color: var(--mg-text);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.42s cubic-bezier(0.55, 0, 0.75, 0.2);
+}
+.mega.is-open .mega__sheet { clip-path: inset(0 0 0 0); transition: clip-path 0.8s cubic-bezier(0.77, 0, 0.18, 1) 0.2s; }
+
+.mega__watermark {
+  position: absolute; z-index: 0; left: 50%; top: 56%; width: min(46vw, 640px); height: auto; pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92); opacity: 0; filter: grayscale(1);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.mega.is-open .mega__watermark { opacity: 0.045; transform: translate(-50%, -50%); transition: opacity 1.2s ease 0.6s, transform 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.6s; }
+
+.mega__wrap { position: relative; width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 clamp(20px, 6vw, 108px); }
+
+html.is-mega-open .cb, html.is-mega-open .a11y-dock { visibility: hidden; }
+
+/* Tarkib pardadan keyin chapdan o'ngga suzib kiradi */
+.mega__top-in > *, .mega__bar-in > *, .mega__col, .mega__card {
+  opacity: 0; transform: translateX(-26px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mega.is-open .mega__top-in > *, .mega.is-open .mega__bar-in > *, .mega.is-open .mega__col, .mega.is-open .mega__card {
+  opacity: 1; transform: none;
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mega.is-open .mega__top-in > :nth-child(1) { transition-delay: 0.5s; }
+.mega.is-open .mega__top-in > :nth-child(2) { transition-delay: 0.56s; }
+.mega.is-open .mega__top-in > :nth-child(3) { transition-delay: 0.62s; }
+.mega.is-open .mega__bar-in > :nth-child(1) { transition-delay: 0.58s; }
+.mega.is-open .mega__bar-in > :nth-child(2) { transition-delay: 0.64s; }
+.mega.is-open .mega__bar-in > :nth-child(3) { transition-delay: 0.7s; }
+.mega.is-open .mega__col { transition-delay: calc(0.62s + var(--i) * 0.045s); }
+.mega.is-open .mega__card { transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s, box-shadow 0.25s; transition-delay: calc(0.85s + var(--i) * 0.08s), calc(0.85s + var(--i) * 0.08s), 0s, 0s; }
+
+/* ---------- 1-qator ---------- */
+.mega__top { position: relative; z-index: 3; flex: none; border-bottom: 1px solid var(--mg-line); }
+.mega__top-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; min-height: 84px; }
+.mega__side { display: flex; align-items: center; gap: 26px; min-width: 0; }
+.mega__side--end { justify-content: flex-end; gap: 22px; }
+
+.mega__sq {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 8px;
+  background: var(--mg-blue); color: #fff; transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.mega__sq svg, .mega__sq .ic { width: 22px; height: 22px; }
+.mega__sq:hover { background: #2a7cf0; transform: translateY(-1px); box-shadow: 0 8px 18px rgba(30, 111, 217, 0.3); }
+.mega__sq--soft { width: 42px; height: 42px; background: #5578a6; }
+.mega__sq--soft:hover { background: #4a6c99; }
+.mega__close svg { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mega__close:hover svg { transform: rotate(90deg); }
+
+.mega__tl {
+  display: inline-flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap;
+  color: var(--mg-text); font-size: 15px; font-weight: 500; transition: color 0.2s;
+}
+.mega__tl > .ic:first-child { flex: none; width: 19px; height: 19px; color: var(--mg-blue); }
+.mega__tl span { overflow: hidden; text-overflow: ellipsis; }
+/* Yuqorida faqat ikonka (nomi title'da): pastdagi kartada to'liq bor, uzun tarjimalar logoga urilmasin */
+.mega__tl--open { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; }
+.mega__tl--open span { display: none; }
+.mega__tl--open > .ic:first-child { width: 21px; height: 21px; }
+.mega__tl--open:hover { background: #eef3fb; }
+.mega__tl:hover { color: var(--mg-blue); }
+
+.mega__logo { display: flex; justify-content: center; }
+.brand--mega.brand--text { gap: 12px; }
+.brand--mega.brand--text .brand__emblem { height: 54px; }
+.brand--mega.brand--text .brand__abbr { height: 28px; }
+.brand--mega.brand--text .brand__name { font-size: 10px; }
+.brand--mega .brand__logo { height: 58px; }
+
+.mega__lang { position: relative; }
+.mega__chev { transition: transform 0.25s; }
+.mega__lang.is-open .mega__chev { transform: rotate(180deg); }
+.mega__lang-menu {
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 5; display: grid; min-width: 180px; padding: 6px;
+  background: #fff; border: 1px solid var(--mg-line); border-radius: 10px; box-shadow: 0 18px 40px rgba(10, 30, 70, 0.16);
+  opacity: 0; visibility: hidden; transform: translateY(6px); transition: 0.2s;
+}
+.mega__lang.is-open .mega__lang-menu { opacity: 1; visibility: visible; transform: none; }
+.mega__lang-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 7px;
+  color: var(--mg-text); font-size: 14.5px; text-align: left;
+}
+.mega__lang-menu button:hover, .mega__lang-menu .is-active { background: #eef3fb; color: var(--primary); }
+
+.mega__cta {
+  display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border-radius: 8px; white-space: nowrap;
+  background: var(--mg-blue); color: #fff; font-size: 15px; font-weight: 700;
+  box-shadow: 0 6px 16px rgba(30, 111, 217, 0.28); transition: background 0.2s, box-shadow 0.2s;
+}
+.mega__cta svg { width: 18px; height: 18px; transition: transform 0.25s; }
+.mega__cta:hover { background: #2a7cf0; box-shadow: 0 10px 24px rgba(30, 111, 217, 0.36); }
+.mega__cta:hover svg { transform: translateX(3px); }
+
+/* ---------- 2-qator ---------- */
+.mega__bar { position: relative; z-index: 2; flex: none; border-bottom: 1px solid var(--mg-line); }
+.mega__bar-in { display: flex; align-items: center; gap: 24px; min-height: 60px; }
+.mega__search { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-left: -8px; border-radius: 8px; color: #4f78a8; transition: background 0.2s, color 0.2s; }
+.mega__search svg { width: 22px; height: 22px; }
+.mega__search:hover { background: #eef3fb; color: var(--mg-blue); }
+
+.mega__nav { display: flex; flex: 1; justify-content: safe center; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.mega__nav::-webkit-scrollbar { display: none; }
+.mega__nav button, .mega__nav a {
+  position: relative; display: inline-flex; align-items: center; gap: 3px; padding: 8px 10px; white-space: nowrap;
+  color: var(--mg-ink); font-size: 15px; font-weight: 500; transition: color 0.2s;
+}
+.mega__nav button::after, .mega__nav a::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px;
+  background: var(--mg-blue); transform: scaleX(0); transform-origin: left; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mega__nav .ic { width: 12px; height: 12px; color: var(--mg-muted); transition: transform 0.25s, color 0.2s; }
+.mega__nav button:hover, .mega__nav a:hover, .mega__nav .is-hot { color: var(--mg-blue); }
+.mega__nav button:hover::after, .mega__nav a:hover::after, .mega__nav .is-hot::after { transform: scaleX(1); }
+.mega__nav .is-hot .ic { color: var(--mg-blue); transform: rotate(180deg); }
+
+.mega__socials { display: flex; align-items: center; gap: 12px; flex: none; }
+.mega__socials a { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: #4f78a8; color: #fff; transition: background 0.2s, transform 0.2s; }
+.mega__socials a .ic { width: 14px; height: 14px; }
+.mega__socials a:hover { background: var(--mg-blue); transform: translateY(-2px); }
+
+/* ---------- Bo'limlar ---------- */
+.mega__body {
+  position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #9aa6b8 transparent;
+}
+.mega__body::-webkit-scrollbar { width: 8px; }
+.mega__body::-webkit-scrollbar-thumb { background: #b6bfcc; border-radius: 8px; }
+.mega__grid { columns: 4 230px; column-gap: 48px; padding-top: 34px; padding-bottom: 14px; }
+.mega__col { break-inside: avoid; padding-bottom: 30px; }
+
+.mega__title {
+  margin: 0 0 8px; color: var(--mg-ink);
+  font-family: 'Montserrat Variable', var(--font); font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em;
+  transition: color 0.25s;
+}
+.mega__links { display: grid; gap: 1px; }
+.mega__links a {
+  position: relative; display: inline-block; padding: 3px 0; color: var(--mg-text); font-size: 15px; line-height: 1.45;
+  background: linear-gradient(var(--mg-blue), var(--mg-blue)) 0 calc(100% - 1px) / 0 1.5px no-repeat;
+  transition: color 0.2s, background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mega__links a:hover, .mega__links a:focus-visible { color: var(--mg-blue); background-size: 100% 1.5px; transform: translateX(4px); }
+.mega__links a.is-active { color: var(--mg-blue); font-weight: 700; }
+
+/* Yuqoridagi bo'lim tanlanganda: o'sha guruh ajralib turadi */
+.mega__grid.has-hot .mega__col { transition: opacity 0.3s ease, transform 0.3s ease; }
+.mega__grid.has-hot .mega__col:not(.is-hot) { opacity: 0.5; }
+.mega__col.is-hot .mega__title { color: var(--mg-blue); }
+
+/* ---------- Kartalar ---------- */
+.mega__foot { position: relative; z-index: 2; flex: none; padding: 14px 0 26px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 22px); }
+.mega__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mega__card {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; overflow: hidden;
+  min-height: 128px; padding: 20px 26px 20px 46px; border-radius: 12px; background: var(--mg-card); color: var(--mg-ink);
+}
+.mega__card:hover { background: #e4eaf3; box-shadow: 0 14px 30px rgba(15, 40, 90, 0.1); }
+.mega__card-text { display: grid; gap: 6px; min-width: 0; }
+.mega__card b { font-family: 'Montserrat Variable', var(--font); font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.mega__card small { max-width: 28ch; color: var(--mg-muted); font-size: 14px; line-height: 1.4; }
+.mega__card em { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-style: normal; font-size: 14.5px; font-weight: 600; color: var(--mg-ink); }
+.mega__card em svg { width: 15px; height: 15px; transition: transform 0.25s; }
+.mega__card:hover em { color: var(--mg-blue); }
+.mega__card:hover em svg { transform: translateX(4px); }
+
+/* Ikki qatlamli illyustratsiya: orqada och kvadrat, oldinda ko'k shakl */
+.mega__art { position: relative; flex: none; width: 76px; height: 72px; }
+.mega__art-back {
+  position: absolute; top: 0; right: 0; width: 48px; height: 46px; border-radius: 12px; background: #b9c9dd;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mega__art-front {
+  position: absolute; left: 0; bottom: 0; display: grid; place-items: center; width: 56px; height: 54px; border-radius: 14px;
+  background: linear-gradient(150deg, #6d93c4, #3f6aa3); color: #fff; box-shadow: 0 8px 16px rgba(30, 70, 130, 0.22);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mega__art-front .ic { width: 22px; height: 22px; }
+.mega__card:hover .mega__art-back { transform: translate(4px, -4px) rotate(8deg); }
+.mega__card:hover .mega__art-front { transform: translate(-2px, 2px) rotate(-6deg); }
+
+/* ---------- Tor ekranlar ---------- */
+@media (max-width: 1440px) {
+  .mega__wrap { padding-left: clamp(20px, 4.5vw, 72px); padding-right: clamp(20px, 4.5vw, 72px); }
+  .mega__nav button, .mega__nav a { padding: 8px 8px; font-size: 14.5px; }
+}
+@media (max-width: 1360px) {
+  .mega__tl--mail { display: none; }
+  .mega__side { gap: 18px; }
+  .mega__side--end { gap: 14px; }
+  .mega__bar-in { gap: 12px; }
+  .mega__nav { gap: 0; }
+  .mega__nav button, .mega__nav a { padding: 8px 6px; font-size: 14px; }
+  .mega__nav button::after, .mega__nav a::after { left: 6px; right: 6px; }
+}
+@media (max-width: 1200px) {
+  .mega__grid { columns: 3 220px; }
+  .mega__card { padding-left: 24px; }
+  .mega__card small { display: none; }
+  .mega__cta span { display: none; }
+  .mega__cta { width: 46px; padding: 0; justify-content: center; }
+}
+
+/* Harakat kamaytirilgan: faqat shaffoflik */
+@media (prefers-reduced-motion: reduce) {
+  .mega__wipe { display: none; }
+  .mega__sheet, .mega.is-open .mega__sheet { clip-path: none; opacity: 0; transition: opacity 0.2s; }
+  .mega.is-open .mega__sheet { opacity: 1; }
+  .mega__top-in > *, .mega__bar-in > *, .mega__col, .mega__card { transform: none !important; transition-delay: 0s !important; }
+  .burger-lines i { transition: none; }
+}
+html.a11y-no-motion .mega__wipe { display: none; }
+html.a11y-no-motion .mega__sheet { clip-path: none; }

@@ -6,7 +6,7 @@ import { PickerModal } from './MediaPicker';
 import { assetUrl } from '@/lib/format';
 
 const RATIOS = [
-  { id: '3:2', label: '3:2', value: 3 / 2, hint: 'Sayt kartalari uchun' },
+  { id: '3:2', label: '3:2', value: 3 / 2, hint: 'Sayt kartalari uçun' },
   { id: '16:9', label: '16:9', value: 16 / 9 },
   { id: '4:3', label: '4:3', value: 4 / 3 },
   { id: '1:1', label: '1:1', value: 1 },
@@ -32,7 +32,7 @@ function loadImage(src) {
     const img = new Image();
     if (/^https?:/i.test(src)) img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Rasmni ochib bo‘lmadi'));
+    img.onerror = () => reject(new Error('Rasmni oçib bölmadi'));
     img.src = src;
   });
 }
@@ -78,7 +78,7 @@ function CropModal({ source, onClose, onDone }) {
       setView({ zoom: 1, rotation: 0, cx: loaded.naturalWidth / 2, cy: loaded.naturalHeight / 2 });
     }).catch(() => {
       if (!live) return;
-      toast('Bu rasmni ochib bo‘lmadi. JPG, PNG yoki WEBP faylni kompyuterdan yuklang.', 'err');
+      toast('Bu rasmni oçib bölmadi. JPG, PNG yoki WEBP faylni kompyuterdan yuklang.', 'err');
       onClose();
     });
     return () => { live = false; };
@@ -188,11 +188,11 @@ function CropModal({ source, onClose, onDone }) {
       // JPG'da shaffoflik yo'q: shaffof joylar oq bo'ladi
       draw(out.getContext('2d'), img, view, outWidth, outHeight, outWidth / crop.width, '#fff');
       const blob = await new Promise((resolve) => { out.toBlob(resolve, 'image/jpeg', 0.9); });
-      if (!blob) throw new Error('Rasmni tayyorlab bo‘lmadi');
+      if (!blob) throw new Error('Rasmni tayyorlab bölmadi');
       await onDone(blob, `${source.name}-cover.jpg`);
     } catch (e) {
       // Tashqi saytdagi rasmni canvas orqali saqlash brauzerda taqiqlangan
-      toast(e.name === 'SecurityError' ? 'Tashqi saytdagi bu rasmni kesib bo‘lmadi. Uni kompyuterga saqlab, shu yerdan yuklang.' : e.message, 'err');
+      toast(e.name === 'SecurityError' ? 'Taşqi saytdagi bu rasmni kesib bölmadi. Uni kompyuterga saqlab, şu yerdan yuklang.' : e.message, 'err');
       setBusy(false);
     }
   };
@@ -208,7 +208,7 @@ function CropModal({ source, onClose, onDone }) {
   };
 
   return (
-    <Modal title="Rasmni kesish" onClose={onClose} size="lg">
+    <Modal title="Rasmni kesiş" onClose={onClose} size="lg">
       <div className="a-crop">
         <div
           ref={stage}
@@ -216,7 +216,7 @@ function CropModal({ source, onClose, onDone }) {
           style={{ aspectRatio: STAGE_RATIO }}
           role="application"
           tabIndex={0}
-          aria-label="Rasmni joylash: sichqoncha bilan torting yoki strelka tugmalarini bosing, + va - bilan kattalashtiring"
+          aria-label="Rasmni joylaş: siçqonça bilan torting yoki strelka tugmalarini bosing, + va - bilan kattalaştiring"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -237,29 +237,29 @@ function CropModal({ source, onClose, onDone }) {
             ))}
           </div>
           <label className="a-crop__zoom">
-            <span className="a-sr">Kattalashtirish</span>
+            <span className="a-sr">Kattalaştiriş</span>
             <Icon name="image" />
             <input type="range" min="1" max={MAX_ZOOM} step="0.01" value={view.zoom} disabled={!img} onChange={(e) => setZoom(Number(e.target.value))} />
             <b>{Math.round(view.zoom * 100)}%</b>
           </label>
           <div className="a-crop__turn">
-            <button type="button" className="a-iconbtn" disabled={!img} onClick={() => rotate(-90)} aria-label="Chapga burish" title="Chapga burish"><Icon name="restore" /></button>
-            <button type="button" className="a-iconbtn" disabled={!img} onClick={() => rotate(90)} aria-label="O‘ngga burish" title="O‘ngga burish"><Icon name="restore" flip="horizontal" /></button>
+            <button type="button" className="a-iconbtn" disabled={!img} onClick={() => rotate(-90)} aria-label="Çapga buriş" title="Çapga buriş"><Icon name="restore" /></button>
+            <button type="button" className="a-iconbtn" disabled={!img} onClick={() => rotate(90)} aria-label="Öngga buriş" title="Öngga buriş"><Icon name="restore" flip="horizontal" /></button>
             <button type="button" className="a-btn a-btn--ghost a-btn--sm" disabled={!img} onClick={reset}>Asl holat</button>
           </div>
         </div>
 
         <p className={`a-crop__info${crop && crop.width < MIN_GOOD ? ' is-warn' : ''}`} role="status">
           {crop && (crop.width < MIN_GOOD
-            ? <><Icon name="alert" />Kesim kichik ({outWidth}×{outHeight}), saytda xira ko‘rinishi mumkin. Kattalashtirishni kamaytiring yoki kattaroq rasm yuklang.</>
-            : <>Saqlanadigan o‘lcham: <b>{outWidth}×{outHeight}</b> px. Saytdagi kartalar uchun 3:2 mos keladi.</>)}
+            ? <><Icon name="alert" />Kesim kiçik ({outWidth}×{outHeight}), saytda xira körinişi mumkin. Kattalaştirişni kamaytiring yoki kattaroq rasm yuklang.</>
+            : <>Saqlanadigan ölçam: <b>{outWidth}×{outHeight}</b> px. Saytdagi kartalar uçun 3:2 mos keladi.</>)}
         </p>
 
         <div className="a-modal__foot">
-          {source.file && <button type="button" className="a-btn a-btn--ghost" style={{ marginRight: 'auto' }} disabled={busy} onClick={useOriginal}>Kesmasdan joylash</button>}
-          <button type="button" className="a-btn a-btn--ghost" disabled={busy} onClick={onClose}>Bekor qilish</button>
+          {source.file && <button type="button" className="a-btn a-btn--ghost" style={{ marginRight: 'auto' }} disabled={busy} onClick={useOriginal}>Kesmasdan joylaş</button>}
+          <button type="button" className="a-btn a-btn--ghost" disabled={busy} onClick={onClose}>Bekor qiliş</button>
           <button type="button" className="a-btn" disabled={!img || busy} onClick={apply}>
-            <Icon name={busy ? 'spin' : 'check'} spin={busy} />{busy ? 'Saqlanmoqda…' : 'Kesib joylash'}
+            <Icon name={busy ? 'spin' : 'check'} spin={busy} />{busy ? 'Saqlanmoqda…' : 'Kesib joylaş'}
           </button>
         </div>
       </div>
@@ -286,11 +286,11 @@ export default function CoverField({ id, value, onChange }) {
   const openFile = (file) => {
     if (!file) return;
     if (!ACCEPT.split(',').includes(file.type)) {
-      toast('Faqat JPG, PNG, WEBP yoki GIF rasm yuklash mumkin', 'err');
+      toast('Faqat JPG, PNG, WEBP yoki GIF rasm yuklaş mumkin', 'err');
       return;
     }
     if (file.size > MAX_FILE) {
-      toast('Rasm hajmi 50 MB dan oshmasligi kerak', 'err');
+      toast('Rasm hajmi 50 MB dan oşmasligi kerak', 'err');
       return;
     }
     setSource({ src: URL.createObjectURL(file), file, name: file.name.replace(/\.[^.]+$/, '').slice(0, 120) || 'rasm' });
@@ -303,7 +303,7 @@ export default function CoverField({ id, value, onChange }) {
     form.append('file', blob, name);
     const saved = await api('/files', { method: 'POST', form });
     onChange(saved.url);
-    toast('Rasm joylandi. O‘zgarishni saqlashni unutmang.');
+    toast('Rasm joylandi. Özgarişni saqlaşni unutmang.');
     closeCrop();
   };
 
@@ -320,7 +320,7 @@ export default function CoverField({ id, value, onChange }) {
 
   return (
     <div className="a-cover">
-      <input ref={input} id={id} className="a-sr" type="file" accept={ACCEPT} tabIndex={-1} aria-label="Rasm faylini tanlash" onChange={(e) => openFile(e.target.files[0])} />
+      <input ref={input} id={id} className="a-sr" type="file" accept={ACCEPT} tabIndex={-1} aria-label="Rasm faylini tanlaş" onChange={(e) => openFile(e.target.files[0])} />
 
       {value ? (
         <div className={`a-cover__preview${over ? ' is-over' : ''}`} {...dragProps}>
@@ -330,25 +330,25 @@ export default function CoverField({ id, value, onChange }) {
         <button type="button" className={`a-cover__empty${over ? ' is-over' : ''}`} onClick={() => input.current?.click()} {...dragProps}>
           <Icon name="upload" />
           <b>Rasm yuklang</b>
-          <small>yoki shu yerga tashlang. JPG, PNG, WEBP, 50 MB gacha</small>
+          <small>yoki şu yerga taşlang. JPG, PNG, WEBP, 50 MB gaça</small>
         </button>
       )}
 
       <div className="a-cover__actions">
         {value ? (
           <>
-            <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => openExisting(value)}><Icon name="edit" />Kesish</button>
-            <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => input.current?.click()}><Icon name="upload" />Almashtirish</button>
+            <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => openExisting(value)}><Icon name="edit" />Kesiş</button>
+            <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => input.current?.click()}><Icon name="upload" />Almaştiriş</button>
             <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => setPicker(true)}><Icon name="files" />Kutubxona</button>
-            <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onChange('')} aria-label="Rasmni olib tashlash" title="Olib tashlash"><Icon name="trash" /></button>
+            <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onChange('')} aria-label="Rasmni olib taşlaş" title="Olib taşlaş"><Icon name="trash" /></button>
           </>
         ) : (
-          <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => setPicker(true)}><Icon name="files" />Kutubxonadan tanlash</button>
+          <button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={() => setPicker(true)}><Icon name="files" />Kutubxonadan tanlaş</button>
         )}
       </div>
 
       <details className="a-cover__url">
-        <summary>Manzil bilan kiritish</summary>
+        <summary>Manzil bilan kiritiş</summary>
         <input value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder="/uploads/rasm.jpg yoki https://…" aria-label="Rasm manzili" />
       </details>
 

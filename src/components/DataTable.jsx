@@ -2,14 +2,12 @@ import { useMemo, useState } from 'react';
 import Icon from './Icon';
 import RichText from './RichText';
 import { Pager } from './DefenseList';
+import { foldSearch, t } from '../i18n';
 
-/** Qidiruv uchun: belgilashsiz matn, kichik harf, apostroflar bir xil */
-const plain = (s) => String(s)
+/** Qidiruv uchun: belgilashsiz matn; yozuv, harf kattaligi va apostroflar ahamiyatsiz */
+const plain = (s) => foldSearch(String(s)
   .replace(/\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))+\)/g, '$1')
-  .replace(/\*\*/g, '')
-  .toLowerCase()
-  .replace(/[‘’ʻʼ`´']/g, '\'')
-  .replace(/\s+/g, ' ');
+  .replace(/\*\*/g, ''));
 
 /** Katak: bir nechta qator bo'lishi mumkin, [matn](havola) va **qalin** ishlaydi */
 function Cell({ value }) {
@@ -55,12 +53,12 @@ export default function DataTable({ block }) {
           </label>
           <div className="nresult" role="status">
             <span>
-              Topildi: <b>{shown.length}</b> ta
-              {last > 1 && <> · sahifa <b>{current}</b> / {last}</>}
+              {t('table.found', { n: <b>{shown.length}</b> })}
+              {last > 1 && <> · {t('pageOf', { p: <b>{current}</b>, last })}</>}
             </span>
             {q && (
               <span className="ifaq__actions">
-                <button type="button" onClick={() => onQuery('')}>Tozalash <Icon name="close" size="sm" /></button>
+                <button type="button" onClick={() => onQuery('')}>{t('clear')} <Icon name="close" size="sm" /></button>
               </span>
             )}
           </div>
@@ -87,7 +85,7 @@ export default function DataTable({ block }) {
       ) : (
         <div className="nempty">
           <Icon name="search" />
-          <p>Hech narsa topilmadi. Boshqa so‘z bilan izlab ko‘ring.</p>
+          <p>{t('nothingFound')}</p>
         </div>
       )}
 

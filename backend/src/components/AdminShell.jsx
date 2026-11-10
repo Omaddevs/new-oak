@@ -1,9 +1,9 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FeedbackProvider, Icon, api } from './ui';
+import { FeedbackProvider, Icon, api, useFeedback } from './ui';
 import { ROLES, can } from '@/lib/roles';
 import { formatPhone } from '@/lib/password-format';
 
@@ -13,7 +13,7 @@ export const useAdmin = () => useContext(AdminCtx);
 const COLLAPSED_KEY = 'oak-admin-menu-collapsed';
 
 const NAV = [
-  { group: 'Asosiy', icon: 'home', items: [{ href: '/admin', icon: 'home', label: 'Boshqaruv paneli' }] },
+  { group: 'Asosiy', icon: 'home', items: [{ href: '/admin', icon: 'home', label: 'Boşqaruv paneli' }] },
   {
     group: 'Kontent',
     icon: 'pages',
@@ -23,7 +23,7 @@ const NAV = [
       { href: '/admin/tarkibiy-tuzilma', icon: 'org', label: 'Tarkibiy tuzilma', perm: 'content' },
       { href: '/admin/himoya', icon: 'shield', label: 'Himoya e’lonlari', perm: 'content' },
       { href: '/admin/reestrlar', icon: 'registry', label: 'Reestrlar', perm: 'content' },
-      { href: '/admin/matbuot', icon: 'press', label: 'Matbuot va nashrlar', perm: 'content' },
+      { href: '/admin/matbuot', icon: 'press', label: 'Matbuot va naşrlar', perm: 'content' },
       { href: '/admin/arxiv', icon: 'archive', label: 'Eski sayt arxivi', perm: 'content' },
       { href: '/admin/mediateka', icon: 'media', label: 'Mediateka', perm: 'content' },
       { href: '/admin/fayllar', icon: 'files', label: 'Fayllar', perm: 'files' },
@@ -35,7 +35,7 @@ const NAV = [
     icon: 'settings',
     items: [
       { href: '/admin/sozlamalar', icon: 'settings', label: 'Sayt sozlamalari', perm: 'settings' },
-      { href: '/admin/foydalanuvchilar', icon: 'users', label: 'Foydalanuvchilar', perm: 'users' },
+      { href: '/admin/foydalanuvchilar', icon: 'users', label: 'Foydalanuvçilar', perm: 'users' },
       { href: '/admin/jurnal', icon: 'audit', label: 'Amallar jurnali', perm: 'audit' },
     ],
   },
@@ -43,6 +43,150 @@ const NAV = [
 
 const isActive = (href, path) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`));
 const groupId = (group) => `a-nav-${group.toLowerCase()}`;
+const ADD_HREF = '/admin/yangiliklar/yangi';
+
+/**
+ * Ikonkalar ustuni qoidalari:
+ * - bitta sahifali guruh (Asosiy, Aloqa) to'g'ridan-to'g'ri o'sha sahifani ochadi;
+ * - ko'p sahifali guruh: menyu ochiq bo'lsa, menyudagi guruhga o'tib uni yoritadi,
+ *   menyu yig'ilgan bo'lsa, yonida ro'yxat (flyout) ochiladi: Esc, tashqariga bosish yoki sahifa almashsa yopiladi;
+ * - faol bo'lim chap chiziq bilan belgilanadi, har tugmada yorliq (tooltip) chiqadi;
+ * - chiqishdan oldin tasdiq so'raladi.
+ */
+function Rail({ groups, path, collapsed, canContent, canAppeals, newAppeals }) {
+  const { confirm } = useFeedback();
+  const [fly, setFly] = useState(null); // { group, top }
+  const [leaving, setLeaving] = useState(false);
+  const flyRef = useRef(null);
+  const flashTimer = useRef(0);
+
+  useEffect(() => { setFly(null); }, [path, collapsed]);
+
+  // Flyout: tashqariga bosish, Esc, oyna o'lchami o'zgarishi bilan yopiladi; ochilganda birinchi havolaga fokus
+  useEffect(() => {
+    if (!fly) return undefined;
+    const onDown = (e) => {
+      if (flyRef.current?.contains(e.target) || e.target.closest?.(`[data-rail-group="${fly.group}"]`)) return;
+      setFly(null);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        document.querySelector(`[data-rail-group="${fly.group}"]`)?.focus();
+        setFly(null);
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const links = [...(flyRef.current?.querySelectorAll('a') ?? [])];
+        if (!links.length) return;
+        e.preventDefault();
+        const i = links.indexOf(document.activeElement);
+        const next = e.key === 'ArrowDown' ? (i + 1) % links.length : (i - 1 + links.length) % links.length;
+        links[next].focus();
+      }
+    };
+    const close = () => setFly(null);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', close);
+    requestAnimationFrame(() => flyRef.current?.querySelector('a')?.focus({ preventScroll: true }));
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', close);
+    };
+  }, [fly]);
+
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
+
+  // Menyu ko'rinib turibdimi: telefonda menyu doim rail yonida chiqadi
+  const menuVisible = () => !collapsed || window.matchMedia('(max-width: 900px)').matches;
+
+  const openGroup = (g, e) => {
+    if (!menuVisible()) {
+      if (fly?.group === g.group) { setFly(null); return; }
+      const r = e.currentTarget.getBoundingClientRect();
+      const height = 56 + g.items.length * 44;
+      setFly({ group: g.group, top: Math.max(12, Math.min(r.top - 6, window.innerHeight - height - 12)) });
+      return;
+    }
+    const el = document.getElementById(groupId(g.group));
+    if (!el) return;
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    el.classList.remove('is-flash');
+    void el.offsetWidth; // animatsiya qaytadan boshlansin
+    el.classList.add('is-flash');
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => el.classList.remove('is-flash'), 1300);
+    el.querySelector('a')?.focus({ preventScroll: true });
+  };
+
+  const logout = async () => {
+    const ok = await confirm({ title: 'Tizimdan çiqiş', text: 'Joriy sessiya yakunlanadi. Saqlanmagan özgarişlar yöqoladi.', action: 'Çiqiş' });
+    if (!ok) return;
+    setLeaving(true);
+    await api('/auth/logout', { method: 'POST' }).catch(() => {});
+    window.location.href = '/admin/login';
+  };
+
+  const flyGroup = fly && groups.find((g) => g.group === fly.group);
+
+  return (
+    <nav className="a-rail" aria-label="Bölimlar">
+      <Link href="/admin" className="a-rail__logo" aria-label="Boşqaruv paneli">
+        <img src="/logo.png" alt="" width="40" height="40" />
+      </Link>
+      <ul className="a-rail__groups">
+        {groups.map((g) => {
+          const here = g.items.some((i) => isActive(i.href, path));
+          const dot = g.group === 'Aloqa' && canAppeals && newAppeals > 0;
+          const tip = dot ? `${g.group} · ${newAppeals} ta yangi` : g.group;
+          const cls = `a-rail__btn${here ? ' is-active' : ''}${fly?.group === g.group ? ' is-open' : ''}`;
+          const inner = <><Icon name={g.icon} />{dot && <i className="a-rail__dot" aria-hidden="true" />}</>;
+          // Bitta sahifali guruh: to'g'ridan-to'g'ri havola
+          if (g.items.length === 1) {
+            const only = g.items[0];
+            return (
+              <li key={g.group}>
+                <Link href={only.href} className={cls} data-tip={tip} aria-label={dot ? `${only.label}: ${newAppeals} ta yangi` : only.label} aria-current={isActive(only.href, path) ? 'page' : undefined}>{inner}</Link>
+              </li>
+            );
+          }
+          return (
+            <li key={g.group}>
+              <button
+                type="button"
+                className={cls}
+                data-tip={tip}
+                data-rail-group={g.group}
+                onClick={(e) => openGroup(g, e)}
+                aria-label={g.group}
+                aria-haspopup={collapsed ? 'menu' : undefined}
+                aria-expanded={collapsed ? fly?.group === g.group : undefined}
+              >
+                {inner}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {canContent && (
+        <Link href={ADD_HREF} className={`a-rail__btn a-rail__add${path === ADD_HREF ? ' is-active' : ''}`} data-tip="Yangilik qöşiş" aria-label="Yangilik qöşiş"><Icon name="plus" /></Link>
+      )}
+      <button type="button" className="a-rail__btn a-rail__out" data-tip="Çiqiş" onClick={logout} disabled={leaving} aria-label="Tizimdan çiqiş"><Icon name={leaving ? 'spin' : 'logout'} spin={leaving} /></button>
+
+      {flyGroup && (
+        <div className="a-fly" ref={flyRef} style={{ top: fly.top }} role="menu" aria-label={flyGroup.group}>
+          <div className="a-fly__title">{flyGroup.group}</div>
+          {flyGroup.items.map((i) => (
+            <Link key={i.href} href={i.href} role="menuitem" className={isActive(i.href, path) ? 'is-active' : ''} aria-current={isActive(i.href, path) ? 'page' : undefined} onClick={() => setFly(null)}>
+              <Icon name={i.icon} /><span>{i.label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </nav>
+  );
+}
 
 export default function AdminShell({ user, siteUrl, newAppeals, children }) {
   const path = usePathname();
@@ -66,45 +210,16 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
     });
   };
 
-  const showGroup = (group) => {
-    if (collapsed) { setCollapsed(false); localStorage.setItem(COLLAPSED_KEY, '0'); }
-    requestAnimationFrame(() => document.getElementById(groupId(group))?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-  };
-
-  const logout = async () => {
-    await api('/auth/logout', { method: 'POST' }).catch(() => {});
-    window.location.href = '/admin/login';
-  };
-
   return (
     <AdminCtx.Provider value={{ user, siteUrl, can: (p) => can(user, p) }}>
       <FeedbackProvider>
-        <a href="#content" className="a-skip">Asosiy mazmunga o‘tish</a>
+        <a href="#content" className="a-skip">Asosiy mazmunga ötiş</a>
         <div className={`a-shell${open ? ' is-open' : ''}${collapsed ? ' is-collapsed' : ''}`}>
           <aside className="a-side" aria-label="Asosiy menyu">
-            <div className="a-rail">
-              <Link href="/admin" className="a-rail__logo" aria-label="Boshqaruv paneli">
-                <img src="/logo.png" alt="" width="40" height="40" />
-              </Link>
-              <div className="a-rail__groups" role="group" aria-label="Bo‘limlar">
-                {groups.map((g) => {
-                  const here = g.items.some((i) => isActive(i.href, path));
-                  return (
-                    <button key={g.group} type="button" className={`a-rail__btn${here ? ' is-active' : ''}`} onClick={() => showGroup(g.group)} aria-label={g.group} title={g.group}>
-                      <Icon name={g.icon} />
-                      {g.group === 'Aloqa' && canAppeals && newAppeals > 0 && <i className="a-rail__dot" aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-              {canContent && (
-                <Link href="/admin/yangiliklar/yangi" className="a-rail__btn a-rail__add" aria-label="Yangilik qo‘shish" title="Yangilik qo‘shish"><Icon name="plus" /></Link>
-              )}
-              <button type="button" className="a-rail__btn a-rail__out" onClick={logout} aria-label="Chiqish" title="Chiqish"><Icon name="logout" /></button>
-            </div>
+            <Rail groups={groups} path={path} collapsed={collapsed} canContent={canContent} canAppeals={canAppeals} newAppeals={newAppeals} />
 
             <div className="a-menu">
-              <Link href="/admin" className="a-brand"><b>OAK</b><small>Boshqaruv paneli</small></Link>
+              <Link href="/admin" className="a-brand"><b>OAK</b><small>Boşqaruv paneli</small></Link>
               <nav className="a-nav">
                 {groups.map((g) => (
                   <div key={g.group} id={groupId(g.group)} className="a-nav__group">
@@ -123,21 +238,21 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
                 ))}
               </nav>
               <div className="a-promo">
-                <b>Ochiq sayt</b>
-                <p>O‘zgarishlaringiz saytda qanday ko‘rinishini tekshiring.</p>
-                <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--sm">Saytni ochish<Icon name="external" /></a>
+                <b>Oçiq sayt</b>
+                <p>Özgarişlaringiz saytda qanday körinişini tekşiring.</p>
+                <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--sm">Saytni oçiş<Icon name="external" /></a>
               </div>
             </div>
           </aside>
-          <button type="button" className="a-backdrop" onClick={() => setOpen(false)} aria-label="Menyuni yopish" tabIndex={open ? 0 : -1} />
+          <button type="button" className="a-backdrop" onClick={() => setOpen(false)} aria-label="Menyuni yopiş" tabIndex={open ? 0 : -1} />
 
           <div className="a-main">
             <header className="a-top">
-              <button type="button" className="a-top__toggle" onClick={toggleMenu} aria-label="Menyuni ochish yoki yig‘ish" aria-expanded={!collapsed}><Icon name="panel" /></button>
+              <button type="button" className="a-top__toggle" onClick={toggleMenu} aria-label="Menyuni oçiş yoki yiğiş" aria-expanded={!collapsed}><Icon name="panel" /></button>
               {canContent && (
                 <form action="/admin/yangiliklar" className="a-top__search" role="search">
                   <Icon name="search" />
-                  <input type="search" name="q" placeholder="Yangiliklardan izlash" aria-label="Yangiliklardan izlash" />
+                  <input type="search" name="q" placeholder="Yangiliklardan izlaş" aria-label="Yangiliklardan izlaş" />
                 </form>
               )}
               {canAppeals && (
@@ -149,7 +264,7 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
                   <Icon name="bell" />{newAppeals > 0 && <i className="a-rail__dot" aria-hidden="true" />}
                 </Link>
               )}
-              <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="a-top__ic" aria-label="Saytni ochish" title="Saytni ochish"><Icon name="external" /></a>
+              <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="a-top__ic" aria-label="Saytni oçiş" title="Saytni oçiş"><Icon name="external" /></a>
               <Link href="/admin/profil" className="a-top__user">
                 <span className="a-top__who">
                   <b>{user.name}</b>
@@ -162,7 +277,7 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
             {user.isDemo === 1 && (
               <div className="a-demo" role="note">
                 <Icon name="alert" />
-                <p><b>Demo akkaunt.</b> Parol hammaga ma’lum, haqiqiy foydalanishdan oldin <Link href="/admin/profil">parolni almashtiring</Link>.</p>
+                <p><b>Demo akkaunt.</b> Parol hammaga ma’lum, haqiqiy foydalanişdan oldin <Link href="/admin/profil">parolni almaştiring</Link>.</p>
               </div>
             )}
 

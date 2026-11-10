@@ -16,7 +16,7 @@ export default {
   devIndicators: false,
   allowedDevOrigins: localAddresses,
   // Native modul va websocket kutubxonasi bundle qilinmaydi
-  serverExternalPackages: ['better-sqlite3', 'msedge-tts'],
+  serverExternalPackages: ['better-sqlite3', 'msedge-tts', 'nodemailer'],
   // backend/ — alohida loyiha; yuqoridagi package-lock.json ildiz deb olinmasin
   turbopack: { root },
   outputFileTracingRoot: root,

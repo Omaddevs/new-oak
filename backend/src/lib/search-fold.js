@@ -10,8 +10,10 @@ const LETTERS = {
 export const foldSearch = (text) => String(text ?? '')
   .toLowerCase()
   .replace(/[‘’ʻʼ`´'ъь]/g, '')
-  .replace(/sh/g, 'ш')
-  .replace(/ch/g, 'ч')
+  .replace(/sh|ş/g, 'ш')
+  .replace(/ch|ç/g, 'ч')
+  .replace(/ğ/g, 'g')
+  .replace(/ö/g, 'o')
   .replace(/[а-яёўғқҳqh]/g, (c) => LETTERS[c] ?? c)
   .replace(/iye/g, 'ie') // Aliyev va Алиев
   .replace(/\s+/g, ' ')

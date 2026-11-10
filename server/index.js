@@ -6,7 +6,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+
+// Ildizdagi .env fayllari, Vite build bilan bir xil tartibda (VITE_GA_ID, BACKEND_URL, HOST, PORT...).
+// Jarayon muhitidagi qiymat ustun turadi
+for (const name of ['.env.production.local', '.env.local', '.env.production', '.env']) {
+  const file = path.join(ROOT, name);
+  if (!fs.existsSync(file)) continue;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+  }
+}
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || undefined; // Oldida nginx bo'lsa: HOST=127.0.0.1
 const BACKEND = new URL(process.env.BACKEND_URL || 'http://127.0.0.1:4000');
@@ -85,11 +97,11 @@ function proxy(req, res) {
     r.pipe(res);
   });
   upstream.on('error', (err) => {
-    console.error('Backend bilan bog‘lanib bo‘lmadi:', err.message);
+    console.error('Backend bilan boğlanib bölmadi:', err.message);
     // Javob boshlangan bo'lsa unga JSON qo'shib bo'lmaydi: ulanish uziladi
     if (res.headersSent) return res.destroy();
     res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: false, error: 'Server vaqtincha ishlamayapti' }));
+    res.end(JSON.stringify({ ok: false, error: 'Server vaqtinça işlamayapti' }));
   });
   // Mijoz uzilsa backend so'rovi ham to'xtasin
   res.on('close', () => upstream.destroy());

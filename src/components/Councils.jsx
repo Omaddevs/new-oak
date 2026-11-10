@@ -1,33 +1,12 @@
 import { useState } from 'react';
 import Icon from './Icon';
+import Highlight from './Highlight';
+import { foldSearch, t } from '../i18n';
 
-/** Qidiruv uchun: kichik harf + turli apostroflarni bittaga keltirish */
-const norm = (s) => s.toLowerCase().replace(/[‘’ʻʼ`´']/g, '\'').replace(/\s+/g, ' ');
-
-/** O'zbek kirill → lotin (qidiruvda "Toshkent" ham "Тошкент"ni topishi uchun) */
-const CYR = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm',
-  н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 's', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '\'',
-  ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o\'', қ: 'q', ғ: 'g\'', ҳ: 'h',
-};
-const toLatin = (s) => [...s.toLowerCase()].map((ch) => CYR[ch] ?? ch).join('');
+/** Qidiruv uchun: kirill/lotin, eski/yangi alifbo, apostroflar — bir xil ko'rinishda */
+const norm = (s) => foldSearch(s);
 
 const degreeOf = (code) => (code.startsWith('PhD') ? 'PhD' : 'DSc');
-
-/** Topilgan bo'lakni ajratib ko'rsatish (faqat aynan mos kelsa; lotin orqali topilganda ajratilmaydi) */
-function Mark({ text, q }) {
-  if (!q) return text;
-  const n = norm(text);
-  const out = [];
-  let from = 0;
-  for (let i = n.indexOf(q); i !== -1; i = n.indexOf(q, i + q.length)) {
-    if (i > from) out.push(text.slice(from, i));
-    out.push(<mark key={i}>{text.slice(i, i + q.length)}</mark>);
-    from = i + q.length;
-  }
-  out.push(text.slice(from));
-  return out;
-}
 
 /** Kengashning fan tarmoqlari: item.fields → block.field (bitta tarmoqli sahifalar) */
 const fieldsOf = (it, block) => it.fields ?? (block.field ? [block.field] : []);
@@ -49,7 +28,7 @@ export default function Councils({ block }) {
     const c = { code: it.code, fields: fieldsOf(it, block) };
     const g = groups.find((x) => x.org === it.org);
     if (g) g.codes.push(c);
-    else groups.push({ org: it.org, codes: [c], hay: norm(`${it.org} ${toLatin(it.org)}`) });
+    else groups.push({ org: it.org, codes: [c], hay: norm(it.org) });
   }
   const total = (d) => block.items.filter((it) => degreeOf(it.code) === d).length;
   const fieldList = block.fields ?? [];
@@ -71,10 +50,10 @@ export default function Councils({ block }) {
   return (
     <section className="icouncils" aria-label={block.title}>
       <ul className="ifacts">
-        <li><b>{block.items.length}</b><span>ilmiy kengash</span></li>
-        <li><b>{groups.length}</b><span>muassasa</span></li>
-        <li><b>{total('DSc')}</b><span>DSc kengashi</span></li>
-        <li><b>{total('PhD')}</b><span>PhD kengashi</span></li>
+        <li><b>{block.items.length}</b><span>{t('councils.count')}</span></li>
+        <li><b>{groups.length}</b><span>{t('councils.orgs')}</span></li>
+        <li><b>{total('DSc')}</b><span>{t('councils.dsc')}</span></li>
+        <li><b>{total('PhD')}</b><span>{t('councils.phd')}</span></li>
       </ul>
 
       <h2 className="ipage__h2">
@@ -89,11 +68,11 @@ export default function Councils({ block }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Muassasa nomi yoki kengash shifri bo‘yicha izlash"
-            aria-label="Muassasa nomi yoki kengash shifri bo‘yicha izlash"
+            placeholder={t('councils.search')}
+            aria-label={t('councils.search')}
           />
         </label>
-        <div className="ifaq__chips" role="group" aria-label="Ilmiy daraja">
+        <div className="ifaq__chips" role="group" aria-label={t('degree.label')}>
           {['', 'DSc', 'PhD'].map((d) => (
             <button
               key={d || 'all'}
@@ -103,12 +82,12 @@ export default function Councils({ block }) {
               onClick={() => setDegree(d)}
             >
               {d && <Icon name={d === 'DSc' ? 'award' : 'cap'} size="sm" />}
-              {d || 'Barchasi'} <em>{d ? total(d) : block.items.length}</em>
+              {d || t('all')} <em>{d ? total(d) : block.items.length}</em>
             </button>
           ))}
         </div>
         {fieldList.length > 1 && (
-          <div className="ifaq__chips" role="group" aria-label="Fan tarmog‘i">
+          <div className="ifaq__chips" role="group" aria-label={t('councils.field')}>
             {fieldList.map((f) => (
               <button
                 key={f}
@@ -125,11 +104,11 @@ export default function Councils({ block }) {
       </div>
 
       <div className="nresult" role="status">
-        <span>Topildi: <b>{shownCount}</b> ta kengash, <b>{shown.length}</b> ta muassasa</span>
+        <span>{t('councils.found', { n: <b>{shownCount}</b>, m: <b>{shown.length}</b> })}</span>
         {(q || degree || field) && (
           <span className="ifaq__actions">
             <button type="button" onClick={reset}>
-              Tozalash <Icon name="close" size="sm" />
+              {t('clear')} <Icon name="close" size="sm" />
             </button>
           </span>
         )}
@@ -141,30 +120,30 @@ export default function Councils({ block }) {
             <li key={g.org} className="icouncil">
               <span className="icouncil__ic"><Icon name="building" /></span>
               <div className="icouncil__body">
-                <h3 className="icouncil__org"><Mark text={g.org} q={q} /></h3>
+                <h3 className="icouncil__org"><Highlight text={g.org} q={q} /></h3>
                 {unionFields(g.codes).length > 0 && (
                   <p className="icouncil__field">{unionFields(g.codes).join(' · ')}</p>
                 )}
-                <ul className="icouncil__codes" aria-label="Kengash shifrlari">
+                <ul className="icouncil__codes" aria-label={t('councils.codes')}>
                   {g.codes.map((c) => {
                     const d = degreeOf(c.code);
                     return (
                       <li key={c.code} className={`icode icode--${d.toLowerCase()}`} title={c.fields.join(', ')}>
                         <span className="icode__deg">{d}</span>
-                        <code><Mark text={c.code.slice(d.length + 1)} q={q} /></code>
+                        <code><Highlight text={c.code.slice(d.length + 1)} q={q} /></code>
                       </li>
                     );
                   })}
                 </ul>
               </div>
-              {g.codes.length > 1 && <span className="icouncil__count">{g.codes.length} ta</span>}
+              {g.codes.length > 1 && <span className="icouncil__count">{t('councils.n', { n: g.codes.length })}</span>}
             </li>
           ))}
         </ul>
       ) : (
         <div className="nempty">
           <Icon name="search" />
-          <p>Hech narsa topilmadi. Boshqa so‘z bilan izlab ko‘ring.</p>
+          <p>{t('nothingFound')}</p>
         </div>
       )}
     </section>

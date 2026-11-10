@@ -17,8 +17,8 @@ export const GET = adminRoute('content', async () => {
 export const POST = adminRoute('content', async ({ req, user }) => {
   const body = await readJson(req);
   const slug = str(body.slug, 120);
-  if (!SLUG.test(slug)) fail(400, 'Manzil faqat lotin harflari, raqam va “-” dan iborat bo‘lsin', { slug: true });
-  if (RESERVED_SLUGS.has(slug)) fail(400, 'Bu manzil sayt uchun band qilingan', { slug: true });
+  if (!SLUG.test(slug)) fail(400, 'Manzil faqat lotin harflari, raqam va “-” dan iborat bölsin', { slug: true });
+  if (RESERVED_SLUGS.has(slug)) fail(400, 'Bu manzil sayt uçun band qilingan', { slug: true });
   const db = getDb();
   if (db.prepare('SELECT 1 FROM pages WHERE slug = ?').get(slug)) fail(409, 'Bunday manzilli sahifa mavjud', { slug: true });
   const { data, status } = pagePayload({ ...body, data: { blocks: [], ...body.data } });

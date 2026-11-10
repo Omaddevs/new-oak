@@ -2,7 +2,9 @@ import { useState } from 'react';
 import Icon from './Icon';
 import SmartLink from './SmartLink';
 import ContactForm from './ContactForm';
+import Poll from './Poll';
 import { FAQ, FAQ_URL } from '../data/content';
+import { t } from '../i18n';
 
 export default function Feedback() {
   const [open, setOpen] = useState(0);
@@ -10,7 +12,7 @@ export default function Feedback() {
   return (
     <section className="section news-section feedback-section" id="feedback">
       <div className="container">
-        <h2 className="section__title section__title--center">Biz bilan bog‘laning</h2>
+        <h2 className="section__title section__title--center">{t('feedback.title')}</h2>
         <div className="feedback">
           <ContactForm />
 
@@ -30,7 +32,8 @@ export default function Feedback() {
                 </div>
               </div>
             ))}
-            <SmartLink href={FAQ_URL} className="section__more faq__more">Barcha savollar <Icon name="chevronR" size="sm" /></SmartLink>
+            <SmartLink href={FAQ_URL} className="section__more faq__more">{t('faq.all')} <Icon name="chevronR" size="sm" /></SmartLink>
+            <Poll />
           </div>
         </div>
       </div>

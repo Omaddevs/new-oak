@@ -11,7 +11,7 @@ export const POST = adminRoute('content', async ({ req, user }) => {
   if (!ACTIONS.includes(action)) fail(400, 'Noma’lum amal');
   const unique = [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => Number.isSafeInteger(id) && id > 0);
   if (!unique.length) fail(400, 'Yozuv tanlanmagan');
-  if (unique.length > MAX_IDS) fail(400, `Bir martada ${MAX_IDS} tagacha yozuv tanlang`);
+  if (unique.length > MAX_IDS) fail(400, `Bir martada ${MAX_IDS} tagaça yozuv tanlang`);
 
   const db = getDb();
   const find = db.prepare('SELECT * FROM news WHERE id = ?');

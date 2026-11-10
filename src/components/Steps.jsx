@@ -2,6 +2,7 @@ import Icon from './Icon';
 import Reveal from './Reveal';
 import { useCountUp, useInView } from '../hooks/useInView';
 import { OPEN_DATA, STATS } from '../data/content';
+import { formatNumber, t } from '../i18n';
 
 function Stat({ value, suffix = '', label, icon, delay }) {
   const [ref, inView] = useInView({ threshold: 0.4 });
@@ -9,7 +10,7 @@ function Stat({ value, suffix = '', label, icon, delay }) {
   return (
     <div ref={ref} className={`stat reveal ${inView ? 'is-in' : ''}`} style={{ transitionDelay: `${delay}ms` }}>
       <div>
-        <b>{n.toLocaleString('ru-RU')}{suffix}</b>
+        <b>{formatNumber(n)}{suffix}</b>
         <span>{label}</span>
       </div>
       <i><Icon name={icon} /></i>
@@ -35,7 +36,7 @@ export default function Steps() {
           ))}
         </div>
 
-        <h2 className="section__title stats__title">Ko‘rsatkichlar</h2>
+        <h2 className="section__title stats__title">{t('stats.title')}</h2>
         <div className="stats">
           {STATS.map((s, i) => <Stat key={s.label} {...s} delay={(i % 4) * 80} />)}
         </div>

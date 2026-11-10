@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
+import { t } from '../i18n';
 
 /** Ichki sahifalar uchun sarlavha bloki: breadcrumb + sarlavha */
 export default function PageBanner({ title, crumbs = [] }) {
@@ -7,8 +8,8 @@ export default function PageBanner({ title, crumbs = [] }) {
     <section className="pbanner">
       <div className="pbanner__bg" />
       <div className="container container--narrow pbanner__inner">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <Link to="/" className="crumbs__home" aria-label="Bosh sahifa">
+        <nav className="crumbs" aria-label={t('breadcrumb')}>
+          <Link to="/" className="crumbs__home" aria-label={t('home')}>
             <Icon name="home" />
           </Link>
           {crumbs.map((c) => (

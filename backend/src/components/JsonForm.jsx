@@ -8,20 +8,20 @@ import { FileField } from './MediaPicker';
 
 const LABELS = {
   title: 'Sarlavha', name: 'Nomi', text: 'Matn', href: 'Havola', icon: 'Ikonka', items: 'Elementlar', label: 'Yorliq', value: 'Qiymat',
-  desc: 'Tavsif', description: 'Tavsif', date: 'Sana', kind: 'Turi', file: 'Fayl', src: 'Manba', alt: 'Rasm izohi', width: 'Eni', height: 'Bo‘yi',
-  note: 'Izoh', notes: 'Izohlar', link: 'Havola', links: 'Havolalar', children: 'Ichki bo‘limlar', position: 'Lavozim', phone: 'Telefon',
+  desc: 'Tavsif', description: 'Tavsif', date: 'Sana', kind: 'Turi', file: 'Fayl', src: 'Manba', alt: 'Rasm izohi', width: 'Eni', height: 'Böyi',
+  note: 'Izoh', notes: 'Izohlar', link: 'Havola', links: 'Havolalar', children: 'Içki bölimlar', position: 'Lavozim', phone: 'Telefon',
   phoneHref: 'Telefon havolasi', email: 'E-mail', reception: 'Qabul kunlari', photo: 'Rasm', bio: 'Biografiya', duties: 'Vazifalar', dutiesTitle: 'Vazifalar sarlavhasi',
-  featured: 'Ajratib ko‘rsatish', staff: 'Xodimlar', role: 'Lavozim', degree: 'Ilmiy daraja', id: 'Identifikator', lead: 'Kirish matni', leadHref: 'Kirish matni havolasi',
-  q: 'Savol', a: 'Javob', tag: 'Mavzu', topics: 'Mavzular', steps: 'Bosqichlar', action: 'Tugma matni', pdf: 'PDF', format: 'Fayl formati tugmasi', meta: 'Qo‘shimcha',
-  download: 'Yuklab olish', list: 'Ro‘yxat raqami', source: 'Manba', searchLabel: 'Qidiruv yorlig‘i', caption: 'Izoh', code: 'Shifr', short: 'Qisqartma', color: 'Rang',
-  logo: 'Logotip', cover: 'Muqova', line1: '1-qator', line2: '2-qator', line3: '3-qator', line4: '4-qator', fullName: 'To‘liq nomi', heroTop: 'Banner yuqori matni',
-  heroMain: 'Banner asosiy matni', trustPhone: 'Ishonch telefoni', trustPhoneHref: 'Ishonch telefoni havolasi', fax: 'Faks', address: 'Manzil', workHours: 'Ish vaqti',
-  transport: 'Transport', contactUrl: 'Bog‘lanish sahifasi', mapEmbed: 'Xarita havolasi', site: 'Sayt manzili', handle: 'Tarmoqdagi nomi', top: 'Yuqori matn', accent: 'Ajratilgan matn',
-  main: 'Asosiy matn', more: '“Batafsil” havolasi', paragraphs: 'Xatboshilar', sourceNote: 'Manba izohi', allHref: '“Barchasi” havolasi', chapters: 'Boblar', approved: 'Tasdiqlangan',
-  facts: 'Faktlar', head: 'Rahbar', advisers: 'Maslahatchilar', branches: 'Tarmoqlar', footnotes: 'Izohlar', nodes: 'Bo‘linmalar', subtitle: 'Kichik sarlavha', chain: 'Zanjir', dashed: 'Uzuq chiziq',
-  mark: 'Belgi', groups: 'Guruhlar', rows: 'Qatorlar', leaders: 'Rahbarlar', time: 'Vaqt', hours: 'Soatlar', field: 'Yo‘nalish', fields: 'Yo‘nalishlar', metric: 'Ko‘rsatkich', wide: 'Keng',
+  featured: 'Ajratib körsatiş', staff: 'Xodimlar', role: 'Lavozim', degree: 'Ilmiy daraja', id: 'Identifikator', lead: 'Kiriş matni', leadHref: 'Kiriş matni havolasi',
+  q: 'Savol', a: 'Javob', tag: 'Mavzu', topics: 'Mavzular', steps: 'Bosqiçlar', action: 'Tugma matni', pdf: 'PDF', format: 'Fayl formati tugmasi', meta: 'Qöşimça',
+  download: 'Yuklab oliş', list: 'Röyxat raqami', source: 'Manba', searchLabel: 'Qidiruv yorliği', caption: 'Izoh', code: 'Şifr', short: 'Qisqartma', color: 'Rang',
+  logo: 'Logotip', cover: 'Muqova', line1: '1-qator', line2: '2-qator', line3: '3-qator', line4: '4-qator', fullName: 'Töliq nomi', heroTop: 'Banner yuqori matni',
+  heroMain: 'Banner asosiy matni', trustPhone: 'Işonç telefoni', trustPhoneHref: 'Işonç telefoni havolasi', fax: 'Faks', address: 'Manzil', workHours: 'Iş vaqti',
+  transport: 'Transport', contactUrl: 'Boğlaniş sahifasi', mapEmbed: 'Xarita havolasi', site: 'Sayt manzili', handle: 'Tarmoqdagi nomi', top: 'Yuqori matn', accent: 'Ajratilgan matn',
+  main: 'Asosiy matn', more: '“Batafsil” havolasi', paragraphs: 'Xatboşilar', sourceNote: 'Manba izohi', allHref: '“Barçasi” havolasi', chapters: 'Boblar', approved: 'Tasdiqlangan',
+  facts: 'Faktlar', head: 'Rahbar', advisers: 'Maslahatçilar', branches: 'Tarmoqlar', footnotes: 'Izohlar', nodes: 'Bölinmalar', subtitle: 'Kiçik sarlavha', chain: 'Zanjir', dashed: 'Uzuq çiziq',
+  mark: 'Belgi', groups: 'Guruhlar', rows: 'Qatorlar', leaders: 'Rahbarlar', time: 'Vaqt', hours: 'Soatlar', field: 'Yönaliş', fields: 'Yönalişlar', metric: 'Körsatkiç', wide: 'Keng',
   columns: 'Ustunlar', search: 'Qidiruv maydoni matni', pageSize: 'Bir sahifadagi qatorlar', stanzas: 'Bandlar', credits: 'Mualliflar', audio: 'Audio', notesAlt: 'Nota izohi', imageAlt: 'Rasm izohi',
-  type: 'Blok turi', plain: 'Oq kartasiz', intro: 'Kirish xatboshilari',
+  type: 'Blok turi', plain: 'Oq kartasiz', intro: 'Kiriş xatboşilari',
 };
 
 const ICON_NAMES = 'link external mail phone mobile share eye volume clock chevron chevronR menu close search chat calendar send file download cap book award shield users laptop megaphone clipboard database list help alert forum map arrowUp flask atom leaf gear heart scale chart globe palette building brain paw pill feather home check image contrast play sliders keyboard text access facebook telegram youtube instagram linkedin'.split(' ');
@@ -65,7 +65,7 @@ function Move({ i, n, onMove, onRemove }) {
     <span className="a-jf__tools">
       <button type="button" className="a-iconbtn" disabled={i === 0} onClick={() => onMove(i, -1)} aria-label="Yuqoriga"><Icon name="up" /></button>
       <button type="button" className="a-iconbtn" disabled={i === n - 1} onClick={() => onMove(i, 1)} aria-label="Pastga"><Icon name="down" /></button>
-      <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onRemove(i)} aria-label="O‘chirish"><Icon name="trash" /></button>
+      <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => onRemove(i)} aria-label="Öçiriş"><Icon name="trash" /></button>
     </span>
   );
 }
@@ -123,7 +123,7 @@ function ArrayField({ label, value, onChange, defaultOpen, shape, multiline }) {
               </div>
             )
           ))}
-          <div><button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={add}><Icon name="plus" />Qo‘shish</button></div>
+          <div><button type="button" className="a-btn a-btn--ghost a-btn--sm" onClick={add}><Icon name="plus" />Qöşiş</button></div>
         </div>
       )}
     </div>

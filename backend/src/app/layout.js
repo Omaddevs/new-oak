@@ -4,7 +4,7 @@ import './admin.css';
 const manrope = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font' });
 
 export const metadata = {
-  title: { default: 'Boshqaruv paneli | OAK', template: '%s | OAK boshqaruv paneli' },
+  title: { default: 'Boşqaruv paneli | OAK', template: '%s | OAK boşqaruv paneli' },
   robots: { index: false, follow: false },
   icons: { icon: '/favicon.ico' },
 };

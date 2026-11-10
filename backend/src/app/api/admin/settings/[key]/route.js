@@ -6,7 +6,7 @@ import { settingMeta } from '@/lib/settings-meta';
 export const GET = adminRoute('settings', async ({ params }) => {
   if (!settingMeta(params.key)) fail(404, 'Sozlama topilmadi');
   const row = getDb().prepare('SELECT value, updated_by, updated_at FROM settings WHERE key = ?').get(params.key)
-    ?? fail(404, 'Sozlama topilmadi. Avval “npm run seed” ni ishga tushiring.');
+    ?? fail(404, 'Sozlama topilmadi. Avval “npm run seed” ni işga tuşiring.');
   return { value: JSON.parse(row.value), updated_by: row.updated_by, updated_at: row.updated_at };
 });
 
@@ -14,12 +14,12 @@ export const PUT = adminRoute('settings', async ({ req, user, params }) => {
   const meta = settingMeta(params.key);
   if (!meta) fail(404, 'Sozlama topilmadi');
   const { value } = await readJson(req, 4 * 1024 * 1024);
-  if (value === undefined || value === null || typeof value !== 'object') fail(400, 'Qiymat noto‘g‘ri');
+  if (value === undefined || value === null || typeof value !== 'object') fail(400, 'Qiymat notöğri');
 
   const db = getDb();
   const current = db.prepare('SELECT value FROM settings WHERE key = ?').get(params.key);
   // Sayt komponentlari aniq shaklni kutadi: ro'yxat obyektga aylanib qolmasin
-  if (current && Array.isArray(JSON.parse(current.value)) !== Array.isArray(value)) fail(400, 'Qiymat shakli noto‘g‘ri');
+  if (current && Array.isArray(JSON.parse(current.value)) !== Array.isArray(value)) fail(400, 'Qiymat şakli notöğri');
   assertSafeUrls(value);
 
   db.prepare(`

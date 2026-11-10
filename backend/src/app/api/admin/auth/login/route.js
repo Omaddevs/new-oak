@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { audit } from '@/lib/audit';
+import { notifyLogin } from '@/lib/telegram';
 import { DEVICE_COOKIE, createSession, currentToken, deleteSession, demoAllowed, rememberDevice, sessionCookie, trustedDevice } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { assertSameOrigin, clearDurableLimit, clientKey, durableLimited, fail, readJson, refundDurableLimit, route } from '@/lib/http';
@@ -33,7 +34,7 @@ export const POST = route(async (req) => {
   const blocked = durableLimited(`login-ip:${ip}`, MAX_IP, WINDOW)
     || durableLimited(accountKey, MAX_ACCOUNT, WINDOW)
     || durableLimited(pairKey, MAX_PAIR, WINDOW);
-  if (blocked) fail(429, 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.');
+  if (blocked) fail(429, 'Urinişlar soni oşib ketdi. 15 daqiqadan keyin qayta urinib köring.');
 
   const db = getDb();
   const user = db.prepare('SELECT id, name, password_hash, active, is_demo, totp_enabled FROM users WHERE phone = ?').get(phone);
@@ -42,7 +43,8 @@ export const POST = route(async (req) => {
 
   if (!user || !valid || !user.active || (user.is_demo && !demoAllowed())) {
     audit(null, 'login_failed', 'session', user?.id, `Raqam ***${phone.slice(-4)}, IP ${ip}`);
-    fail(401, 'Telefon raqam yoki parol noto‘g‘ri');
+    notifyLogin({ ok: false, ip, reason: `Parol yoki raqam notöğri (raqam ***${phone.slice(-4)})` });
+    fail(401, 'Telefon raqam yoki parol notöğri');
   }
 
   // Sessiya faqat ikkala bosqichdan keyin ochiladi
@@ -53,13 +55,14 @@ export const POST = route(async (req) => {
       refundDurableLimit(accountKey);
       fail(401, 'Ilovadagi 6 xonali kodni kiriting', { code: true });
     }
-    if (durableLimited(`login-code:${user.id}`, MAX_CODE, HOUR)) fail(429, 'Kod urinishlari soni oshib ketdi. Bir soatdan keyin qayta urinib ko‘ring.');
+    if (durableLimited(`login-code:${user.id}`, MAX_CODE, HOUR)) fail(429, 'Kod urinişlari soni oşib ketdi. Bir soatdan keyin qayta urinib köring.');
     const method = verifyLoginCode(user.id, code);
     if (!method) {
-      audit(null, 'login_failed', 'session', user.id, `Tasdiq kodi noto‘g‘ri, raqam ***${phone.slice(-4)}, IP ${ip}`);
-      fail(401, 'Kod noto‘g‘ri yoki allaqachon ishlatilgan', { code: true });
+      audit(null, 'login_failed', 'session', user.id, `Tasdiq kodi notöğri, raqam ***${phone.slice(-4)}, IP ${ip}`);
+      notifyLogin({ ok: false, ip, reason: `Tasdiq kodi notöğri (raqam ***${phone.slice(-4)})` });
+      fail(401, 'Kod notöğri yoki allaqaçon işlatilgan', { code: true });
     }
-    if (method === 'recovery') audit(user, 'login', 'session', user.id, `Zaxira kod ishlatildi, ${recoveryLeft(user.id)} ta qoldi, IP ${ip}`);
+    if (method === 'recovery') audit(user, 'login', 'session', user.id, `Zaxira kod işlatildi, ${recoveryLeft(user.id)} ta qoldi, IP ${ip}`);
   }
 
   clearDurableLimit(pairKey);
@@ -71,6 +74,7 @@ export const POST = route(async (req) => {
   const weak = !user.is_demo && passwordProblem(password, phone) ? 1 : 0;
   db.prepare("UPDATE users SET last_login_at = datetime('now'), must_change_password = ? WHERE id = ?").run(weak, user.id);
   audit(user, 'login', 'session', user.id, `Tizimga kirdi, IP ${ip}`);
+  notifyLogin({ ok: true, name: user.name, ip });
 
   deleteSession(await currentToken());
   const { token, expires } = createSession(user.id);

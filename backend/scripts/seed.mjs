@@ -23,12 +23,12 @@ const report = {};
 /* ---------- Administrator ---------- */
 const isProduction = process.env.NODE_ENV === 'production';
 if (isProduction && process.env.REQUIRE_2FA !== '0' && (process.env.TOTP_KEY ?? '').length < 32) {
-  console.error('Production: TOTP_KEY kamida 32 belgi bo‘lishi shart (.env.example).');
+  console.error('Production: TOTP_KEY kamida 32 belgi bölişi şart (.env.example).');
   process.exit(1);
 }
 const noRealAdmin = !db.prepare("SELECT 1 FROM users WHERE role = 'admin' AND active = 1 AND is_demo = 0").get();
 if (isProduction && noRealAdmin && !(process.env.ADMIN_PHONE && process.env.ADMIN_PASSWORD)) {
-  console.error('Production: ADMIN_PHONE va ADMIN_PASSWORD berilishi shart (.env.example). Demo akkaunt yaratilmaydi.');
+  console.error('Production: ADMIN_PHONE va ADMIN_PASSWORD berilişi şart (.env.example). Demo akkaunt yaratilmaydi.');
   process.exit(1);
 }
 const phone = normalizePhone(process.env.ADMIN_PHONE || DEMO.phone);
@@ -175,4 +175,4 @@ if (fs.existsSync(legacy) && empty('appeals')) {
 if (Object.keys(report).length) bumpContentVersion();
 
 console.log(`Baza: ${path.join(STORAGE_DIR, 'oak.db')}`);
-console.log(Object.keys(report).length ? report : 'Hamma ma’lumot avvaldan mavjud, hech narsa o‘zgarmadi.');
+console.log(Object.keys(report).length ? report : 'Hamma ma’lumot avvaldan mavjud, heç narsa özgarmadi.');

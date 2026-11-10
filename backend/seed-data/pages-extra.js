@@ -5,9 +5,9 @@ export const EXTRA_PAGES = {
   "korrupsiyaga-qarshi-kurash": {
     "oakId": 16412,
     "section": "Antikorrupsiya",
-    "title": "Korrupsiyaga qarshi kurash",
+    "title": "Korrupsiyaga qarşi kuraş",
     "heading": "Коррупцияга қарши курашиш ва унинг олдини олиш борасида Олий аттестация комиссияси раисининг Мурожаатномаси",
-    "description": "Oliy attestatsiya komissiyasi raisining korrupsiyaga qarshi kurashish va uning oldini olish borasidagi murojaatnomasi, amalga oshirilgan tadbirlar, hujjatlar va hisobotlar.",
+    "description": "Oliy attestatsiya komissiyasi raisining korrupsiyaga qarşi kuraşiş va uning oldini oliş borasidagi murojaatnomasi, amalga oşirilgan tadbirlar, hujjatlar va hisobotlar.",
     "updated": "29.01.2024",
     "intro": [
       "Ҳурматли ҳамкасблар ва ОАК аъзолари!",
@@ -20,41 +20,41 @@ export const EXTRA_PAGES = {
       {
         "type": "topics",
         "icon": "shield",
-        "title": "Bo‘limlar",
+        "title": "Bölimlar",
         "items": [
           {
             "icon": "clipboard",
             "title": "Амалга оширилган тадбирлар",
-            "text": "Korrupsiyaning oldini olish bo‘yicha amalga oshirilgan ishlar va ma’lumotlar.",
+            "text": "Korrupsiyaning oldini oliş böyiça amalga oşirilgan işlar va ma’lumotlar.",
             "link": {
-              "title": "Ko‘rish",
+              "title": "Köriş",
               "href": "/korrupsiyaga-qarshi-tadbirlar"
             }
           },
           {
             "icon": "scale",
             "title": "Норматив-ҳуқуқий ҳужжатлар",
-            "text": "Qonunlar, nizomlar, yo‘riqnomalar va aloqa kanallari.",
+            "text": "Qonunlar, nizomlar, yöriqnomalar va aloqa kanallari.",
             "link": {
-              "title": "Ko‘rish",
+              "title": "Köriş",
               "href": "/korrupsiyaga-qarshi-hujjatlar"
             }
           },
           {
             "icon": "alert",
             "title": "Коррупция ҳолатлари бўйича онлайн мурожаат қилиш",
-            "text": "Korrupsiya holati haqida onlayn xabar berish.",
+            "text": "Korrupsiya holati haqida onlayn xabar beriş.",
             "link": {
-              "title": "Murojaat yuborish",
+              "title": "Murojaat yuboriş",
               "href": "/korrupsiyaga-qarshi-murojaat"
             }
           },
           {
             "icon": "chart",
             "title": "Ҳисоботлар",
-            "text": "Korrupsiya faktlariga doir murojaatlarni ko‘rib chiqish natijalari.",
+            "text": "Korrupsiya faktlariga doir murojaatlarni körib çiqiş natijalari.",
             "link": {
-              "title": "Ko‘rish",
+              "title": "Köriş",
               "href": "/korrupsiya-hisobotlari"
             }
           }
@@ -64,8 +64,8 @@ export const EXTRA_PAGES = {
   },
   "korrupsiyaga-qarshi-tadbirlar": {
     "section": "Antikorrupsiya",
-    "title": "Korrupsiyaga qarshi amalga oshirilgan tadbirlar",
-    "description": "Oliy attestatsiya komissiyasida korrupsiyaga qarshi kurashish bo‘yicha amalga oshirilgan tadbirlar va ma’lumotlar.",
+    "title": "Korrupsiyaga qarşi amalga oşirilgan tadbirlar",
+    "description": "Oliy attestatsiya komissiyasida korrupsiyaga qarşi kuraşiş böyiça amalga oşirilgan tadbirlar va ma’lumotlar.",
     "updated": "20.04.2026",
     "plain": true,
     "blocks": [
@@ -74,15 +74,15 @@ export const EXTRA_PAGES = {
         "list": 19,
         "title": "Амалга оширилган тадбирлар",
         "source": "https://oak.uz/page/19",
-        "searchLabel": "Tadbirlardan izlash"
+        "searchLabel": "Tadbirlardan izlaş"
       }
     ]
   },
   "korrupsiyaga-qarshi-hujjatlar": {
     "oakId": 61,
     "section": "Antikorrupsiya",
-    "title": "Korrupsiyaga qarshi normativ-huquqiy hujjatlar",
-    "description": "Korrupsiyaga qarshi kurashish bo‘yicha qonunlar, OAK nizomlari, yo‘riqnomalari va korrupsiya haqida xabar berish uchun aloqa kanallari.",
+    "title": "Korrupsiyaga qarşi normativ-huquqiy hujjatlar",
+    "description": "Korrupsiyaga qarşi kuraşiş böyiça qonunlar, OAK nizomlari, yöriqnomalari va korrupsiya haqida xabar beriş uçun aloqa kanallari.",
     "updated": "23.04.2019",
     "blocks": [
       {
@@ -100,7 +100,7 @@ export const EXTRA_PAGES = {
           ],
           [
             "Расмий сайтдаги саҳифа",
-            "[Bosh sahifa](/)\n[Korrupsiyaga qarshi murojaat](/korrupsiyaga-qarshi-murojaat)"
+            "[Boş sahifa](/)\n[Korrupsiyaga qarşi murojaat](/korrupsiyaga-qarshi-murojaat)"
           ],
           [
             "Электрон почта манзили",
@@ -177,19 +177,19 @@ export const EXTRA_PAGES = {
             "pdf": true
           },
           {
-            "kind": "Yo‘riqnoma",
+            "kind": "Yöriqnoma",
             "title": "Ўзбекистон Республикаси Олий таълим, фан ва инновациялар вазирлиги ҳузуридаги Олий аттестация комиссияси ходимларининг этика ва коррупцияга қарши курашиш соҳасида ўқитилишини ташкил қилиш бўйича Йўриқнома",
             "href": "https://oak.uz/userfiles/files/6_%20KQK_o%E2%80%98qitilishini_tashkil_qilish%20bo%E2%80%98yicha_yo%27riqnoma.pdf",
             "pdf": true
           },
           {
-            "kind": "Yo‘riqnoma",
+            "kind": "Yöriqnoma",
             "title": "Ўзбекистон Республикаси Олий таълим, фан ва инновациялар вазирлиги ҳузуридаги Олий аттестация комиссиясида контрагентларни текширишга оид Йўриқнома",
             "href": "https://oak.uz/userfiles/files/7_%20Kontragentlarni_tekshirishga_oid_Yo%E2%80%98riqnoma.pdf",
             "pdf": true
           },
           {
-            "kind": "Yo‘riqnoma",
+            "kind": "Yöriqnoma",
             "title": "Ўзбекистон Республикаси Олий таълим, фан ва инновациялар вазирлиги ҳузуридаги Олий аттестация комиссиясига ишга қабул қилинаётган номзодларни текшириш бўйича Йўриқнома",
             "href": "https://oak.uz/userfiles/files/8_%20Ishga_nomzodlarni_tekshirish_bo%E2%80%98yicha_Yo%E2%80%98riqnoma.pdf",
             "pdf": true
@@ -224,8 +224,8 @@ export const EXTRA_PAGES = {
   },
   "korrupsiya-hisobotlari": {
     "section": "Antikorrupsiya",
-    "title": "Korrupsiya bo‘yicha hisobotlar",
-    "description": "OAKning korrupsiya faktlariga doir murojaatlarni ko‘rib chiqish natijalari haqidagi hisobotlari.",
+    "title": "Korrupsiya böyiça hisobotlar",
+    "description": "OAKning korrupsiya faktlariga doir murojaatlarni körib çiqiş natijalari haqidagi hisobotlari.",
     "updated": "28.12.2025",
     "plain": true,
     "blocks": [
@@ -234,14 +234,14 @@ export const EXTRA_PAGES = {
         "list": 33,
         "title": "Ҳисоботлар",
         "source": "https://oak.uz/page/33",
-        "searchLabel": "Hisobotlardan izlash"
+        "searchLabel": "Hisobotlardan izlaş"
       }
     ]
   },
   "tahliliy-materiallar": {
     "section": "Tahlil",
     "title": "Tahliliy materiallar",
-    "description": "Oliy malakali ilmiy va ilmiy-pedagog kadrlar attestatsiyasi natijalari bo‘yicha tahliliy materiallar.",
+    "description": "Oliy malakali ilmiy va ilmiy-pedagog kadrlar attestatsiyasi natijalari böyiça tahliliy materiallar.",
     "updated": "25.01.2022",
     "plain": true,
     "blocks": [
@@ -250,14 +250,14 @@ export const EXTRA_PAGES = {
         "list": 14,
         "title": "Таҳлилий материаллар",
         "source": "https://oak.uz/page/14",
-        "searchLabel": "Tahliliy materiallardan izlash"
+        "searchLabel": "Tahliliy materiallardan izlaş"
       }
     ]
   },
   "hisobotlar": {
     "section": "Tahlil",
     "title": "Hisobotlar",
-    "description": "Oliy attestatsiya komissiyasi faoliyati natijalari va hujjatlar ijrosi bo‘yicha hisobotlar.",
+    "description": "Oliy attestatsiya komissiyasi faoliyati natijalari va hujjatlar ijrosi böyiça hisobotlar.",
     "updated": "09.02.2026",
     "plain": true,
     "blocks": [
@@ -266,15 +266,15 @@ export const EXTRA_PAGES = {
         "list": 16,
         "title": "Ҳисоботлар",
         "source": "https://oak.uz/page/16",
-        "searchLabel": "Hisobotlardan izlash"
+        "searchLabel": "Hisobotlardan izlaş"
       }
     ]
   },
   "fan-tarmoqlari": {
     "oakId": 33,
-    "section": "Ixtisosliklar ro‘yxati",
+    "section": "Ixtisosliklar röyxati",
     "title": "Fan tarmoqlari",
-    "description": "Fan tarmoqlari: shifri, nomi va qisqartirilgan nomi.",
+    "description": "Fan tarmoqlari: şifri, nomi va qisqartirilgan nomi.",
     "updated": "08.04.2019",
     "intro": [
       "Фан тармоғи – муайян белгилар асосида моҳиятан бир-бирига яқин ихтисосликлар гуруҳи (ихтисосликлар)нинг тегишли фан тармоғи бўйича гуруҳланиши.",
@@ -403,15 +403,15 @@ export const EXTRA_PAGES = {
             "Isl"
           ]
         ],
-        "search": "Fan tarmog‘i nomi yoki shifri bo‘yicha izlash"
+        "search": "Fan tarmoği nomi yoki şifri böyiça izlaş"
       }
     ]
   },
   "ixtisosliklar-shifri": {
     "oakId": 34,
-    "section": "Ixtisosliklar ro‘yxati",
-    "title": "Ixtisosliklar shifri",
-    "description": "Oliy malakali ilmiy va ilmiy-pedagog kadrlar ixtisosliklari shifri va ilmiy daraja beriladigan fan tarmoqlari shifrlari.",
+    "section": "Ixtisosliklar röyxati",
+    "title": "Ixtisosliklar şifri",
+    "description": "Oliy malakali ilmiy va ilmiy-pedagog kadrlar ixtisosliklari şifri va ilmiy daraja beriladigan fan tarmoqlari şifrlari.",
     "updated": "08.04.2019",
     "intro": [
       "Ихтисослик – муайян белгилар (мақсад, предмет, моҳият, алоқадорлик ва бошқалар) асосида моҳиятан бир-бирига яқин ва мазмунан турдош бўлган тадқиқот йўналишларининг тегишли фан тармоғи асосида ихтисослик доирасидаги бирлиги.",
@@ -2435,7 +2435,7 @@ export const EXTRA_PAGES = {
             "–"
           ]
         ],
-        "search": "Shifr bo‘yicha izlash, masalan 05.05.08",
+        "search": "Şifr böyiça izlaş, masalan 05.05.08",
         "pageSize": 25
       }
     ]
@@ -2443,9 +2443,9 @@ export const EXTRA_PAGES = {
   "ochiqlik-indeksi": {
     "oakId": 9028,
     "section": "Raqamli hukumat",
-    "title": "Ochiqlik indeksi",
+    "title": "Oçiqlik indeksi",
     "heading": "Давлат ҳокимияти ва бошқаруви органлари фаолиятининг очиқлигини баҳолаш “Очиқлик индекси”нинг Расмий веб-саҳифанинг фаолият юритиши бўлими кўрсаткичлари бўйича маълумот",
-    "description": "Davlat hokimiyati va boshqaruvi organlari faoliyatining ochiqligini baholash bo‘yicha “Ochiqlik indeksi” ko‘rsatkichlari.",
+    "description": "Davlat hokimiyati va boşqaruvi organlari faoliyatining oçiqligini baholaş böyiça “Oçiqlik indeksi” körsatkiçlari.",
     "updated": "20.01.2022",
     "blocks": [
       {
@@ -2459,15 +2459,15 @@ export const EXTRA_PAGES = {
         "rows": [
           [
             "1. ОАКнинг тузилмавий хуқуқий мақомини белгиловчи меъёрий-ҳуқуқий ҳужжатларнинг эълон қилиниши",
-            "Ҳавола: [O‘zbekiston Respublikasi Prezidentining qarorlari va farmonlari](/prezident-qarorlari-va-farmonlari)"
+            "Ҳавола: [Özbekiston Respublikasi Prezidentining qarorlari va farmonlari](/prezident-qarorlari-va-farmonlari)"
           ],
           [
             "2. ОАК томонидан қабул қилинган меъёрий-ҳуқуқий ҳужжатлар, норматив ва бошқа ҳужжатлар, шунингдек уларнинг ижро этилишини бориши тўғрисидаги маълумотларнинг эълон қилиниши",
-            "ОАК томонидан қабул қилинган идоравий меъёрий-ҳуқуқий хужжатлар бўйича ҳавола: [Idoraviy normativ-huquqiy hujjatlar](/idoraviy-normativ-huquqiy-hujjatlar)\nОАК томонидан қабул қилинган меъёрий-ҳуқуқий ҳужжатларнинг ижро этилишини бориши тўғрисидаги маълумотлар:\n- диссертация мавзуларини рўйхатга олиш бўйича ҳавола: [mavzu.oak.uz](https://mavzu.oak.uz/)\n- диссертация ҳимояси ҳақидаги эълонлар ҳаволаси: [Himoya haqidagi e’lonlar](/himoya-elonlari);\n- илмий даражада ва илмий унвонларда тасдиқланганлар тўғрисидаги маълумотлар “ОАК Бюллетени” журналида ёритиб борилади: [OAK Byulleteni](/oak-byulleteni);\n- диссертациялар асосий илмий натижаларини чоп этиш тавсия этилган илмий нашрлар рўйхати бўйича ҳавола: [Ilmiy nashrlar ro‘yxati](/ilmiy-nashrlar-royxati);\n- ОАК фаолияти тўғрисидаги ҳисоботлар бўйича ҳавола: [Hisobotlar](/hisobotlar)"
+            "ОАК томонидан қабул қилинган идоравий меъёрий-ҳуқуқий хужжатлар бўйича ҳавола: [Idoraviy normativ-huquqiy hujjatlar](/idoraviy-normativ-huquqiy-hujjatlar)\nОАК томонидан қабул қилинган меъёрий-ҳуқуқий ҳужжатларнинг ижро этилишини бориши тўғрисидаги маълумотлар:\n- диссертация мавзуларини рўйхатга олиш бўйича ҳавола: [mavzu.oak.uz](https://mavzu.oak.uz/)\n- диссертация ҳимояси ҳақидаги эълонлар ҳаволаси: [Himoya haqidagi e’lonlar](/himoya-elonlari);\n- илмий даражада ва илмий унвонларда тасдиқланганлар тўғрисидаги маълумотлар “ОАК Бюллетени” журналида ёритиб борилади: [OAK Byulleteni](/oak-byulleteni);\n- диссертациялар асосий илмий натижаларини чоп этиш тавсия этилган илмий нашрлар рўйхати бўйича ҳавола: [Ilmiy naşrlar röyxati](/ilmiy-nashrlar-royxati);\n- ОАК фаолияти тўғрисидаги ҳисоботлар бўйича ҳавола: [Hisobotlar](/hisobotlar)"
           ],
           [
             "3. ОАК томонидан қабул қилинган меъёрий-ҳуқуқий ҳужжатлар, норматив ва бошқа хужжатларга ўзгартиш ва қўшимчалар киритиш, шунингдек ўз кучини йўқотган деб топиш тўғрисидаги маълумотларни эълон қилиниши",
-            "Ўзгартиш ва қўшимчалар киритиш бўйича ҳавола: [Hujjat loyihalari](/hujjat-loyihalari)\nКучини йўқотган меъёрий ҳужжатлар бўйича ҳавола: [Kuchini yo‘qotgan me’yoriy hujjatlar](/kuchini-yoqotgan-meyoriy-hujjatlar)"
+            "Ўзгартиш ва қўшимчалар киритиш бўйича ҳавола: [Hujjat loyihalari](/hujjat-loyihalari)\nКучини йўқотган меъёрий ҳужжатлар бўйича ҳавола: [Kuçini yöqotgan me’yoriy hujjatlar](/kuchini-yoqotgan-meyoriy-hujjatlar)"
           ],
           [
             "4. ОАК томонидан меъёрий-ҳуқуқий ҳужжатлар, норматив ва бошқа ҳужжатларнинг ишлаб чиқилаётганлиги тўғрисидаги маълумотларни эълон қилиниши",
@@ -2487,7 +2487,7 @@ export const EXTRA_PAGES = {
           ],
           [
             "8. Амалга оширилишида ОАК иштирок этаётган Ўзбекистон Республикасининг халқаро шартномалари тўғрисидаги маълумотлар эълон қилиниши",
-            "Ҳавола: [O‘zbekiston Respublikasi Hukumatining bitim va xalqaro shartnomalari](/hukumat-bitim-va-xalqaro-shartnomalari)"
+            "Ҳавола: [Özbekiston Respublikasi Hukumatining bitim va xalqaro şartnomalari](/hukumat-bitim-va-xalqaro-shartnomalari)"
           ],
           [
             "9. ОАКнинг фаолияти соҳасига тааллуқли бўлган тармоқнинг (ҳудуднинг) ҳолатини ва унинг ривожланиш суръатини тавсифловчи асосий кўрсаткичлар ҳақидаги, шу жумладан, ижтимоий-иқтисодий ривожланиш кўрсаткичлари тўғрисидаги маълумотларни эълон қилиниши",
@@ -2495,15 +2495,15 @@ export const EXTRA_PAGES = {
           ],
           [
             "10. ОАК томонидан ўтказиладиган (ташкил этиладиган) очиқ танловлар (тендерлар) ва кимошди савдолари тўғрисидаги маълумотларни эълон қилиниши",
-            "ОАК томонидан очиқ танловлар (тендерлар) ва кимошди савдолари ўтказилмайди.\nОАКда амалга оширилган давлат харидлари тўғрисидаги маълумотлар бўйича ҳаволалар:\n1-ҳавола: [Ochiq ma’lumotlar PF-6247](/ochiq-malumotlar-pf-6247)\n2-ҳавола: [Byudjet jarayoni ochiqligi](/byudjet-jarayoni-ochiqligi)"
+            "ОАК томонидан очиқ танловлар (тендерлар) ва кимошди савдолари ўтказилмайди.\nОАКда амалга оширилган давлат харидлари тўғрисидаги маълумотлар бўйича ҳаволалар:\n1-ҳавола: [Oçiq ma’lumotlar PF-6247](/ochiq-malumotlar-pf-6247)\n2-ҳавола: [Byudjet jarayoni oçiqligi](/byudjet-jarayoni-ochiqligi)"
           ],
           [
             "11. ОАКдаги бўш иш ўринлари, ишга қабул қилиш шартлари ва бўш иш ўринларини эгаллаш учун номзодларга қўйиладиган талаблар тўғрисидаги маълумотларни эълон қилиниши",
-            "Ҳавола: [Bo‘sh ish o‘rinlari](/bosh-ish-orinlari)"
+            "Ҳавола: [Böş iş örinlari](/bosh-ish-orinlari)"
           ],
           [
             "12. ОАК томонидан тузилган мувофиқлаштирувчи ва маслаҳат органлари тўғрисидаги маълумотларни эълон қилиниши",
-            "1. ОАК ҳузуридаги жамоатчилик кенгашлари тўғрисидаги маълумотлар бўйича ҳавола: [Ochiq ma’lumotlar PF-6247](/ochiq-malumotlar-pf-6247)\n2. Олий аттестация комиссияси Хотин-қизлар масалалари бўйича маслаҳат кенгаши тўғрисидаги низом бўйича ҳавола: [oak.uz/pages/8942](https://oak.uz/pages/8942)\n3. Олий аттестация комиссияси Хотин-қизлар масалалари бўйича Маслаҳат кенгаши таркиби бўйича ҳавола\n[oak.uz//userfiles/files/Xotin-qizlar_maslahat_kengashi_tarkibi.pdf](https://oak.uz/userfiles/files/Xotin-qizlar_maslahat_kengashi_tarkibi.pdf)"
+            "1. ОАК ҳузуридаги жамоатчилик кенгашлари тўғрисидаги маълумотлар бўйича ҳавола: [Oçiq ma’lumotlar PF-6247](/ochiq-malumotlar-pf-6247)\n2. Олий аттестация комиссияси Хотин-қизлар масалалари бўйича маслаҳат кенгаши тўғрисидаги низом бўйича ҳавола: [oak.uz/pages/8942](https://oak.uz/pages/8942)\n3. Олий аттестация комиссияси Хотин-қизлар масалалари бўйича Маслаҳат кенгаши таркиби бўйича ҳавола\n[oak.uz//userfiles/files/Xotin-qizlar_maslahat_kengashi_tarkibi.pdf](https://oak.uz/userfiles/files/Xotin-qizlar_maslahat_kengashi_tarkibi.pdf)"
           ],
           [
             "13. ОАКнинг очиқ Раёсат мажлисларини ўтказиш режалари, шу жумладан, мажлисларнинг кун тартиби лойиҳалари, улар ўтказиладиган сана, жой ва вақт, мажлисларда ҳозир бўлиш тартиби тўғрисидаги маълумотларни эълон қилиниши",
@@ -2515,7 +2515,7 @@ export const EXTRA_PAGES = {
           ],
           [
             "15. ОАК ҳамда унинг таркибий бўлинмаларининг иш тартиби тўғрисидаги маълумотлар, уларнинг телефон рақамлари ҳамда почта манзиллари, электрон почта манзиллари, маълумот хизмати телефонларининг ва ишонч телефонларининг рақамлари, жамоат транспортининг қатнов йўллари, тўхташ жойларининг номлари ва йўналиш рақамлари тўғрисидаги маълумотларни эълон қилиниши",
-            "1. Таркибий бўлинмалари бўйича ҳавола: [Tarkibiy tuzilma](/tarkibiy-tuzilma)\n2. Боғланиш бўйича ҳавола: [Bog‘lanish](/boglanish)"
+            "1. Таркибий бўлинмалари бўйича ҳавола: [Tarkibiy tuzilma](/tarkibiy-tuzilma)\n2. Боғланиш бўйича ҳавола: [Boğlaniş](/boglanish)"
           ],
           [
             "16. ОАКнинг раҳбарлари, шунингдек ушбу органлар томонидан ваколат берилган мансабдор шахслар чиқишлари ҳамда баёнотлари матнларининг эълон қилиниши",
@@ -2523,11 +2523,11 @@ export const EXTRA_PAGES = {
           ],
           [
             "17. ОАК ҳузурида оммавий ахборот воситалари вакилларини аккредитация қилиш тартиби тўғрисидаги ахборотларнинг эълон қилиниши",
-            "Ҳавола:[OAV vakillarini akkreditatsiya qilish](/oav-vakillarini-akkreditatsiya-qilish)\nМаълумот учун: Ўзбекистон Республикаси Президентининг 2019 йил 27 июндаги “Оммавий ахборот воситалари мустақиллигини таъминлаш ҳамда давлат органлари ва ташкилотлари ахборот хизматлари фаолиятини ривожлантириш бўйича қўшимча чора-тадбирлар тўғрисида” ПҚ-4366-сон қарорига мувофиқ, ҳар чоракда АОКА билан ҳамкорликда ОАК фаолиятини кенг тарғиб қилишга қаратилган Медиа-режа тасдиқланиши ва шу асосда иш ташкил қилиниши муносабати билан бугунги кунда ОАКда мазкур низом асосида ОАВни аккредитация қилишга зарурати йўқолган."
+            "Ҳавола:[OAV vakillarini akkreditatsiya qiliş](/oav-vakillarini-akkreditatsiya-qilish)\nМаълумот учун: Ўзбекистон Республикаси Президентининг 2019 йил 27 июндаги “Оммавий ахборот воситалари мустақиллигини таъминлаш ҳамда давлат органлари ва ташкилотлари ахборот хизматлари фаолиятини ривожлантириш бўйича қўшимча чора-тадбирлар тўғрисида” ПҚ-4366-сон қарорига мувофиқ, ҳар чоракда АОКА билан ҳамкорликда ОАК фаолиятини кенг тарғиб қилишга қаратилган Медиа-режа тасдиқланиши ва шу асосда иш ташкил қилиниши муносабати билан бугунги кунда ОАКда мазкур низом асосида ОАВни аккредитация қилишга зарурати йўқолган."
           ],
           [
             "18. ОАК томонидан кўрсатиладиган давлат хизматлари рўйхатининг эълон қилиниши",
-            "Ҳавола: [Davlat xizmatlari ro‘yxati](/davlat-xizmatlari-royxati)"
+            "Ҳавола: [Davlat xizmatlari röyxati](/davlat-xizmatlari-royxati)"
           ],
           [
             "19. ОАКнинг фаолияти тўғрисидаги таҳлилий маърузалар ҳамда ахборот тусидаги шарҳларнинг эълон қилиниши",
@@ -2535,7 +2535,7 @@ export const EXTRA_PAGES = {
           ],
           [
             "20. Аризаларни, таклифларни, шикоятларни қабул қилиш тартиби тўғрисида ахборотни эълон қилиниши",
-            "Ҳавола: [Murojaatlar bilan ishlash](/murojaatlar-bilan-ishlash)"
+            "Ҳавола: [Murojaatlar bilan işlaş](/murojaatlar-bilan-ishlash)"
           ],
           [
             "21. ОАКнинг фаолияти тўғрисида ахборот олишга доир сўровларни қабул қилиш тартиби ҳақидаги ахборотни эълон қилиниши",
@@ -2547,7 +2547,7 @@ export const EXTRA_PAGES = {
           ],
           [
             "23. ОАКнинг фаолияти тўғрисида ахборот тақдим этиш учун масъул бўлган мансабдор шахсларнинг, улар билан алоқа боғлаш маълумотларининг ва И.Ш.Ф нинг эълон қилиниши",
-            "Ҳавола: [Matbuot xizmati bilan bog‘lanish](/matbuot-xizmati-bilan-boglanish)"
+            "Ҳавола: [Matbuot xizmati bilan boğlaniş](/matbuot-xizmati-bilan-boglanish)"
           ],
           [
             "24. ОАКнинг фаолияти тўғрисида уларнинг расмий веб-саҳифаларида жойлаштириладиган ахборот рўйхатининг эълон қилиниши",
@@ -2575,22 +2575,22 @@ export const EXTRA_PAGES = {
           ],
           [
             "30. Амалга оширилаётган давлат харидлари тўғрисидаги ахборотнинг эълон қилиниши",
-            "1-ҳавола: [Ochiq ma’lumotlar PF-6247](/ochiq-malumotlar-pf-6247)\n2-ҳавола: [Byudjet jarayoni ochiqligi](/byudjet-jarayoni-ochiqligi)\n3-ҳавола: [oak.uz//userfiles/files/3-банд Давлат харидлари.pdf](https://oak.uz/userfiles/files/3-%D0%B1%D0%B0%D0%BD%D0%B4%20%D0%94%D0%B0%D0%B2%D0%BB%D0%B0%D1%82%20%D1%85%D0%B0%D1%80%D0%B8%D0%B4%D0%BB%D0%B0%D1%80%D0%B8.pdf)"
+            "1-ҳавола: [Oçiq ma’lumotlar PF-6247](/ochiq-malumotlar-pf-6247)\n2-ҳавола: [Byudjet jarayoni oçiqligi](/byudjet-jarayoni-ochiqligi)\n3-ҳавола: [oak.uz//userfiles/files/3-банд Давлат харидлари.pdf](https://oak.uz/userfiles/files/3-%D0%B1%D0%B0%D0%BD%D0%B4%20%D0%94%D0%B0%D0%B2%D0%BB%D0%B0%D1%82%20%D1%85%D0%B0%D1%80%D0%B8%D0%B4%D0%BB%D0%B0%D1%80%D0%B8.pdf)"
           ],
           [
             "31. Аҳоли билан «тезкор алоқа» ёрдамида қайта алоқа тизимининг мавжудлиги",
             "ОАКда соҳага оид келиб тушган мурожаатларди сифатли ва тезкорлик билан кўриб чиқиш мақсадида ОАК веб-сайтида “Тезкор алоқа хизмати” жорий қилинган. Мазкур онлайн хизмат орқали келиб тушган саволлар ОАК бош илмий котиби томонидан кўриб чиқилиб, ўрнатилган тартибда жавоб берилиши йўлга қўйилган."
           ]
         ],
-        "search": "Ko‘rsatkichlardan izlash",
+        "search": "Körsatkiçlardan izlaş",
         "pageSize": 15
       }
     ]
   },
   "yoshlar-siyosati-tadbirlar": {
     "section": "Faoliyat",
-    "title": "Yoshlar siyosati: amalga oshirilgan tadbirlar",
-    "description": "Yoshlarga oid davlat siyosati doirasida Oliy attestatsiya komissiyasida amalga oshirilgan tadbirlar.",
+    "title": "Yoşlar siyosati: amalga oşirilgan tadbirlar",
+    "description": "Yoşlarga oid davlat siyosati doirasida Oliy attestatsiya komissiyasida amalga oşirilgan tadbirlar.",
     "updated": "11.10.2022",
     "plain": true,
     "blocks": [
@@ -2599,14 +2599,14 @@ export const EXTRA_PAGES = {
         "list": 30,
         "title": "Амалга оширилган тадбирлар",
         "source": "https://oak.uz/page/30",
-        "searchLabel": "Tadbirlardan izlash"
+        "searchLabel": "Tadbirlardan izlaş"
       }
     ]
   },
   "gender-tenglik-tadbirlar": {
     "section": "Faoliyat",
-    "title": "Gender tenglik: amalga oshirilgan tadbirlar",
-    "description": "Gender tenglik va xotin-qizlarni qo‘llab-quvvatlash bo‘yicha amalga oshirilgan tadbirlar.",
+    "title": "Gender tenglik: amalga oşirilgan tadbirlar",
+    "description": "Gender tenglik va xotin-qizlarni qöllab-quvvatlaş böyiça amalga oşirilgan tadbirlar.",
     "updated": "02.09.2020",
     "plain": true,
     "blocks": [
@@ -2615,7 +2615,7 @@ export const EXTRA_PAGES = {
         "list": 32,
         "title": "Амалга оширилган тадбирлар",
         "source": "https://oak.uz/page/32",
-        "searchLabel": "Tadbirlardan izlash"
+        "searchLabel": "Tadbirlardan izlaş"
       }
     ]
   },
@@ -2624,7 +2624,7 @@ export const EXTRA_PAGES = {
     "section": "Sayt haqida",
     "title": "Talablarga muvofiqligi",
     "heading": "Расмий веб-сайтнинг норматив-ҳужжатлар талабларига мувофиқлиги",
-    "description": "Rasmiy veb-saytning normativ hujjatlar talablariga muvofiqligi: ko‘rsatkichlar va ularning holati.",
+    "description": "Rasmiy veb-saytning normativ hujjatlar talablariga muvofiqligi: körsatkiçlar va ularning holati.",
     "updated": "18.01.2021",
     "blocks": [
       {
@@ -3178,7 +3178,7 @@ export const EXTRA_PAGES = {
             "Ушбу банд ОАК фаолиятига тегишли эмас"
           ]
         ],
-        "search": "Ko‘rsatkichlardan izlash",
+        "search": "Körsatkiçlardan izlaş",
         "pageSize": 20
       }
     ]
@@ -3187,7 +3187,7 @@ export const EXTRA_PAGES = {
     "oakId": 8,
     "section": "Sayt haqida",
     "title": "Davlat ramzlari",
-    "description": "O‘zbekiston Respublikasining Davlat gerbi, Davlat bayrog‘i va Davlat madhiyasi.",
+    "description": "Özbekiston Respublikasining Davlat gerbi, Davlat bayroği va Davlat madhiyasi.",
     "updated": "24.03.2019",
     "blocks": [
       {
@@ -3195,11 +3195,11 @@ export const EXTRA_PAGES = {
         "id": "gerb",
         "title": "ЎЗБЕКИСТОН РЕСПУБЛИКАСИ ДАВЛАТ ГЕРБИ",
         "image": "/pages/davlat-gerbi.jpg",
-        "imageAlt": "O‘zbekiston Respublikasi Davlat gerbi",
+        "imageAlt": "Özbekiston Respublikasi Davlat gerbi",
         "paragraphs": [
           "Давлат герби Ўзбекистон Республикасининг 1992 йил 2 июлдаги 616-XII-сонли [«Ўзбекистон Республикаси Давлат герби тўғрисида»](http://www.lex.uz/pages/GetAct.aspx?lact_id=17260)ги Қонуни билан тасдиқланган.",
-          "Ўзбекистон Республикаси Давлат герби қуйидаги кўринишга эга: тоғлар, дарёлар ва сўл томони буғдой бошоқларидан, ўнг томони эса чаноқлари очилган ғўза шохларидан иборат чамбарга ўралган гуллаган водий узра қуёш заррин нурларини сочиб туради. Гербнинг юқори қисмида Республика ҳурлигининг рамзи сифатида саккизбурчак тасвирланган бўлиб, унинг ички қисмида ярим ой ва юлдуз тасвирланган. Гербнинг марказида бахт ва эрксеварлик рамзи — қанотларини ёзган Ҳумо қуши тасвирланган. Гербнинг пастки қисмида Ўзбекистон Республикаси Давлат байроғини ифода этувчи чамбар лентасининг бантида «O'ZBEKISTON» деб ёзиб қўйилган.",
-          "Ўзбекистон Республикаси Давлат гербининг рангли кўринишида: Ҳумо қуши ва дарёлар — кумуш рангида; қуёш, бошоқлар, пахта чаноқлари ва «O'ZBEKISTON» ёзуви — олтин рангида; ғўза шохлари ва барглари, тоғлар ва водий — яшил рангда; чаноқлардаги пахта — оқ рангда; лента — Ўзбекистон Республикаси Давлат байроғининг рангларини акс эттирувчи уч хил рангда; саккизбурчак — олтин зарҳал билан ҳошияланган ҳолда ҳаво рангда; ярим ой ва юлдузлар — оқ рангида тасвирланган."
+          "Ўзбекистон Республикаси Давлат герби қуйидаги кўринишга эга: тоғлар, дарёлар ва сўл томони буғдой бошоқларидан, ўнг томони эса чаноқлари очилган ғўза шохларидан иборат чамбарга ўралган гуллаган водий узра қуёш заррин нурларини сочиб туради. Гербнинг юқори қисмида Республика ҳурлигининг рамзи сифатида саккизбурчак тасвирланган бўлиб, унинг ички қисмида ярим ой ва юлдуз тасвирланган. Гербнинг марказида бахт ва эрксеварлик рамзи — қанотларини ёзган Ҳумо қуши тасвирланган. Гербнинг пастки қисмида Ўзбекистон Республикаси Давлат байроғини ифода этувчи чамбар лентасининг бантида «ÖZBEKISTON» деб ёзиб қўйилган.",
+          "Ўзбекистон Республикаси Давлат гербининг рангли кўринишида: Ҳумо қуши ва дарёлар — кумуш рангида; қуёш, бошоқлар, пахта чаноқлари ва «ÖZBEKISTON» ёзуви — олтин рангида; ғўза шохлари ва барглари, тоғлар ва водий — яшил рангда; чаноқлардаги пахта — оқ рангда; лента — Ўзбекистон Республикаси Давлат байроғининг рангларини акс эттирувчи уч хил рангда; саккизбурчак — олтин зарҳал билан ҳошияланган ҳолда ҳаво рангда; ярим ой ва юлдузлар — оқ рангида тасвирланган."
         ]
       },
       {
@@ -3207,7 +3207,7 @@ export const EXTRA_PAGES = {
         "id": "bayroq",
         "title": "ЎЗБЕКИСТОН РЕСПУБЛИКАСИНИНГ ДАВЛАТ БАЙРОҒИ",
         "image": "/pages/davlat-bayrogi.gif",
-        "imageAlt": "O‘zbekiston Respublikasi Davlat bayrog‘i",
+        "imageAlt": "Özbekiston Respublikasi Davlat bayroği",
         "paragraphs": [
           "Давлат байроғи Ўзбекистон Республикасининг 1991 йил 18 ноябрдаги 407-XII-сонли [«Ўзбекистон Республикасининг Давлат байроғи тўғрисида»ги](http://www.lex.uz/pages/GetAct.aspx?lact_id=100122) Қонуни билан тасдиқланган.",
           "Ўзбекистон Республикасининг Давлат байроғи Ўзбекистон Республикаси давлат суверенитетининг рамзидир.",
@@ -3246,7 +3246,7 @@ export const EXTRA_PAGES = {
   "sayt-xaritasi": {
     "section": "Sayt haqida",
     "title": "Sayt xaritasi",
-    "description": "Saytning barcha bo‘limlari va sahifalari ro‘yxati.",
+    "description": "Saytning barça bölimlari va sahifalari röyxati.",
     "plain": true,
     "blocks": [
       {

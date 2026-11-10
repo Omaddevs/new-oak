@@ -13,7 +13,7 @@ import { addDays, bucketDays, CATS, fmt, isDemoUser, pickOption, STACK_TONES, su
 import { tashkentDay } from '@/lib/views';
 import '../../../../dashboard.css';
 
-export const metadata = { title: 'Ko‘rishlar statistikasi' };
+export const metadata = { title: 'Körişlar statistikasi' };
 export const dynamic = 'force-dynamic';
 
 const PATH = '/admin/statistika/korishlar';
@@ -62,12 +62,12 @@ export default async function ViewsDetailPage({ searchParams }) {
 
   return (
     <div className="f-wrap">
-      <StatHead title="Ko‘rishlar" desc={`${fmtDate(from)} – ${fmtDate(today)}. Bir kishining sahifani kun davomida qayta ochishi bitta ko‘rish hisoblanadi.`} demo={demo}>
+      <StatHead title="Körişlar" desc={`${fmtDate(from)} – ${fmtDate(today)}. Bir kişining sahifani kun davomida qayta oçişi bitta köriş hisoblanadi.`} demo={demo}>
         <LinkTabs label="Davr" items={PERIODS.map((d) => ({ label: `${d} kun`, href: withQuery(PATH, params, { davr: d, page: '' }), active: d === davr }))} />
       </StatHead>
 
       <div className="s-kpis">
-        <Kpi label="Jami ko‘rishlar" value={fmt(total)} trend={<Trend cur={total} prev={sum(prev)} suffix={prevLabel} />} href={withQuery(PATH, params, { cat: '', page: '' })} active={!cat} />
+        <Kpi label="Jami körişlar" value={fmt(total)} trend={<Trend cur={total} prev={sum(prev)} suffix={prevLabel} />} href={withQuery(PATH, params, { cat: '', page: '' })} active={!cat} />
         {CATS.map((c, i) => (
           <Kpi key={c.id} label={c.label} tone={STACK_TONES[i]} value={fmt(cur[i])}
             trend={<Trend cur={cur[i]} prev={prev[i]} suffix={prevLabel} />}
@@ -76,10 +76,10 @@ export default async function ViewsDetailPage({ searchParams }) {
         ))}
       </div>
 
-      <Card icon="chart" tone="violet" title={days > 31 ? 'Haftalar bo‘yicha' : 'Kunlar bo‘yicha'}>
+      <Card icon="chart" tone="violet" title={days > 31 ? 'Haftalar böyiça' : 'Kunlar böyiça'}>
         {total || sum(prev)
           ? <DetailStack key={`${davr}-${cat}`} columns={columns} series={series} />
-          : <p className="f-empty">Bu davrda ko‘rishlar yozilmagan. Saytda yangilik yoki e’lon ochilganda shu yerda ko‘rinadi.</p>}
+          : <p className="f-empty">Bu davrda körişlar yozilmagan. Saytda yangilik yoki e’lon oçilganda şu yerda körinadi.</p>}
         {total > 0 && (
           <details className="s-details">
             <summary>Aniq sonlar jadvali</summary>
@@ -107,9 +107,9 @@ export default async function ViewsDetailPage({ searchParams }) {
         )}
       </Card>
 
-      <Card id="materiallar" icon="eye" tone="pink" title="Materiallar bo‘yicha">
+      <Card id="materiallar" icon="eye" tone="pink" title="Materiallar böyiça">
         <div className="s-toolbar">
-          <TableSearch action={PATH} hidden={{ davr, cat }} value={q} placeholder="Sarlavha bo‘yicha izlash" />
+          <TableSearch action={PATH} hidden={{ davr, cat }} value={q} placeholder="Sarlavha böyiça izlaş" />
           <span className="s-count">{fmt(filtered.length)} ta material</span>
         </div>
         {visible.length ? (
@@ -121,10 +121,10 @@ export default async function ViewsDetailPage({ searchParams }) {
                   <th>Material</th>
                   <th>Turi</th>
                   <th>Sana</th>
-                  <th className="s-num">Ko‘rishlar</th>
-                  <th className="s-sharecol">Ulushi</th>
+                  <th className="s-num">Körişlar</th>
+                  <th className="s-sharecol">Uluşi</th>
                   <th className="s-num">Oldingi davr</th>
-                  <th className="s-num">O‘zgarish</th>
+                  <th className="s-num">Özgariş</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,7 +150,7 @@ export default async function ViewsDetailPage({ searchParams }) {
               </tbody>
             </table>
           </div>
-        ) : <p className="f-empty">{q ? `«${q}» bo‘yicha material topilmadi` : 'Bu davrda ko‘rilgan material yo‘q'}</p>}
+        ) : <p className="f-empty">{q ? `«${q}» böyiça material topilmadi` : 'Bu davrda körilgan material yöq'}</p>}
         <LinkPager page={page} pages={pages} hrefOf={(p) => `${withQuery(PATH, params, { page: p > 1 ? p : '' })}#materiallar`} />
       </Card>
     </div>

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { t } from '../i18n';
 
 /** Kontent bazadan olinmaganda ko'rsatiladi. Hamma mijoz bir vaqtda qayta so'ramasligi uchun oraliq tasodifiy */
 export default function SiteUnavailable() {
@@ -10,9 +11,9 @@ export default function SiteUnavailable() {
   return (
     <main className="site-down" role="alert">
       <img src="/logo.png" alt="" width="72" height="72" />
-      <h1>Sayt vaqtincha ishlamayapti</h1>
-      <p>Texnik ishlar olib borilmoqda. Sahifa birozdan keyin o‘zi qayta yuklanadi.</p>
-      <button type="button" onClick={() => window.location.reload()}>Qayta urinish</button>
+      <h1>{t('down.title')}</h1>
+      <p>{t('down.text')}</p>
+      <button type="button" onClick={() => window.location.reload()}>{t('retry')}</button>
     </main>
   );
 }

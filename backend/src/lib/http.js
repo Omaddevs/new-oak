@@ -48,9 +48,9 @@ export function adminRoute(perm, handler, { duringSetup = false } = {}) {
     if (req.method !== 'GET' && req.method !== 'HEAD') assertSameOrigin(req);
     const user = await getCurrentUser();
     if (!user) fail(401, 'Tizimga kiring');
-    if (user.mustChangePassword && !duringSetup) fail(403, 'Avval parolni almashtiring');
-    if (user.mustSetupTwoFactor && !duringSetup) fail(403, 'Avval ikki bosqichli tasdiqni yoqing');
-    if (perm && !can(user, perm)) fail(403, 'Bu amal uchun ruxsatingiz yo‘q');
+    if (user.mustChangePassword && !duringSetup) fail(403, 'Avval parolni almaştiring');
+    if (user.mustSetupTwoFactor && !duringSetup) fail(403, 'Avval ikki bosqiçli tasdiqni yoqing');
+    if (perm && !can(user, perm)) fail(403, 'Bu amal uçun ruxsatingiz yöq');
     const params = ctx?.params ? await ctx.params : {};
     return handler({ req, user, params });
   });
@@ -83,9 +83,9 @@ export async function readJson(req, maxBytes = 2 * 1024 * 1024) {
   try {
     data = JSON.parse(raw);
   } catch {
-    fail(400, 'Noto‘g‘ri JSON');
+    fail(400, 'Notöğri JSON');
   }
-  if (!data || typeof data !== 'object') fail(400, 'Noto‘g‘ri ma’lumot');
+  if (!data || typeof data !== 'object') fail(400, 'Notöğri ma’lumot');
   return data;
 }
 
@@ -147,7 +147,7 @@ export const refundDurableLimit = (key) => { getDb().prepare('UPDATE rate_limits
 /** Ochiq o'qish route'lari uchun: bir IP'dan daqiqasiga `max` so'rov. Oshsa — 429 javobi, aks holda null */
 export function readLimit(req, name, max = 300) {
   if (!limited(`read:${name}:${clientKey(req)}`, max, 60000)) return null;
-  return NextResponse.json({ error: 'Juda ko‘p so‘rov. Birozdan keyin qayta urinib ko‘ring.' }, { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } });
+  return NextResponse.json({ error: 'Juda köp sörov. Birozdan keyin qayta urinib köring.' }, { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } });
 }
 
 /* ---------- Maydon tekshiruvlari ---------- */
@@ -169,7 +169,7 @@ export const isSafeUrl = (v) => {
 
 export function safeUrlOrFail(v, label = 'Havola') {
   const u = str(v, 1000);
-  if (!isSafeUrl(u)) fail(400, `${label} noto‘g‘ri: http(s):// yoki / bilan boshlanishi kerak`);
+  if (!isSafeUrl(u)) fail(400, `${label} notöğri: http(s):// yoki / bilan boşlanişi kerak`);
   return u;
 }
 
@@ -187,7 +187,7 @@ export function assertSafeUrls(value, trail = '') {
         const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(u);
         // Skript havolasi maydon nomidan qat'i nazar qabul qilinmaydi
         if (SCRIPT_URL.test(u) || (URL_KEYS.test(k) && hasScheme && !isSafeUrl(v))) {
-          fail(400, `Xavfsiz bo‘lmagan havola: ${trail ? `${trail}.` : ''}${k}`);
+          fail(400, `Xavfsiz bölmagan havola: ${trail ? `${trail}.` : ''}${k}`);
         }
       }
       assertSafeUrls(v, trail ? `${trail}.${k}` : k);

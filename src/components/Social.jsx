@@ -1,6 +1,7 @@
 import Icon from './Icon';
 import { SOCIALS, ORG } from '../data/content';
 import { useInView } from '../hooks/useInView';
+import { t } from '../i18n';
 
 // oak.uz da faqat Facebook va Telegram sahifalari bor — telefonlar shu ikkisiga bog'langan
 const tg = SOCIALS.find((s) => s.icon === 'telegram');
@@ -36,9 +37,9 @@ function Shot({ src, alt }) {
     </span>
   );
 }
-const TgShot = () => <Shot src="/social/telegram.jpg" alt="OAK Telegram kanali" />;
-const TgProfileShot = () => <Shot src="/social/telegram-profile.jpg" alt="OAK Telegram kanali profili" />;
-const FbShot = () => <Shot src="/social/facebook.jpg" alt="OAK Facebook sahifasi" />;
+const TgShot = () => <Shot src="/social/telegram.jpg" alt={t('social.tgAlt')} />;
+const TgProfileShot = () => <Shot src="/social/telegram-profile.jpg" alt={t('social.tgProfileAlt')} />;
+const FbShot = () => <Shot src="/social/facebook.jpg" alt={t('social.fbAlt')} />;
 
 // 1–3 telefonlarda haqiqiy skrinshotlar, 4-sida — Facebook post maketi
 const PHONES = [
@@ -60,7 +61,7 @@ export default function Social() {
             target="_blank"
             rel="noopener noreferrer"
             className={`sphone sphone--${i + 1}`}
-            aria-label={`${link.label} sahifamiz`}
+            aria-label={t('social.page', { name: link.label })}
           >
             <span className="sphone__float">
               <span className="sphone__frame">
@@ -73,7 +74,7 @@ export default function Social() {
       </div>
 
       <div className="social__body">
-        <h2>Ijtimoiy tarmoqlardagi sahifalarimizga obuna bo‘ling</h2>
+        <h2>{t('social.title')}</h2>
         <div className="social__btns">
           {SOCIALS.map((s, i) => (
             <a key={s.icon} href={s.href} target="_blank" rel="noopener noreferrer" style={{ '--d': `${750 + i * 90}ms` }}>

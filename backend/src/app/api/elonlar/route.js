@@ -13,7 +13,7 @@ export async function GET(req) {
   if (over) return over;
   const list = Number(sp.get('list'));
   const page = Math.min(9999, Math.max(1, Number.parseInt(sp.get('page'), 10) || 1));
-  if (!ELON_LISTS.includes(list)) return NextResponse.json({ error: 'Noma’lum ro‘yxat' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  if (!ELON_LISTS.includes(list)) return NextResponse.json({ error: 'Noma’lum röyxat' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
   const degree = DEGREES.includes(sp.get('degree')) ? sp.get('degree') : '';
   return NextResponse.json(elonListPage(list, page, { q, degree }), { headers: { 'Cache-Control': 'public, max-age=60' } });
 }

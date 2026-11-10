@@ -2,11 +2,12 @@
 // Manba: https://oak.uz/media/video, /media/img, /media/audio — 05.11.2026 holatiga
 // oak.uz da bu bo'limlar bo'sh, shuning uchun video va audio ro'yxatlari hozircha bo'sh.
 import { ALL_NEWS, newsUrl } from './news.js';
+import { t } from '../i18n';
 
 export const MEDIA_TABS = [
-  { value: 'foto', label: 'Foto', icon: 'image' },
-  { value: 'video', label: 'Video', icon: 'play' },
-  { value: 'audio', label: 'Audio', icon: 'volume' },
+  { value: 'foto', label: t('media.photo'), icon: 'image' },
+  { value: 'video', label: t('media.video'), icon: 'play' },
+  { value: 'audio', label: t('media.audio'), icon: 'volume' },
 ];
 export const MEDIA_DEFAULT_TAB = 'video';
 export const mediaUrl = (tab = MEDIA_DEFAULT_TAB) => `/mediateka/${tab}`;

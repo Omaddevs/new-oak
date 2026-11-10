@@ -6,12 +6,15 @@ import PageAside from '../components/PageAside';
 import NewsStats from '../components/NewsStats';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { ALL_NEWS, NEWS_TYPES, newsUrl } from '../data/news';
+import { foldSearch, localizeText, t } from '../i18n';
+
+const SECTION = localizeText('Axborot xizmati');
 
 const PER_PAGE = 9;
 
 /** "31.10.2026" -> "2026-10-31" (input[type=date] formati) */
 const toIso = (d) => d.split('.').reverse().join('-');
-const typeLabel = (v) => (v === 'elon' ? 'E’lon' : 'Yangilik');
+const typeLabel = (v) => (v === 'elon' ? t('type.elon') : t('type.news'));
 
 const MIN_DATE = ALL_NEWS.reduce((m, n) => (toIso(n.date) < m ? toIso(n.date) : m), '9999-12-31');
 const MAX_DATE = ALL_NEWS.reduce((m, n) => (toIso(n.date) > m ? toIso(n.date) : m), '0000-01-01');
@@ -45,8 +48,8 @@ function Pagination({ page, pages, onChange }) {
   if (pages <= 1) return null;
   const nums = Array.from({ length: pages }, (_, i) => i + 1);
   return (
-    <nav className="pager" aria-label="Sahifalar">
-      <button className="pager__btn" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label="Oldingi">
+    <nav className="pager" aria-label={t('pager.label')}>
+      <button className="pager__btn" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label={t('prev')}>
         <Icon name="chevronR" className="flip" />
       </button>
       {nums.map((n) => (
@@ -54,7 +57,7 @@ function Pagination({ page, pages, onChange }) {
           {n}
         </button>
       ))}
-      <button className="pager__btn" disabled={page === pages} onClick={() => onChange(page + 1)} aria-label="Keyingi">
+      <button className="pager__btn" disabled={page === pages} onClick={() => onChange(page + 1)} aria-label={t('next')}>
         <Icon name="chevronR" />
       </button>
     </nav>
@@ -81,12 +84,12 @@ export default function NewsPage() {
   };
 
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = foldSearch(q);
     return ALL_NEWS.filter((n) => {
       const iso = toIso(n.date);
       if (type && n.type !== type) return false;
       if (iso < from || iso > to) return false;
-      if (needle && !(`${n.title} ${n.excerpt}`.toLowerCase().includes(needle))) return false;
+      if (needle && !foldSearch(`${n.title} ${n.excerpt}`).includes(needle)) return false;
       return true;
     });
   }, [q, type, from, to]);
@@ -95,14 +98,14 @@ export default function NewsPage() {
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
-  const title = type === 'elon' ? 'E’lonlar' : 'Yangiliklar';
+  const title = type === 'elon' ? t('list.elon') : t('list.news');
   const activeHref = type === 'elon' ? '/yangiliklar?tur=elon' : '/yangiliklar';
   useDocumentTitle(title);
   const hasFilters = q || type || params.get('dan') || params.get('gacha');
 
   return (
     <>
-      <PageBanner title={title} crumbs={[{ title: 'Axborot xizmati' }, { title }]} />
+      <PageBanner title={title} crumbs={[{ title: SECTION }, { title }]} />
 
       <section className="npage">
         <div className="container container--narrow npage__grid">
@@ -111,26 +114,26 @@ export default function NewsPage() {
             <div className="nfilters">
               <label className="nfield nfield--search">
                 <Icon name="search" />
-                <input type="search" value={q} onChange={(e) => update('q', e.target.value)} placeholder="Izlash" aria-label="Izlash" />
+                <input type="search" value={q} onChange={(e) => update('q', e.target.value)} placeholder={t('search')} aria-label={t('search')} />
               </label>
               <label className="nfield nfield--select">
-                <select className={type ? '' : 'is-empty'} value={type} onChange={(e) => update('tur', e.target.value)} aria-label="Yangilik turi">
-                  <option value="">Yangilik turi</option>
-                  {NEWS_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                <select className={type ? '' : 'is-empty'} value={type} onChange={(e) => update('tur', e.target.value)} aria-label={t('newsPage.type')}>
+                  <option value="">{t('newsPage.type')}</option>
+                  {NEWS_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 <Icon name="chevron" />
               </label>
               <div className="nfield nfield--date">
-                <input type="date" value={from} min={MIN_DATE} max={to} onChange={(e) => update('dan', e.target.value)} aria-label="Boshlanish sanasi" />
+                <input type="date" value={from} min={MIN_DATE} max={to} onChange={(e) => update('dan', e.target.value)} aria-label={t('newsPage.from')} />
                 <span>–</span>
-                <input type="date" value={to} min={from} max={MAX_DATE} onChange={(e) => update('gacha', e.target.value)} aria-label="Tugash sanasi" />
+                <input type="date" value={to} min={from} max={MAX_DATE} onChange={(e) => update('gacha', e.target.value)} aria-label={t('newsPage.to')} />
                 <Icon name="calendar" />
               </div>
             </div>
 
             <div className="nresult">
-              <span>Topildi: <b>{filtered.length}</b></span>
-              {hasFilters && <button onClick={() => setParams({}, { replace: true })}>Filtrlarni tozalash <Icon name="close" size="sm" /></button>}
+              <span>{t('newsPage.found', { n: <b>{filtered.length}</b> })}</span>
+              {hasFilters && <button onClick={() => setParams({}, { replace: true })}>{t('newsPage.reset')} <Icon name="close" size="sm" /></button>}
             </div>
 
             {visible.length ? (
@@ -140,7 +143,7 @@ export default function NewsPage() {
             ) : (
               <div className="nempty">
                 <Icon name="search" />
-                <p>Hech narsa topilmadi. Filtrlarni o‘zgartirib ko‘ring.</p>
+                <p>{t('newsPage.empty')}</p>
               </div>
             )}
 
@@ -148,7 +151,7 @@ export default function NewsPage() {
           </div>
 
           {/* Yon panel */}
-          <PageAside section="Axborot xizmati" activeHref={activeHref} showNews={false} />
+          <PageAside section={SECTION} activeHref={activeHref} showNews={false} />
         </div>
       </section>
     </>

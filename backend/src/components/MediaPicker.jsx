@@ -38,7 +38,7 @@ export function DropZone({ onUploaded, accept, multiple = true }) {
     >
       <input ref={input} type="file" accept={accept} multiple={multiple} onChange={(e) => e.target.files.length && upload(e.target.files)} />
       <Icon name={busy ? 'spin' : 'upload'} spin={Boolean(busy)} />
-      <span>{busy ? `Yuklanmoqda (${busy})…` : 'Fayl tanlang yoki shu yerga tashlang (50 MB gacha)'}</span>
+      <span>{busy ? `Yuklanmoqda (${busy})…` : 'Fayl tanlang yoki şu yerga taşlang (50 MB gaça)'}</span>
     </label>
   );
 }
@@ -53,13 +53,13 @@ export function PickerModal({ kind, onPick, onClose }) {
   const accept = kind === 'image' ? 'image/jpeg,image/png,image/webp,image/gif' : kind === 'video' ? 'video/mp4' : kind === 'audio' ? 'audio/mpeg' : undefined;
 
   return (
-    <Modal title="Faylni tanlash" onClose={onClose} size="lg">
+    <Modal title="Faylni tanlaş" onClose={onClose} size="lg">
       <div style={{ margin: '-18px' }}>
         <DropZone accept={accept} multiple={false} onUploaded={(f) => onPick(f.url, f)} />
         <div className="a-toolbar" style={{ borderBottom: 0 }}>
-          <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Fayl nomi bo‘yicha qidirish" />
+          <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Fayl nomi böyiça qidiriş" />
         </div>
-        <LoadState loading={loading} error={error} onRetry={reload} empty={!data?.items?.length} emptyText="Kutubxonada mos fayl yo‘q. Yuqoridan yuklang.">
+        <LoadState loading={loading} error={error} onRetry={reload} empty={!data?.items?.length} emptyText="Kutubxonada mos fayl yöq. Yuqoridan yuklang.">
           <div className="a-files">
             {data?.items.map((f) => (
               <button type="button" key={f.id} className="a-fcard a-fcard--pick" onClick={() => onPick(f.url, f)}>
@@ -92,7 +92,7 @@ export function FileField({ id, value, onChange, kind = 'image', placeholder, 'a
         placeholder={placeholder ?? (isImage ? '/uploads/rasm.jpg yoki https://…' : '/uploads/fayl.pdf yoki https://…')}
         aria-invalid={invalid}
       />
-      <button type="button" className="a-btn a-btn--ghost" onClick={() => setOpen(true)}><Icon name="upload" />Tanlash</button>
+      <button type="button" className="a-btn a-btn--ghost" onClick={() => setOpen(true)}><Icon name="upload" />Tanlaş</button>
       {open && <PickerModal kind={kind} onClose={() => setOpen(false)} onPick={(url) => { onChange(url); setOpen(false); }} />}
     </div>
   );
@@ -106,11 +106,11 @@ export function GalleryField({ value, onChange }) {
       {value.map((src, i) => (
         <div className="a-gallery__item" key={`${src}-${i}`}>
           <img src={assetUrl(src)} alt="" loading="lazy" />
-          <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label={`${i + 1}-rasmni olib tashlash`}><Icon name="close" /></button>
+          <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label={`${i + 1}-rasmni olib taşlaş`}><Icon name="close" /></button>
         </div>
       ))}
       <button type="button" className="a-gallery__add" onClick={() => setOpen(true)}>
-        <span><Icon name="plus" /> Rasm qo‘shish</span>
+        <span><Icon name="plus" /> Rasm qöşiş</span>
       </button>
       {open && <PickerModal kind="image" onClose={() => setOpen(false)} onPick={(url) => { onChange([...value, url]); setOpen(false); }} />}
     </div>

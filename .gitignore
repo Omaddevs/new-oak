@@ -1,10 +1,51 @@
+# Bog'liqliklar va build natijalari
 node_modules
 dist
-.DS_Store
-*.log
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Maxfiy sozlamalar: faqat .env.example repoga kiradi
 .env
 .env.*
 !.env.example
+
+# Kalitlar va sertifikatlar (Google service account, SSL va h.k.)
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*service-account*.json
+*credentials*.json
+keys/
+secrets/
+
+# Baza, yuklangan fayllar, zaxira nusxalar
 /storage/
 /backend/storage/
-/backend/.next/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backups/
+
+# Loglar
+*.log
+npm-debug.log*
+
+# Tizim va muharrir fayllari
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+.claude/settings.local.json
+
+# Hosting asboblari
+.vercel
+.netlify

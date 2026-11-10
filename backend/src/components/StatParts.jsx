@@ -20,8 +20,8 @@ export function GscState({ error }) {
     <div className="f-gsc">
       <Icon name={error ? 'alert' : 'globe'} />
       {error
-        ? <p><b>Google ma’lumotini olib bo‘lmadi.</b> {error}</p>
-        : <p><b>Google Search Console ulanmagan.</b> Backend sozlamasiga <code>GSC_SITE_URL</code> va <code>GSC_CREDENTIALS</code> qo‘shing.</p>}
+        ? <p><b>Google ma’lumotini olib bölmadi.</b> {error}</p>
+        : <p><b>Google Search Console ulanmagan.</b> Backend sozlamasiga <code>GSC_SITE_URL</code> va <code>GSC_CREDENTIALS</code> qöşing.</p>}
     </div>
   );
 }
@@ -41,7 +41,7 @@ export function StatHead({ title, desc, demo, children }) {
   return (
     <header className="f-head">
       <div>
-        <Link href="/admin" className="s-back"><Icon name="back" />Boshqaruv paneli</Link>
+        <Link href="/admin" className="s-back"><Icon name="back" />Boşqaruv paneli</Link>
         <h1>{title}</h1>
         {desc && <p>{desc}</p>}
       </div>

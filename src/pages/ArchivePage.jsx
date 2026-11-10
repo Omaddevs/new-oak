@@ -5,9 +5,10 @@ import { Pager } from '../components/DefenseList';
 import PageBanner from '../components/PageBanner';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import NotFoundPage from './NotFoundPage';
+import { localizeData, t } from '../i18n';
 
 export const ARCHIVE_URL = '/hujjatlar-arxivi';
-const TITLE = 'Hujjatlar arxivi';
+const TITLE = t('archive');
 
 /** JSON so'rov: { status: 'loading' | 'ok' | 'missing' | 'error', data } */
 function useJson(url) {
@@ -19,7 +20,7 @@ function useJson(url) {
     fetch(url, { signal: ctrl.signal })
       .then((r) => {
         if (r.status === 404) return setState({ status: 'missing', data: null });
-        return r.ok ? r.json().then((data) => setState({ status: 'ok', data })) : Promise.reject(new Error(String(r.status)));
+        return r.ok ? r.json().then((data) => setState({ status: 'ok', data: localizeData(data) })) : Promise.reject(new Error(String(r.status)));
       })
       .catch((e) => { if (e.name !== 'AbortError') setState({ status: 'error', data: null }); });
     return () => ctrl.abort();
@@ -31,8 +32,8 @@ function LoadError({ onRetry }) {
   return (
     <div className="nempty">
       <Icon name="alert" />
-      <p>Ma’lumotni yuklab bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.</p>
-      <span className="dlist__err"><button type="button" className="idoc__btn" onClick={onRetry}>Qayta urinish</button></span>
+      <p>{t('archive.error')}</p>
+      <span className="dlist__err"><button type="button" className="idoc__btn" onClick={onRetry}>{t('retry')}</button></span>
     </div>
   );
 }
@@ -104,12 +105,12 @@ function ListView({ list }) {
         <div className="container container--narrow" aria-busy={status === 'loading'}>
           <label className="nfield nfield--search">
             <Icon name="search" />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Shu bo‘limdan izlash" aria-label="Shu bo‘limdan izlash" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('archive.search')} aria-label={t('archive.search')} />
           </label>
-          <div className="nresult" role="status"><span>{data ? <>Topildi: <b>{data.total}</b> ta hujjat</> : 'Yuklanmoqda…'}</span></div>
+          <div className="nresult" role="status"><span>{data ? t('archive.found', { n: <b>{data.total}</b> }) : t('loading')}</span></div>
           {status === 'error' && <LoadError onRetry={retry} />}
           {data && data.items.length === 0 && (
-            <div className="nempty"><Icon name="search" /><p>Hech narsa topilmadi.</p></div>
+            <div className="nempty"><Icon name="search" /><p>{t('nothingFoundShort')}</p></div>
           )}
           {data && data.items.length > 0 && (
             <ul className="arch-list">

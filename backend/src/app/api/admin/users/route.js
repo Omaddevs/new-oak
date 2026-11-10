@@ -19,10 +19,10 @@ export const POST = adminRoute('users', async ({ req, user }) => {
   const problem = passwordProblem(body.password, phone);
   if (problem) errors.password = true;
   if (Object.keys(errors).length) {
-    fail(400, problem && Object.keys(errors).length === 1 ? problem : 'Belgilangan maydonlarni to‘ldiring', errors);
+    fail(400, problem && Object.keys(errors).length === 1 ? problem : 'Belgilangan maydonlarni töldiring', errors);
   }
   const db = getDb();
-  if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Bu raqam allaqachon ro‘yxatdan o‘tgan', { phone: true });
+  if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Bu raqam allaqaçon röyxatdan ötgan', { phone: true });
   const { lastInsertRowid: id } = db.prepare('INSERT INTO users (phone, name, password_hash, role) VALUES (?, ?, ?, ?)')
     .run(phone, name, await hashPassword(String(body.password)), body.role);
   audit(user, 'create', 'user', id, `${name} (${ROLES[body.role].label})`);

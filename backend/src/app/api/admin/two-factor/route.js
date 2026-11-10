@@ -16,36 +16,36 @@ export const GET = adminRoute(null, async ({ user }) => ({
 
 /** Sessiya egallab olingan bo'lsa ham parolsiz sozlab bo'lmaydi */
 async function assertPassword(user, password) {
-  if (durableLimited(`2fa-password:${user.id}`, 5, WINDOW)) fail(429, 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.');
+  if (durableLimited(`2fa-password:${user.id}`, 5, WINDOW)) fail(429, 'Urinişlar soni oşib ketdi. 15 daqiqadan keyin qayta urinib köring.');
   const { password_hash: hash } = getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id);
-  if (typeof password !== 'string' || !(await verifyPassword(password, hash))) fail(400, 'Parol noto‘g‘ri', { password: true });
+  if (typeof password !== 'string' || !(await verifyPassword(password, hash))) fail(400, 'Parol notöğri', { password: true });
 }
 
 export const POST = adminRoute(null, async ({ req, user }) => {
   const body = await readJson(req, 4096);
 
   if (body.action === 'start') {
-    if (user.mustChangePassword) fail(403, 'Avval parolni almashtiring');
-    if (user.totpEnabled) fail(409, 'Ikki bosqichli tasdiq allaqachon yoqilgan');
+    if (user.mustChangePassword) fail(403, 'Avval parolni almaştiring');
+    if (user.totpEnabled) fail(409, 'Ikki bosqiçli tasdiq allaqaçon yoqilgan');
     await assertPassword(user, body.password);
     return startSetup(user.id, user.phone);
   }
 
   if (body.action === 'confirm') {
-    if (user.totpEnabled) fail(409, 'Ikki bosqichli tasdiq allaqachon yoqilgan');
-    if (durableLimited(`2fa-confirm:${user.id}`, 10, WINDOW)) fail(429, 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.');
+    if (user.totpEnabled) fail(409, 'Ikki bosqiçli tasdiq allaqaçon yoqilgan');
+    if (durableLimited(`2fa-confirm:${user.id}`, 10, WINDOW)) fail(429, 'Urinişlar soni oşib ketdi. 15 daqiqadan keyin qayta urinib köring.');
     const recoveryCodes = confirmSetup(user.id, body.code);
-    if (!recoveryCodes) fail(400, 'Kod noto‘g‘ri. Telefon vaqti to‘g‘riligini tekshiring.', { code: true });
+    if (!recoveryCodes) fail(400, 'Kod notöğri. Telefon vaqti töğriligini tekşiring.', { code: true });
     deleteUserSessions(user.id, await currentToken());
-    audit(user, 'update', 'user', user.id, 'Ikki bosqichli tasdiqni yoqdi');
+    audit(user, 'update', 'user', user.id, 'Ikki bosqiçli tasdiqni yoqdi');
     return { recoveryCodes };
   }
 
   if (body.action === 'recovery') {
-    if (!user.totpEnabled) fail(409, 'Avval ikki bosqichli tasdiqni yoqing');
+    if (!user.totpEnabled) fail(409, 'Avval ikki bosqiçli tasdiqni yoqing');
     await assertPassword(user, body.password);
-    if (durableLimited(`2fa-confirm:${user.id}`, 10, WINDOW)) fail(429, 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.');
-    if (!verifyAppCode(user.id, body.code)) fail(400, 'Kod noto‘g‘ri', { code: true });
+    if (durableLimited(`2fa-confirm:${user.id}`, 10, WINDOW)) fail(429, 'Urinişlar soni oşib ketdi. 15 daqiqadan keyin qayta urinib köring.');
+    if (!verifyAppCode(user.id, body.code)) fail(400, 'Kod notöğri', { code: true });
     audit(user, 'update', 'user', user.id, 'Zaxira kodlarni yangiladi');
     return { recoveryCodes: replaceRecoveryCodes(user.id) };
   }

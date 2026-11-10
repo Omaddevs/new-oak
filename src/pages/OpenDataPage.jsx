@@ -7,6 +7,7 @@ import { Pager } from '../components/DefenseList';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getPage, pageHref } from '../data/pages';
 import NotFoundPage from './NotFoundPage';
+import { localizeData, t } from '../i18n';
 
 const PARENT = 'davlat-xizmatlari-reestri';
 
@@ -35,7 +36,7 @@ export default function OpenDataPage() {
   const [state, setState] = useState({ status: 'loading', data: null });
   const [attempt, setAttempt] = useState(0);
 
-  useDocumentTitle(entry?.title ?? 'Davlat xizmatlari reestri');
+  useDocumentTitle(entry?.title ?? t('odata.title'));
 
   // Yozish tugagach qidiruv manzilga o'tadi (har bir harfga so'rov ketmasin)
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function OpenDataPage() {
         if (!r.ok || !r.headers.get('content-type')?.includes('json')) throw new Error(String(r.status));
         return r.json();
       })
-      .then((data) => setState({ status: 'ok', data }))
+      .then((data) => setState({ status: 'ok', data: localizeData(data) }))
       .catch((e) => { if (e.name !== 'AbortError') setState({ status: 'error', data: null }); });
     return () => ctrl.abort();
     // entry har renderda yangi obyekt: manzil o'zgarishi yetarli
@@ -89,22 +90,24 @@ export default function OpenDataPage() {
 
             <label className="nfield nfield--search dtable__search">
               <Icon name="search" />
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Reestrdan izlash" aria-label="Reestrdan izlash" />
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('odata.search')} aria-label={t('odata.search')} />
             </label>
 
             {status === 'error' ? (
               <div className="nempty">
                 <Icon name="alert" />
-                <p>Reestrni yuklab bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.</p>
+                <p>{t('odata.error')}</p>
                 <span className="dlist__err">
-                  <button type="button" className="idoc__btn" onClick={() => setAttempt((a) => a + 1)}>Qayta urinish</button>
+                  <button type="button" className="idoc__btn" onClick={() => setAttempt((a) => a + 1)}>{t('retry')}</button>
                 </span>
               </div>
             ) : (
               <>
                 <div className="nresult" role="status">
                   <span>
-                    {data ? <>Topildi: <b>{data.total}</b> ta{data.lastPage > 1 && <> · sahifa <b>{data.page}</b> / {data.lastPage}</>}</> : 'Yuklanmoqda…'}
+                    {data
+                      ? <>{t('table.found', { n: <b>{data.total}</b> })}{data.lastPage > 1 && <> · {t('pageOf', { p: <b>{data.page}</b>, last: data.lastPage })}</>}</>
+                      : t('loading')}
                   </span>
                 </div>
 
@@ -126,7 +129,7 @@ export default function OpenDataPage() {
                 {data?.rows.length === 0 && (
                   <div className="nempty">
                     <Icon name="search" />
-                    <p>Hech narsa topilmadi. Boshqa so‘z bilan izlab ko‘ring.</p>
+                    <p>{t('nothingFound')}</p>
                   </div>
                 )}
                 {data && <Pager page={data.page} last={data.lastPage} onChange={setPage} />}

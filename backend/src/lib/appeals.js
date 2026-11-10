@@ -1,6 +1,7 @@
 // Saytdan keladigan murojaatlar. Murojaatchi IP manzili saqlanmaydi.
 import { getDb } from './db';
 import { assertSameOrigin, clientKey, durableLimited, fail, readJson, route, str } from './http';
+import { notifyAppeal } from './telegram';
 
 const WINDOW = 10 * 60 * 1000; // 10 daqiqa
 const MAX_PER_WINDOW = 10;
@@ -35,15 +36,17 @@ const PARSERS = { contact: parseContact, corruption: parseCorruption };
 /** POST /api/contact, /api/corruption uchun umumiy handler */
 export const appealHandler = (kind) => route(async (req) => {
   assertSameOrigin(req);
-  if (durableLimited(`appeal:${clientKey(req)}`, MAX_PER_WINDOW, WINDOW)) fail(429, 'Juda ko‘p urinish. Birozdan keyin qayta yuboring.');
+  if (durableLimited(`appeal:${clientKey(req)}`, MAX_PER_WINDOW, WINDOW)) fail(429, 'Juda köp uriniş. Birozdan keyin qayta yuboring.');
   const data = await readJson(req, 64 * 1024);
   // Botlar uchun yashirin maydon: to'ldirilgan bo'lsa saqlamaymiz, lekin bot buni bilmaydi
   if (data.website) return { ok: true };
   const appeal = PARSERS[kind](data);
-  if (!appeal) fail(400, 'Maydonlarni to‘g‘ri to‘ldiring');
-  getDb().prepare(`
+  if (!appeal) fail(400, 'Maydonlarni töğri töldiring');
+  const { lastInsertRowid } = getDb().prepare(`
     INSERT INTO appeals (kind, person_type, name, address, phone, email, subject, message)
     VALUES (@kind, @person_type, @name, @address, @phone, @email, @subject, @message)
   `).run({ person_type: null, address: null, phone: null, subject: null, ...appeal, kind });
+  // Telegram adminlariga: kutilmaydi, xatosi murojaatchiga ta'sir qilmaydi
+  try { notifyAppeal(Number(lastInsertRowid)); } catch (err) { console.error('[telegram]', err); }
   return { ok: true };
 });

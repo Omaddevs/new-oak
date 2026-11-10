@@ -11,8 +11,8 @@ export const POST = adminRoute('content', async ({ req, user }) => {
   const n = Number(d.n);
   if (!REGISTER_KINDS.includes(d.kind) || ![1, 2, 3, 4].includes(n)) fail(404, 'Reestr topilmadi');
   const columns = registerColumns(d.kind, n) ?? fail(404, 'Reestr topilmadi');
-  if (!Array.isArray(d.rows) || !d.rows.length) fail(400, 'Qatorlar yo‘q');
-  if (d.rows.length > MAX_ROWS) fail(400, `Bir marta ko‘pi bilan ${MAX_ROWS} ta qator yuklash mumkin`);
+  if (!Array.isArray(d.rows) || !d.rows.length) fail(400, 'Qatorlar yöq');
+  if (d.rows.length > MAX_ROWS) fail(400, `Bir marta köpi bilan ${MAX_ROWS} ta qator yuklaş mumkin`);
   const rows = d.rows.map((cells, i) => {
     try {
       return cellsPayload({ cells }, columns);
@@ -21,14 +21,14 @@ export const POST = adminRoute('content', async ({ req, user }) => {
     }
   });
   const result = registerRowsAdd(d.kind, n, rows);
-  contentChanged(user, 'create', 'register', `${d.kind}/${n}`, `Ko‘p qator yuklandi: ${result.added} ta, takroriy ${result.duplicates} ta`);
+  contentChanged(user, 'create', 'register', `${d.kind}/${n}`, `Köp qator yuklandi: ${result.added} ta, takroriy ${result.duplicates} ta`);
   return { ok: true, ...result };
 });
 
 export const DELETE = adminRoute('content', async ({ req, user }) => {
   const batch = new URL(req.url).searchParams.get('batch') ?? '';
-  if (!/^[0-9a-f-]{36}$/.test(batch)) fail(400, 'Noto‘g‘ri ma’lumot');
+  if (!/^[0-9a-f-]{36}$/.test(batch)) fail(400, 'Notöğri ma’lumot');
   const removed = registerBatchDelete(batch);
-  contentChanged(user, 'delete', 'register', batch, `Yuklangan to‘plam bekor qilindi: ${removed} ta qator`);
+  contentChanged(user, 'delete', 'register', batch, `Yuklangan töplam bekor qilindi: ${removed} ta qator`);
   return { ok: true, removed };
 });

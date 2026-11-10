@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { foldSearch } from './search-fold.js';
+import { toNewLatin, toNewLatinDeep } from './alifbo.js';
 
 export const STORAGE_DIR = process.env.STORAGE_DIR || path.join(process.cwd(), 'storage');
 export const UPLOADS_DIR = path.join(STORAGE_DIR, 'uploads');
@@ -323,6 +324,169 @@ const MIGRATIONS = [
   DROP INDEX elonlar_list;
   CREATE INDEX elonlar_list ON elonlar(list, status, date DESC, id DESC, degree);
   CREATE INDEX elonlar_degree ON elonlar(list, status, degree);
+  `,
+
+  // Telegram botlar: token shifrlangan, takrorlanmasligi uchun xeshi alohida. Har bir botning o'z adminlari
+  `
+  CREATE TABLE telegram_bots (
+    id INTEGER PRIMARY KEY,
+    token_sealed TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    token_hint TEXT NOT NULL,
+    bot_user_id TEXT NOT NULL,
+    username TEXT NOT NULL,
+    name TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    features TEXT NOT NULL DEFAULT '{}',
+    last_error TEXT,
+    last_seen_at TEXT,
+    created_by TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE telegram_admins (
+    bot_id INTEGER NOT NULL REFERENCES telegram_bots(id) ON DELETE CASCADE,
+    chat_id TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (bot_id, chat_id)
+  ) WITHOUT ROWID;
+  `,
+
+  // Yangi o'zbek lotin alifbosi (Ğ, Ö, Ş, Ç): sayt kontenti o'giriladi. Kirill matn, havolalar va search ustunlari o'zgarmaydi
+  (db) => {
+    const convert = (v) => {
+      if (typeof v !== 'string' || !v) return v;
+      if (/^[[{]/.test(v)) {
+        try { return JSON.stringify(toNewLatinDeep(JSON.parse(v))); } catch { /* oddiy matn */ }
+      }
+      return toNewLatin(v);
+    };
+    const COLUMNS = {
+      pages: ['data'],
+      settings: ['value'],
+      news: ['title', 'excerpt', 'body'],
+      press: ['title', 'text'],
+      media: ['title'],
+      materials: ['title', 'blocks'],
+      elonlar: ['title', 'person', 'general_title', 'fields', 'card_fields', 'sections', 'attachments'],
+      registers: ['columns'],
+      register_rows: ['cells'],
+    };
+    for (const [table, cols] of Object.entries(COLUMNS)) {
+      const update = db.prepare(`UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?`);
+      for (const row of db.prepare(`SELECT rowid AS _r, ${cols.join(', ')} FROM ${table}`).all()) {
+        const next = cols.map((c) => convert(row[c]));
+        if (next.some((v, i) => v !== row[cols[i]])) update.run(...next, row._r);
+      }
+    }
+    db.prepare("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key = 'content_version'").run();
+  },
+
+  // Admin himoya e'lonlari: "tahrirlangan" hisobi har bir katta qatorni o'qimasin (indekssiz ~0,6 s),
+  // holat filtrisiz ro'yxat esa 32 ming raqamni har safar qayta saralamasin
+  `
+  CREATE INDEX elonlar_edited ON elonlar(list) WHERE edited_at IS NOT NULL;
+  CREATE INDEX elonlar_admin ON elonlar(list, date DESC, id DESC, degree);
+  `,
+
+  // So'rovnoma (eski oak.uz'dagi "Saytga baho bering"): bitta tashrif buyuruvchi — bitta ovoz, keyin o'zgartirishi mumkin.
+  // visitor — anonim cookie identifikatori (news_likes kabi), shaxsiy ma'lumot saqlanmaydi
+  `
+  CREATE TABLE poll_votes (
+    visitor TEXT PRIMARY KEY,
+    choice TEXT NOT NULL CHECK (choice IN ('alo','yaxshi','qoniqarli','qoniqarsiz')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  ) WITHOUT ROWID;
+  `,
+
+  // Yangiliklarga e-mail obuna. SMTP paroli TOTP_KEY bilan shifrlanadi (Telegram tokeni kabi).
+  // settings jadvaliga yozilmaydi: u /api/public/site orqali hammaga ochiq
+  `
+  CREATE TABLE mail_config (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    host TEXT NOT NULL DEFAULT '',
+    port INTEGER NOT NULL DEFAULT 465,
+    security TEXT NOT NULL DEFAULT 'ssl' CHECK (security IN ('ssl','starttls','none')),
+    username TEXT NOT NULL DEFAULT '',
+    pass_sealed TEXT,
+    from_name TEXT NOT NULL DEFAULT '',
+    from_email TEXT NOT NULL DEFAULT '',
+    enabled INTEGER NOT NULL DEFAULT 0,
+    auto_send INTEGER NOT NULL DEFAULT 1,
+    per_minute INTEGER NOT NULL DEFAULT 30,
+    auto_since TEXT,
+    last_error TEXT,
+    verified_at TEXT,
+    updated_by TEXT,
+    updated_at TEXT
+  );
+  INSERT INTO mail_config (id) VALUES (1);
+  CREATE TABLE subscribers (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','unsubscribed')),
+    token TEXT NOT NULL UNIQUE,
+    lang TEXT NOT NULL DEFAULT 'uz',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    confirm_sent_at TEXT,
+    confirmed_at TEXT,
+    unsubscribed_at TEXT
+  );
+  CREATE INDEX subscribers_status ON subscribers(status, created_at DESC);
+  CREATE TABLE mail_campaigns (
+    id INTEGER PRIMARY KEY,
+    subject TEXT NOT NULL,
+    items TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'sending' CHECK (status IN ('sending','done','stopped')),
+    total INTEGER NOT NULL DEFAULT 0,
+    sent INTEGER NOT NULL DEFAULT 0,
+    failed INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT,
+    auto INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    finished_at TEXT
+  );
+  CREATE TABLE newsletter_sent (
+    news_id INTEGER PRIMARY KEY,
+    campaign_id INTEGER NOT NULL REFERENCES mail_campaigns(id) ON DELETE CASCADE
+  ) WITHOUT ROWID;
+  CREATE TABLE mail_queue (
+    campaign_id INTEGER NOT NULL REFERENCES mail_campaigns(id) ON DELETE CASCADE,
+    subscriber_id INTEGER NOT NULL REFERENCES subscribers(id) ON DELETE CASCADE,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_at INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (campaign_id, subscriber_id)
+  ) WITHOUT ROWID;
+  CREATE INDEX mail_queue_next ON mail_queue(next_at);
+  `,
+
+  // Chat-botdagi "Adminga yozish": yangi murojaat turi va biriktirilgan fayl (JSON: name, stored, mime, size).
+  // SQLite CHECK cheklovini o'zgartirib bo'lmaydi — jadval qayta yaratiladi
+  `
+  CREATE TABLE appeals_v2 (
+    id INTEGER PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('contact','corruption','chat')),
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','in_progress','done','rejected')),
+    person_type TEXT,
+    name TEXT NOT NULL,
+    address TEXT,
+    phone TEXT,
+    email TEXT NOT NULL,
+    subject TEXT,
+    message TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    attachment TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  INSERT INTO appeals_v2 (id, kind, status, person_type, name, address, phone, email, subject, message, note, created_at, updated_at)
+    SELECT id, kind, status, person_type, name, address, phone, email, subject, message, note, created_at, updated_at FROM appeals;
+  DROP TABLE appeals;
+  ALTER TABLE appeals_v2 RENAME TO appeals;
+  CREATE INDEX appeals_kind ON appeals(kind, status, id DESC);
   `,
 ];
 

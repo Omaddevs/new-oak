@@ -20,21 +20,21 @@ const PATH = '/admin/statistika/google';
 const CONSOLE_URL = 'https://search.google.com/search-console';
 const PERIODS = ['7', '28', '90'];
 const TABS = [
-  { id: 'sorovlar', label: 'So‘rovlar', head: 'So‘rov', search: 'So‘rov bo‘yicha izlash' },
-  { id: 'sahifalar', label: 'Sahifalar', head: 'Sahifa', search: 'Manzil bo‘yicha izlash' },
+  { id: 'sorovlar', label: 'Sörovlar', head: 'Sörov', search: 'Sörov böyiça izlaş' },
+  { id: 'sahifalar', label: 'Sahifalar', head: 'Sahifa', search: 'Manzil böyiça izlaş' },
   { id: 'qurilmalar', label: 'Qurilmalar', head: 'Qurilma' },
   { id: 'mamlakatlar', label: 'Mamlakatlar', head: 'Mamlakat' },
 ];
 // Kattasi yaxshi; o'rinda kichigi yaxshi
 const SORTS = [
-  { id: 'clicks', label: 'Bosishlar' },
-  { id: 'impressions', label: 'Ko‘rsatilishlar' },
+  { id: 'clicks', label: 'Bosişlar' },
+  { id: 'impressions', label: 'Körsatilişlar' },
   { id: 'ctr', label: 'CTR' },
-  { id: 'position', label: 'O‘rin', asc: true },
+  { id: 'position', label: 'Örin', asc: true },
 ];
 const SIZE = 25;
-const DEVICES = { MOBILE: 'Telefon', DESKTOP: 'Kompyuter', TABLET: 'Planshet' };
-const COUNTRIES = { uzb: 'O‘zbekiston', rus: 'Rossiya', kaz: 'Qozog‘iston', kgz: 'Qirg‘iziston', tjk: 'Tojikiston', tkm: 'Turkmaniston', tur: 'Turkiya', usa: 'AQSh', deu: 'Germaniya', kor: 'Janubiy Koreya', gbr: 'Buyuk Britaniya', chn: 'Xitoy', jpn: 'Yaponiya', ind: 'Hindiston' };
+const DEVICES = { MOBILE: 'Telefon', DESKTOP: 'Kompyuter', TABLET: 'Planşet' };
+const COUNTRIES = { uzb: 'Özbekiston', rus: 'Rossiya', kaz: 'Qozoğiston', kgz: 'Qirğiziston', tjk: 'Tojikiston', tkm: 'Turkmaniston', tur: 'Turkiya', usa: 'AQŞ', deu: 'Germaniya', kor: 'Janubiy Koreya', gbr: 'Buyuk Britaniya', chn: 'Xitoy', jpn: 'Yaponiya', ind: 'Hindiston' };
 
 function pagePath(url) {
   try {
@@ -107,7 +107,7 @@ export default async function GoogleDetailPage({ searchParams }) {
 
   return (
     <div className="f-wrap">
-      <StatHead title="Google qidiruvi" desc={`${fmtDate(data.range.start)} – ${fmtDate(data.range.end)}. Google ma’lumoti 2–3 kun kechikadi, so‘nggi kunlar hali to‘liq bo‘lmasligi mumkin.`} demo={demo}>
+      <StatHead title="Google qidiruvi" desc={`${fmtDate(data.range.start)} – ${fmtDate(data.range.end)}. Google ma’lumoti 2–3 kun keçikadi, sönggi kunlar hali töliq bölmasligi mumkin.`} demo={demo}>
         <a href={CONSOLE_URL} target="_blank" rel="noopener noreferrer" className="f-act f-act--line s-consolelink"><Icon name="external" />Search Console</a>
         {periodTabs}
       </StatHead>
@@ -115,10 +115,10 @@ export default async function GoogleDetailPage({ searchParams }) {
       <SearchMetrics daily={data.daily} totals={data.totals} previous={data.previous} initial={metric} prevLabel={prevLabel} />
 
       <details className="s-details s-details--frame">
-        <summary>Kunlar bo‘yicha aniq sonlar</summary>
+        <summary>Kunlar böyiça aniq sonlar</summary>
         <div className="a-tablewrap">
           <table className="s-table">
-            <thead><tr><th>Sana</th><th className="s-num">Bosishlar</th><th className="s-num">Ko‘rsatilishlar</th><th className="s-num">CTR</th><th className="s-num">O‘rtacha o‘rin</th></tr></thead>
+            <thead><tr><th>Sana</th><th className="s-num">Bosişlar</th><th className="s-num">Körsatilişlar</th><th className="s-num">CTR</th><th className="s-num">Örtaça örin</th></tr></thead>
             <tbody>
               {[...data.daily].reverse().map((d) => (
                 <tr key={d.date}>
@@ -134,7 +134,7 @@ export default async function GoogleDetailPage({ searchParams }) {
         </div>
       </details>
 
-      <Card id="tafsilot" icon="search" tone="green" title="Kesimlar bo‘yicha">
+      <Card id="tafsilot" icon="search" tone="green" title="Kesimlar böyiça">
         <div className="s-toolbar">
           <LinkTabs label="Kesim" items={TABS.map((t) => ({ label: t.label, href: withQuery(PATH, params, { tab: t.id === 'sorovlar' ? '' : t.id, q: '', page: '' }), active: t.id === tab }))} />
           {current.search && <TableSearch action={PATH} hidden={{ davr, tab: isQueries ? '' : tab, sort, m: sp.m }} value={q} placeholder={current.search} />}
@@ -154,9 +154,9 @@ export default async function GoogleDetailPage({ searchParams }) {
                       </Link>
                     </th>
                   ))}
-                  {isQueries && <th className="s-num">Bosish o‘zgarishi</th>}
-                  {isQueries && <th className="s-num">O‘rin o‘zgarishi</th>}
-                  {!isQueries && <th className="s-sharecol">Bosish ulushi</th>}
+                  {isQueries && <th className="s-num">Bosiş özgarişi</th>}
+                  {isQueries && <th className="s-num">Örin özgarişi</th>}
+                  {!isQueries && <th className="s-sharecol">Bosiş uluşi</th>}
                 </tr>
               </thead>
               <tbody>
@@ -178,9 +178,9 @@ export default async function GoogleDetailPage({ searchParams }) {
               </tbody>
             </table>
           </div>
-        ) : <p className="f-empty">{q ? `«${q}» bo‘yicha natija topilmadi` : 'Bu davrda ma’lumot yo‘q'}</p>}
+        ) : <p className="f-empty">{q ? `«${q}» böyiça natija topilmadi` : 'Bu davrda ma’lumot yöq'}</p>}
         <LinkPager page={page} pages={pages} hrefOf={(p) => `${withQuery(PATH, params, { page: p > 1 ? p : '' })}#tafsilot`} />
-        <p className="s-note"><Icon name="info" />Google maxfiylik uchun kam uchraydigan so‘rovlarni bermaydi, shuning uchun qatorlar yig‘indisi yuqoridagi jamidan kam bo‘lishi mumkin.</p>
+        <p className="s-note"><Icon name="info" />Google maxfiylik uçun kam uçraydigan sörovlarni bermaydi, şuning uçun qatorlar yiğindisi yuqoridagi jamidan kam bölişi mumkin.</p>
       </Card>
     </div>
   );

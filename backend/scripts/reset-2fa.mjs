@@ -16,7 +16,7 @@ db.transaction(() => {
   db.prepare('DELETE FROM recovery_codes WHERE user_id = ?').run(user.id);
   db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
   db.prepare('DELETE FROM login_devices WHERE user_id = ?').run(user.id);
-  db.prepare("INSERT INTO audit (user_name, action, entity, entity_id, summary) VALUES ('Server buyrug‘i', 'update', 'user', ?, ?)")
+  db.prepare("INSERT INTO audit (user_name, action, entity, entity_id, summary) VALUES ('Server buyruği', 'update', 'user', ?, ?)")
     .run(String(user.id), `${user.name}: ikki bosqichli tasdiq tiklandi`);
 })();
-console.log(`${user.name}: ikki bosqichli tasdiq tiklandi, sessiyalar yopildi.`);
+console.log(`${user.name}: ikki bosqiçli tasdiq tiklandi, sessiyalar yopildi.`);

@@ -45,7 +45,7 @@ html[data-a11y-color='sepia'] .a11y-ui { --a-bg: #fbf5e9; --a-surface: #f1e6cf; 
 .a11y-skip {
   position: fixed; top: 12px; left: 12px; z-index: 1200; padding: 12px 18px; border-radius: 10px;
   background: #0b4ea2; color: #fff; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  transform: translateY(-160%); transition: transform 0.2s;
+  transform: translateY(calc(-100% - 64px)); transition: transform 0.2s;
 }
 .a11y-skip:focus { transform: none; outline: 3px solid #ffbf47; outline-offset: 2px; }
 #main:focus { outline: none; }

@@ -1,4 +1,5 @@
 import Icon from './Icon';
+import { t } from '../i18n';
 
 /** Band ichidagi bitta qism: matn | { ul, tone? } | { steps } | { dl } */
 function Part({ part }) {
@@ -60,7 +61,7 @@ export default function Regulation({ block }) {
         {block.file && (
           <a href={block.file.href} className="reg__file" download>
             <Icon name="download" size="sm" />
-            <span>PDF yuklab olish</span>
+            <span>{t('reg.pdf')}</span>
             {block.file.meta && <small>{block.file.meta}</small>}
           </a>
         )}
@@ -78,8 +79,8 @@ export default function Regulation({ block }) {
         </ul>
       )}
 
-      <nav className="reg__toc" aria-label="Nizom boblari">
-        <h3><Icon name="list" size="sm" />Mundarija</h3>
+      <nav className="reg__toc" aria-label={t('reg.chapters')}>
+        <h3><Icon name="list" size="sm" />{t('reg.toc')}</h3>
         <ol>
           {chapters.map((c) => (
             <li key={c.n}>
@@ -102,7 +103,7 @@ export default function Regulation({ block }) {
           <ol className="reg__items">
             {c.items.map((it) => (
               <li key={it.n} id={`band-${it.n}`} className="reg__item">
-                <a href={`#band-${it.n}`} className="reg__n" aria-label={`${it.n}-band`}>{it.n}</a>
+                <a href={`#band-${it.n}`} className="reg__n" aria-label={t('reg.item', { n: it.n })}>{it.n}</a>
                 <div className="reg__body">
                   {it.parts.map((p, i) => <Part key={i} part={p} />)}
                 </div>
@@ -117,7 +118,7 @@ export default function Regulation({ block }) {
           <span className="reg__dl-ic"><Icon name="file" /></span>
           <span className="reg__dl-body">
             <b>{block.file.title}</b>
-            <small>Низомнинг асл нусхаси · PDF{block.file.meta ? ` · ${block.file.meta}` : ''}</small>
+            <small>{t('reg.original')} · PDF{block.file.meta ? ` · ${block.file.meta}` : ''}</small>
           </span>
           <Icon name="download" />
         </a>

@@ -17,9 +17,7 @@ export const FIELDS = [];
 export const PARTNERS = [];
 export const FAQ = [];
 
-// Paneldan boshqarilmaydi
-export const LANGS = ['O‘zbekcha', 'Ўзбекча', 'Русский', 'English'];
+// Paneldan boshqarilmaydi (tillar ro'yxati: src/i18n)
 export const FIELDS_URL = '/fan-tarmoqlari';
 export const SPECIALTIES_URL = '/ixtisosliklar-royxati';
 export const FAQ_URL = '/tez-tez-beriladigan-savollarga-javoblar';
-export const COPYRIGHT_NOTE = 'Veb-saytdan olingan maʼlumotlar chop etilganda veb-saytga havola qilish majburiy.';

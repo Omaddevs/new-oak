@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
+import { t } from '../i18n';
 
 export default function ToTop() {
   const [show, setShow] = useState(false);
@@ -12,7 +13,7 @@ export default function ToTop() {
     <button
       className={`to-top ${show ? 'is-visible' : ''}`}
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="Yuqoriga"
+      aria-label={t('toTop')}
     >
       <Icon name="arrowUp" />
     </button>

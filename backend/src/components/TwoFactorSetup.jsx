@@ -11,15 +11,15 @@ export function RecoveryCodes({ codes, onDone, doneLabel = 'Saqlab oldim' }) {
       await navigator.clipboard.writeText(codes.join('\n'));
       toast('Nusxa olindi');
     } catch {
-      toast('Nusxa olib bo‘lmadi, qo‘lda yozib oling', 'err');
+      toast('Nusxa olib bölmadi, qölda yozib oling', 'err');
     }
   };
   return (
     <div className="a-stack">
-      <p>Telefon yo‘qolsa, shu kodlar bilan kirasiz. Har biri bir marta ishlaydi va boshqa ko‘rsatilmaydi. Ularni xavfsiz joyga yozib qo‘ying.</p>
+      <p>Telefon yöqolsa, şu kodlar bilan kirasiz. Har biri bir marta işlaydi va boşqa körsatilmaydi. Ularni xavfsiz joyga yozib qöying.</p>
       <ul className="a-codes" aria-label="Zaxira kodlar">{codes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
       <div className="a-head__actions">
-        <button type="button" className="a-btn a-btn--ghost" onClick={copy}><Icon name="copy" />Nusxa olish</button>
+        <button type="button" className="a-btn a-btn--ghost" onClick={copy}><Icon name="copy" />Nusxa oliş</button>
         <button type="button" className="a-btn" onClick={onDone}><Icon name="check" />{doneLabel}</button>
       </div>
     </div>
@@ -58,7 +58,7 @@ export default function TwoFactorSetup({ onDone }) {
         <Field label="Parolingiz" required error={errors.password}>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         </Field>
-        <div><SaveButton saving={saving} icon="right">Davom etish</SaveButton></div>
+        <div><SaveButton saving={saving} icon="right">Davom etiş</SaveButton></div>
       </form>
     );
   }
@@ -66,12 +66,12 @@ export default function TwoFactorSetup({ onDone }) {
   return (
     <form className="a-stack" onSubmit={send({ action: 'confirm', code }, (r) => setCodes(r.recoveryCodes))} noValidate>
       <p>Telefoningizdagi autentifikator ilovasi (masalan, Google Authenticator yoki Microsoft Authenticator) bilan QR-kodni skanerlang.</p>
-      <img className="a-qr" src={setup.qr} alt="Ilovaga qo‘shish uchun QR-kod" width="220" height="220" />
-      <p>Skanerlab bo‘lmasa, kalitni qo‘lda kiriting: <code className="a-secret">{setup.secret}</code></p>
+      <img className="a-qr" src={setup.qr} alt="Ilovaga qöşiş uçun QR-kod" width="220" height="220" />
+      <p>Skanerlab bölmasa, kalitni qölda kiriting: <code className="a-secret">{setup.secret}</code></p>
       <Field label="Ilovadagi 6 xonali kod" required error={errors.code}>
         <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" />
       </Field>
-      <div><SaveButton saving={saving} disabled={saving || code.length !== 6}>Yoqish</SaveButton></div>
+      <div><SaveButton saving={saving} disabled={saving || code.length !== 6}>Yoqiş</SaveButton></div>
     </form>
   );
 }

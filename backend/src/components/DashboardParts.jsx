@@ -169,7 +169,7 @@ export function WeekHeat({ rows, days }) {
               <span
                 key={c.date}
                 className={c.value === null ? 'n-heat__cell is-empty' : `n-heat__cell n-h${level(c.value)}`}
-                title={c.value === null ? undefined : `${c.title}: ${fmt(c.value)} ko‘rish`}
+                title={c.value === null ? undefined : `${c.title}: ${fmt(c.value)} köriş`}
               />
             ))}
           </div>
@@ -179,7 +179,28 @@ export function WeekHeat({ rows, days }) {
           {days.map((d) => <small key={d}>{d}</small>)}
         </div>
       </div>
-      <p className="n-heat__scale" aria-hidden="true">Kam {[1, 2, 3, 4, 5].map((l) => <i key={l} className={`n-h${l}`} />)} Ko‘p</p>
+      <p className="n-heat__scale" aria-hidden="true">Kam {[1, 2, 3, 4, 5].map((l) => <i key={l} className={`n-h${l}`} />)} Köp</p>
     </div>
+  );
+}
+
+/** Reyting: nom, son va eng kattasiga nisbatan chiziq. code bo'lsa nom oldida nishon (davlat kodi) */
+export function RankBars({ items }) {
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return (
+    <ul className="n-rank">
+      {items.map((i) => (
+        <li key={i.key}>
+          <p>
+            {i.code && <em>{i.code}</em>}
+            <span title={i.label}>{i.label}</span>
+            <b>{fmt(i.value)}</b>
+          </p>
+          <span className="n-rank__track" role="img" aria-label={`${i.label}: ${fmt(i.value)}`}>
+            <i style={{ width: `${Math.max(2, (i.value / max) * 100)}%` }} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

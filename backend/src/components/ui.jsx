@@ -39,7 +39,7 @@ export async function api(path, { method = 'GET', body, form } = {}) {
       body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
   } catch {
-    throw Object.assign(new Error('Server bilan bog‘lanib bo‘lmadi'), { status: 0 });
+    throw Object.assign(new Error('Server bilan boğlanib bölmadi'), { status: 0 });
   }
   if (res.status === 401 && !path.startsWith('/auth/')) {
     window.location.href = `/admin/login?next=${encodeURIComponent(window.location.pathname)}`;
@@ -123,9 +123,9 @@ export function FeedbackProvider({ children }) {
         <Modal title={dialog.title} onClose={() => answer(false)} size="sm">
           {dialog.text && <p className="a-dialog__text">{dialog.text}</p>}
           <div className="a-modal__foot">
-            <button type="button" className="a-btn a-btn--ghost" onClick={() => answer(false)}>Bekor qilish</button>
+            <button type="button" className="a-btn a-btn--ghost" onClick={() => answer(false)}>Bekor qiliş</button>
             <button type="button" className={`a-btn ${dialog.danger ? 'a-btn--danger' : ''}`} onClick={() => answer(true)} autoFocus>
-              {dialog.action ?? 'Tasdiqlash'}
+              {dialog.action ?? 'Tasdiqlaş'}
             </button>
           </div>
         </Modal>
@@ -156,7 +156,7 @@ export function Modal({ title, onClose, children, size = 'md' }) {
       <div className={`a-modal__box a-modal__box--${size}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <header className="a-modal__head">
           <h2>{title}</h2>
-          <button type="button" className="a-iconbtn" onClick={onClose} aria-label="Yopish"><Icon name="close" /></button>
+          <button type="button" className="a-iconbtn" onClick={onClose} aria-label="Yopiş"><Icon name="close" /></button>
         </header>
         <div className="a-modal__body">{children}</div>
       </div>
@@ -177,7 +177,7 @@ export function Field({ label, hint, error, required, children, wide }) {
   );
 }
 
-export function SaveButton({ saving, children = 'Saqlash', icon = 'check', ...rest }) {
+export function SaveButton({ saving, children = 'Saqlaş', icon = 'check', ...rest }) {
   return (
     <button type="submit" className="a-btn" disabled={saving} {...rest}>
       <Icon name={saving ? 'spin' : icon} spin={saving} />{saving ? 'Saqlanmoqda…' : children}
@@ -185,7 +185,7 @@ export function SaveButton({ saving, children = 'Saqlash', icon = 'check', ...re
   );
 }
 
-export function SearchBox({ value, onChange, placeholder = 'Qidirish' }) {
+export function SearchBox({ value, onChange, placeholder = 'Qidiriş' }) {
   return (
     <label className="a-search">
       <Icon name="search" />
@@ -240,12 +240,12 @@ export function Pagination({ page, size, total, onChange }) {
   );
 }
 
-export function LoadState({ loading, error, empty, emptyText = 'Hech narsa topilmadi', onRetry, children }) {
+export function LoadState({ loading, error, empty, emptyText = 'Heç narsa topilmadi', onRetry, children }) {
   if (error) {
     return (
       <div className="a-empty a-empty--err">
         <Icon name="alert" /><p>{error}</p>
-        {onRetry && <button type="button" className="a-btn a-btn--ghost" onClick={onRetry}>Qayta urinish</button>}
+        {onRetry && <button type="button" className="a-btn a-btn--ghost" onClick={onRetry}>Qayta uriniş</button>}
       </div>
     );
   }
@@ -258,7 +258,7 @@ export const STATUS_LABEL = {
   published: { label: 'E’lon qilingan', icon: 'done', tone: 'good' },
   draft: { label: 'Qoralama', icon: 'draft', tone: 'muted' },
   new: { label: 'Yangi', icon: 'dot', tone: 'info' },
-  in_progress: { label: 'Ko‘rib chiqilmoqda', icon: 'progress', tone: 'warn' },
+  in_progress: { label: 'Körib çiqilmoqda', icon: 'progress', tone: 'warn' },
   done: { label: 'Yakunlangan', icon: 'done', tone: 'good' },
   rejected: { label: 'Rad etilgan', icon: 'reject', tone: 'bad' },
 };

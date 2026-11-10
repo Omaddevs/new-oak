@@ -1,4 +1,4 @@
-import { REGISTER_KINDS, registerColumns, registerPage, registerRowSave } from '@/lib/archive';
+import { REGISTER_KINDS, registerColumns, registerPage, registerRowSave, registerStats } from '@/lib/archive';
 import { cellsPayload } from '@/lib/archive-payload';
 import { contentChanged } from '@/lib/audit';
 import { getDb } from '@/lib/db';
@@ -30,8 +30,14 @@ export const GET = adminRoute('content', async ({ req }) => {
   const { sp, page, size } = pageParams(req, 20);
   const kind = sp.get('kind');
   if (!kind) return { catalog: catalog() };
-  const data = registerPage(kind, target(kind, sp.get('n')), { q: sp.get('q') ?? '', page, withIds: true, size });
-  return data ?? fail(404, 'Reestr topilmadi');
+  const n = target(kind, sp.get('n'));
+  // c2=DSc&c3=Tibbiyot fanlari: ustun bo'yicha aniq filtr
+  const cols = {};
+  for (const [k, v] of sp) if (/^c\d$/.test(k) && v) cols[k.slice(1)] = v.slice(0, 300);
+  const data = registerPage(kind, n, { q: sp.get('q') ?? '', page, withIds: true, size, cols });
+  if (!data) fail(404, 'Reestr topilmadi');
+  if (sp.get('stats') === '1') data.stats = registerStats(kind, n);
+  return data;
 });
 
 export const POST = adminRoute('content', async ({ req, user }) => {

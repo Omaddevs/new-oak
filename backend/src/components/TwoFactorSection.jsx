@@ -34,13 +34,13 @@ export default function TwoFactorSection() {
 
   return (
     <section className="a-card a-section a-stack">
-      <h2 style={{ marginBottom: 0 }}>Ikki bosqichli tasdiq</h2>
+      <h2 style={{ marginBottom: 0 }}>Ikki bosqiçli tasdiq</h2>
       <LoadState loading={loading} error={error} onRetry={reload} empty={!data}>
-        {codes && <RecoveryCodes codes={codes} onDone={finish} doneLabel="Yopish" />}
+        {codes && <RecoveryCodes codes={codes} onDone={finish} doneLabel="Yopiş" />}
         {!codes && data?.enabled && !form && (
           <>
             <p>Yoqilgan. Zaxira kodlar qoldi: <b>{data.recoveryLeft}</b> ta.</p>
-            <div><button type="button" className="a-btn a-btn--ghost" onClick={() => setForm({ password: '', code: '' })}>Zaxira kodlarni yangilash</button></div>
+            <div><button type="button" className="a-btn a-btn--ghost" onClick={() => setForm({ password: '', code: '' })}>Zaxira kodlarni yangilaş</button></div>
           </>
         )}
         {!codes && form && (
@@ -48,8 +48,8 @@ export default function TwoFactorSection() {
             <Field label="Parolingiz" required error={errors.password}><input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="current-password" /></Field>
             <Field label="Ilovadagi 6 xonali kod" required error={errors.code}><input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\D/g, '').slice(0, 6) })} inputMode="numeric" autoComplete="one-time-code" /></Field>
             <div className="a-head__actions">
-              <button type="button" className="a-btn a-btn--ghost" onClick={() => setForm(null)}>Bekor qilish</button>
-              <SaveButton type="button" saving={saving} onClick={renew}>Yangilash</SaveButton>
+              <button type="button" className="a-btn a-btn--ghost" onClick={() => setForm(null)}>Bekor qiliş</button>
+              <SaveButton type="button" saving={saving} onClick={renew}>Yangilaş</SaveButton>
             </div>
           </div>
         )}
@@ -58,7 +58,7 @@ export default function TwoFactorSection() {
           : (
             <>
               <p>Yoqilmagan.</p>
-              <div><button type="button" className="a-btn a-btn--ghost" onClick={() => setAdding(true)}>Yoqish</button></div>
+              <div><button type="button" className="a-btn a-btn--ghost" onClick={() => setAdding(true)}>Yoqiş</button></div>
             </>
           ))}
       </LoadState>

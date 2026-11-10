@@ -18,19 +18,19 @@ export const dynamic = 'force-dynamic';
 const PATH = '/admin/statistika/murojaatlar';
 const LIST = '/admin/murojaatlar';
 const PERIODS = [
-  { id: '1', label: 'Bu oy', prev: 'o‘tgan oyga nisbatan' },
+  { id: '1', label: 'Bu oy', prev: 'ötgan oyga nisbatan' },
   { id: '3', label: '3 oy', prev: 'oldingi 3 oyga nisbatan' },
   { id: '6', label: '6 oy', prev: 'oldingi 6 oyga nisbatan' },
 ];
 const STATUSES = [
   { id: 'new', label: 'Yangi', tone: 'pink' },
-  { id: 'in_progress', label: 'Ko‘rib chiqilmoqda', tone: 'yellow' },
+  { id: 'in_progress', label: 'Körib çiqilmoqda', tone: 'yellow' },
   { id: 'done', label: 'Yakunlangan', tone: 'green' },
   { id: 'rejected', label: 'Rad etilgan', tone: 'ink' },
 ];
 const KINDS = [
   { id: 'contact', label: 'Onlayn murojaat', tone: 'blue' },
-  { id: 'corruption', label: 'Korrupsiya bo‘yicha', tone: 'pink' },
+  { id: 'corruption', label: 'Korrupsiya böyiça', tone: 'pink' },
 ];
 const SERIES = [{ label: 'Kelgan', tone: 'blue' }, { label: 'Yopilgan', tone: 'midgray' }];
 
@@ -94,18 +94,18 @@ export default async function AppealsDetailPage({ searchParams }) {
   return (
     <div className="f-wrap">
       <StatHead title="Murojaatlar" desc={`${fmtDate(from)} – ${fmtDate(today)}`} demo={demo}>
-        <Link href={LIST} className="f-act f-act--line s-consolelink"><Icon name="appeals" />Murojaatlar ro‘yxati</Link>
+        <Link href={LIST} className="f-act f-act--line s-consolelink"><Icon name="appeals" />Murojaatlar röyxati</Link>
         <LinkTabs label="Davr" items={PERIODS.map((p) => ({ label: p.label, href: withQuery(PATH, { davr: p.id === '1' ? '' : p.id }), active: p.id === davr }))} />
       </StatHead>
 
       <div className="s-kpis">
-        <Kpi label="Kelib tushgan" tone="blue" value={fmt(came)} trend={<Trend cur={came} prev={prevCame} suffix={meta.prev} />} />
+        <Kpi label="Kelib tuşgan" tone="blue" value={fmt(came)} trend={<Trend cur={came} prev={prevCame} suffix={meta.prev} />} />
         <Kpi label="Yopilgan" tone="midgray" value={fmt(closed)} trend={<Trend cur={closed} prev={prevClosed} suffix={meta.prev} />} sub="Yakunlangan va rad etilgan" />
-        <Kpi label="Kutmoqda" tone="pink" value={fmt(data.pending)} sub="Hozirgi holat: yangi va ko‘rib chiqilayotgan" href={`${LIST}?status=new`} />
-        <Kpi label="O‘rtacha yopish vaqti" tone="green" value={closeTime(data.avgCloseHours)} sub="Tushgan paytdan oxirgi o‘zgarishgacha" />
+        <Kpi label="Kutmoqda" tone="pink" value={fmt(data.pending)} sub="Hozirgi holat: yangi va körib çiqilayotgan" href={`${LIST}?status=new`} />
+        <Kpi label="Örtaça yopiş vaqti" tone="green" value={closeTime(data.avgCloseHours)} sub="Tuşgan paytdan oxirgi özgarişgaça" />
       </div>
 
-      <Card icon="chart" tone="violet" title={months > 1 ? 'Haftalar bo‘yicha' : 'Kunlar bo‘yicha'}>
+      <Card icon="chart" tone="violet" title={months > 1 ? 'Haftalar böyiça' : 'Kunlar böyiça'}>
         {hasChart ? (
           <>
             <div className="s-chartscroll"><MirrorBars columns={columns} labels={labels} w={1000} h={220} maxBar={16} /></div>
@@ -124,14 +124,14 @@ export default async function AppealsDetailPage({ searchParams }) {
               </div>
             </details>
           </>
-        ) : <p className="f-empty">Bu davrda murojaat kelib tushmagan</p>}
+        ) : <p className="f-empty">Bu davrda murojaat kelib tuşmagan</p>}
       </Card>
 
       <div className="f-row s-row--2">
-        <Card icon="check" tone="green" title="Holati bo‘yicha">
+        <Card icon="check" tone="green" title="Holati böyiça">
           <Breakdown rows={STATUSES} counts={data.byStatus} total={statusTotal} hrefOf={(id) => `${LIST}?status=${id}`} />
         </Card>
-        <Card icon="appeals" tone="orange" title="Turi bo‘yicha">
+        <Card icon="appeals" tone="orange" title="Turi böyiça">
           <Breakdown rows={KINDS} counts={data.byKind} total={kindTotal} />
         </Card>
       </div>

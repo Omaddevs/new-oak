@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Icon from './Icon';
+import { formatCount, formatNumber, localizeData, t } from '../i18n';
+import { latinToCyrillic } from '../i18n/translit';
 
 /** Maydon nomiga qarab qisqa sarlavha va ikonka (oak.uz da nomlar e'londan e'longa biroz farq qiladi) */
 const KINDS = [
@@ -13,7 +15,12 @@ const KINDS = [
   { re: /етакчи/i, key: 'lead', icon: 'building', label: 'Етакчи ташкилот' },
   { re: /йўналиши/i, key: 'dir', icon: 'chart', label: 'Диссертация йўналиши' },
 ];
-export const kindOf = (label) => KINDS.find((k) => k.re.test(label)) ?? { key: 'other', icon: 'file' };
+/** Maydon turi asl (bazadagi kirill) nomidan aniqlanadi: sayt tili qaysi bo'lishidan qat'i nazar */
+export const kindOf = (field) => {
+  const label = typeof field === 'string' ? field : (field?._label ?? field?.label ?? '');
+  const cyr = latinToCyrillic(label);
+  return KINDS.find((k) => k.re.test(label) || k.re.test(cyr)) ?? { key: 'other', icon: 'file' };
+};
 
 /** Sahifa raqamlari: 1 … 4 5 6 … 105 */
 function pageList(page, last) {
@@ -38,8 +45,8 @@ export function Pager({ page, last, onChange }) {
   };
   return (
     <div className="dpager">
-      <nav className="pager" aria-label="Sahifalar">
-        <button type="button" className="pager__btn" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label="Oldingi">
+      <nav className="pager" aria-label={t('pager.label')}>
+        <button type="button" className="pager__btn" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label={t('prev')}>
           <Icon name="chevronR" className="flip" />
         </button>
         {pageList(page, last).map((n) => (typeof n === 'string' ? (
@@ -55,16 +62,16 @@ export function Pager({ page, last, onChange }) {
             {n}
           </button>
         )))}
-        <button type="button" className="pager__btn" disabled={page === last} onClick={() => onChange(page + 1)} aria-label="Keyingi">
+        <button type="button" className="pager__btn" disabled={page === last} onClick={() => onChange(page + 1)} aria-label={t('next')}>
           <Icon name="chevronR" />
         </button>
       </nav>
       <form className="dpager__jump" onSubmit={go}>
         <label>
-          Sahifaga o‘tish
+          {t('pager.jump')}
           <input type="number" min="1" max={last} value={jump} onChange={(e) => setJump(e.target.value)} placeholder={`1–${last}`} />
         </label>
-        <button type="submit" aria-label="O‘tish"><Icon name="chevronR" size="sm" /></button>
+        <button type="submit" aria-label={t('pager.go')}><Icon name="chevronR" size="sm" /></button>
       </form>
     </div>
   );
@@ -74,10 +81,10 @@ function DefenseCard({ item }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const { pathname, search } = useLocation();
-  const topic = item.fields.find((f) => kindOf(f.label).key === 'topic');
+  const topic = item.fields.find((f) => kindOf(f).key === 'topic');
   const rest = item.fields.filter((f) => f !== topic);
-  const sup = rest.find((f) => kindOf(f.label).key === 'sup');
-  const org = rest.find((f) => kindOf(f.label).key === 'org');
+  const sup = rest.find((f) => kindOf(f).key === 'sup');
+  const org = rest.find((f) => kindOf(f).key === 'org');
 
   return (
     <article className={`dcard${open ? ' is-open' : ''}`}>
@@ -85,6 +92,11 @@ function DefenseCard({ item }) {
         <span className="dcard__meta">
           {item.degree && <span className={`dcard__deg dcard__deg--${item.degree.toLowerCase()}`}>{item.degree}</span>}
           <span className="dcard__date"><Icon name="calendar" size="sm" />{item.date}</span>
+          {item.views != null && (
+            <span className="dcard__views" title={t('news.views', { n: formatNumber(item.views) })}>
+              <Icon name="eye" size="sm" /><span className="a11y-sr">{t('news.views', { n: '' })}</span>{formatCount(item.views)}
+            </span>
+          )}
         </span>
         <h3 className="dcard__name">{item.person || item.title}</h3>
         {item.person && <p className="dcard__title">{item.title}</p>}
@@ -106,10 +118,10 @@ function DefenseCard({ item }) {
 
       <dl id={bodyId} className="dcard__fields" hidden={!open}>
         {rest.map((f) => {
-          const k = kindOf(f.label);
+          const k = kindOf(f);
           return (
             <div key={`${f.label}${f.value.slice(0, 24)}`} className="dcard__field">
-              <dt><Icon name={k.icon} size="sm" />{f.label || 'Izoh'}</dt>
+              <dt><Icon name={k.icon} size="sm" />{f.label || t('note')}</dt>
               <dd>{f.value}</dd>
             </div>
           );
@@ -119,11 +131,11 @@ function DefenseCard({ item }) {
       <footer className="dcard__foot">
         {rest.length > 0 && (
           <button type="button" className="dcard__toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((v) => !v)}>
-            {open ? 'Qisqartirish' : 'Barcha ma’lumotlar'} <Icon name="chevron" size="sm" />
+            {open ? t('defense.collapse') : t('defense.expand')} <Icon name="chevron" size="sm" />
           </button>
         )}
         <Link to={`/himoya-elonlari/${item.id}`} state={{ from: pathname + search }} className="idoc__btn idoc__btn--ghost">
-          To‘liq o‘qish <Icon name="chevronR" size="sm" />
+          {t('defense.read')} <Icon name="chevronR" size="sm" />
         </Link>
       </footer>
     </article>
@@ -166,7 +178,7 @@ export default function DefenseList({ block }) {
     if (degree) qs.set('degree', degree);
     fetch(`/api/elonlar?${qs}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data) => setState({ status: 'ok', data }))
+      .then((data) => setState({ status: 'ok', data: localizeData(data) }))
       .catch((e) => { if (e.name !== 'AbortError') setState({ status: 'error', data: null }); });
     return () => ctrl.abort();
   }, [block.list, page, applied, degree, retry]);
@@ -192,13 +204,13 @@ export default function DefenseList({ block }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Butun arxivdan izlash: F.I.Sh., mavzu, shifr, kengash…"
-            aria-label="Barcha e’lonlardan izlash"
+            placeholder={t('defense.search')}
+            aria-label={t('defense.searchAria')}
           />
         </label>
-        <div className="ifaq__chips" role="group" aria-label="Ilmiy daraja">
+        <div className="ifaq__chips" role="group" aria-label={t('degree.label')}>
           <button type="button" className={`ifaq__chip${degree ? '' : ' is-active'}`} aria-pressed={!degree} onClick={() => update({ daraja: '' })}>
-            Barchasi <em>{counts.all}</em>
+            {t('all')} <em>{counts.all}</em>
           </button>
           {['PhD', 'DSc'].map((d) => (
             <button
@@ -208,7 +220,7 @@ export default function DefenseList({ block }) {
               aria-pressed={degree === d}
               onClick={() => update({ daraja: degree === d ? '' : d })}
             >
-              <Icon name={d === 'DSc' ? 'award' : 'cap'} size="sm" />{d === 'DSc' ? 'Fan doktori (DSc)' : 'Falsafa doktori (PhD)'} <em>{counts[d]}</em>
+              <Icon name={d === 'DSc' ? 'award' : 'cap'} size="sm" />{d === 'DSc' ? t('degree.dsc') : t('degree.phd')} <em>{counts[d]}</em>
             </button>
           ))}
         </div>
@@ -216,16 +228,18 @@ export default function DefenseList({ block }) {
 
       <div className="nresult" role="status">
         <span>
-          {state.data ? <>Topildi: <b>{state.data.total}</b> ta e’lon · sahifa <b>{current}</b> / {last}</> : 'Yuklanmoqda…'}
+          {state.data
+            ? <>{t('defense.found', { n: <b>{state.data.total}</b> })} · {t('pageOf', { p: <b>{current}</b>, last })}</>
+            : t('loading')}
         </span>
       </div>
 
       {state.status === 'error' && (
         <div className="nempty">
           <Icon name="alert" />
-          <p>E’lonlarni yuklab bo‘lmadi. Internet aloqasini tekshiring yoki birozdan so‘ng qayta urinib ko‘ring.</p>
+          <p>{t('defense.error')}</p>
           <span className="dlist__err">
-            <button type="button" className="idoc__btn" onClick={() => setRetry((n) => n + 1)}>Qayta urinish</button>
+            <button type="button" className="idoc__btn" onClick={() => setRetry((n) => n + 1)}>{t('retry')}</button>
           </span>
         </div>
       )}
@@ -243,7 +257,7 @@ export default function DefenseList({ block }) {
       ) : (
         <div className="nempty">
           <Icon name="search" />
-          <p>Mos e’lon topilmadi. Boshqa so‘z bilan izlab ko‘ring: kamida 2 ta belgi kiriting.</p>
+          <p>{t('defense.empty')}</p>
         </div>
       ))}
 

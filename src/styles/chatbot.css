@@ -1,0 +1,246 @@
+/* =========================================================
+   Chat-bot (src/components/ChatBot.jsx)
+   Sayt ranglari (--primary, --navy), 8px setka, kamida 13px matn, 44px bosish maydoni, WCAG AA kontrast
+   ========================================================= */
+.cb {
+  --cb-primary: var(--primary, #0b4ea2);
+  --cb-primary-hover: var(--primary-600, #0a4590);
+  --cb-navy: var(--navy, #062a6e);
+  --cb-ink: #1b1f2a;
+  --cb-text: #2a3140;
+  --cb-muted: #5b6577; /* oq fonda 5.9:1 */
+  --cb-line: #e3e8f0;
+  --cb-field: #cdd5e1;
+  --cb-soft: #f5f7fb;
+  --cb-tint: #eaf1fb;
+  --cb-ok: #1f9d55;
+  --cb-err: #b3261e;
+  --cb-ring: 0 0 0 3px rgba(11, 78, 162, 0.2);
+  position: fixed; right: 24px; bottom: 24px; z-index: 1095;
+  font-family: var(--font); color: var(--cb-text); font-size: 14px;
+}
+/* "Yuqoriga" tugmasi chat tugmasi ustida turadi */
+.to-top { bottom: 96px; }
+
+.cb button { font-family: inherit; }
+.cb :focus-visible { outline: 2px solid var(--cb-primary); outline-offset: 2px; }
+.cb input:focus-visible, .cb textarea:focus-visible { outline: none; } /* maydonlarda o'z fokus halqasi bor */
+
+/* ---------- Suzuvchi tugma ---------- */
+.cb-fab {
+  position: relative; display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 50%;
+  background: var(--cb-primary); color: #fff; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(6, 42, 110, 0.35);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.cb-fab:hover { background: var(--cb-primary-hover); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(6, 42, 110, 0.4); }
+.cb-fab__ring { display: none; }
+.cb-fab__ic { position: absolute; display: grid; place-items: center; transition: transform 0.25s ease, opacity 0.2s; }
+.cb-fab__ic--close { opacity: 0; transform: rotate(-90deg); }
+.cb.is-open .cb-fab__ic--chat { opacity: 0; transform: rotate(90deg); }
+.cb.is-open .cb-fab__ic--close { opacity: 1; transform: none; }
+/* Hoverda nuqtalar "yozmoqda..." kabi navbatma-navbat sakraydi */
+.cb-fab__dots circle { transform-box: fill-box; transform-origin: center; }
+.cb-fab:hover .cb-fab__dots circle { animation: cb-dot 0.9s ease-in-out infinite; }
+.cb-fab:hover .cb-fab__dots circle:nth-child(2) { animation-delay: 0.15s; }
+.cb-fab:hover .cb-fab__dots circle:nth-child(3) { animation-delay: 0.3s; }
+@keyframes cb-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-1.6px); } }
+@media (prefers-reduced-motion: reduce) { .cb-fab:hover .cb-fab__dots circle { animation: none; } }
+
+/* ---------- Taklif pufakchasi ---------- */
+.cb-teaser { position: absolute; right: 0; bottom: 76px; display: flex; align-items: flex-start; gap: 8px; animation: cb-rise 0.3s ease both; }
+.cb-teaser__body {
+  display: flex; align-items: center; gap: 12px; max-width: 280px; padding: 12px 16px 12px 12px; border: 1px solid var(--cb-line); cursor: pointer;
+  border-radius: 12px; background: #fff; color: var(--cb-ink); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: left;
+  box-shadow: 0 12px 32px rgba(6, 42, 110, 0.18);
+}
+.cb-teaser__ava { flex-shrink: 0; width: 32px; height: 32px; }
+.cb-teaser__ava img { width: 100%; height: 100%; object-fit: contain; }
+.cb-teaser__x {
+  display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--cb-line); border-radius: 50%; cursor: pointer;
+  background: #fff; color: var(--cb-muted); box-shadow: 0 4px 12px rgba(6, 42, 110, 0.12);
+}
+.cb-teaser__x:hover { color: var(--cb-ink); }
+@keyframes cb-rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Panel ---------- */
+.cb-panel {
+  position: absolute; right: 0; bottom: 76px; display: flex; flex-direction: column;
+  width: 400px; height: min(620px, calc(100vh - 220px)); min-height: 420px; overflow: hidden;
+  border: 1px solid var(--cb-line); border-radius: 16px; background: #fff;
+  box-shadow: 0 24px 64px rgba(6, 42, 110, 0.28);
+  transform-origin: bottom right;
+  opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.98);
+  transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.cb.is-open .cb-panel { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s; }
+
+.cb-head { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 8px 12px 16px; background: var(--cb-navy); color: #fff; }
+.cb-head__ava { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 4px; border-radius: 12px; background: #fff; }
+.cb-head__ava img { width: 100%; height: 100%; object-fit: contain; }
+.cb-head__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.cb-head__text b { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.cb-head__text small { display: flex; align-items: center; gap: 6px; color: #c9d6ee; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #f0a93b; }
+.cb-dot.is-on { background: #3ddc84; }
+
+.cb-icon {
+  display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--cb-muted); cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.cb-icon:hover { background: var(--cb-tint); color: var(--cb-primary); }
+.cb-icon--light { color: #dbe5f5; }
+.cb-icon--light:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.cb-head .cb-icon:focus-visible { outline-color: #fff; }
+
+/* ---------- Tablar ---------- */
+.cb-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--cb-line); background: #fff; }
+.cb-tabs button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border: 0;
+  background: transparent; color: var(--cb-muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: color 0.15s, background 0.15s;
+}
+.cb-tabs button::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: transparent; transition: background 0.15s; }
+@media (hover: hover) { .cb-tabs button:not(.is-active):hover { color: var(--cb-ink); background: var(--cb-soft); } }
+.cb-tabs button.is-active { color: var(--cb-primary); }
+.cb-tabs button.is-active::after { background: var(--cb-primary); }
+
+/* ---------- Xabarlar ---------- */
+.cb-list {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px;
+  padding: 16px; background: var(--cb-soft);
+}
+.cb-list::-webkit-scrollbar { width: 8px; }
+.cb-list::-webkit-scrollbar-thumb { background: #c9d2df; border: 2px solid var(--cb-soft); border-radius: 8px; }
+.cb-msg { display: flex; gap: 8px; animation: cb-rise 0.2s ease both; }
+.cb-msg--user { justify-content: flex-end; }
+.cb-ava { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; padding: 3px; border-radius: 8px; background: #fff; border: 1px solid var(--cb-line); }
+.cb-ava img { width: 100%; height: 100%; object-fit: contain; }
+.cb-col { display: grid; gap: 8px; min-width: 0; max-width: calc(100% - 40px); }
+.cb-bubble { padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.cb-msg--user .cb-bubble { max-width: 85%; border-bottom-right-radius: 4px; background: var(--cb-primary); color: #fff; white-space: pre-wrap; }
+.cb-msg--bot .cb-bubble { border-top-left-radius: 4px; background: #fff; border: 1px solid var(--cb-line); color: var(--cb-text); }
+.cb-msg--error .cb-bubble { background: #fdf3f2; border-color: #f2d3cf; }
+.cb-bubble p { margin: 0 0 8px; }
+.cb-bubble p:last-child, .cb-bubble ul:last-child, .cb-bubble ol:last-child { margin-bottom: 0; }
+.cb-bubble .cb-h { font-weight: 700; color: var(--cb-ink); }
+.cb-bubble ul, .cb-bubble ol { margin: 4px 0 8px; padding-left: 20px; }
+.cb-bubble ul { list-style: disc; }
+.cb-bubble ol { list-style: decimal; }
+.cb-bubble li { display: list-item; margin: 4px 0; padding-left: 2px; }
+.cb-bubble li::marker { color: var(--cb-primary); }
+.cb-bubble b { color: var(--cb-ink); font-weight: 700; }
+.cb-bubble code { padding: 1px 6px; border-radius: 4px; background: var(--cb-soft); font-size: 13px; }
+.cb-link { color: var(--cb-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.cb-link:hover { color: var(--cb-primary-hover); }
+.cb-caret { display: inline-block; width: 2px; height: 16px; margin-left: 2px; vertical-align: -3px; background: var(--cb-primary); animation: cb-blink 1s steps(2) infinite; }
+@keyframes cb-blink { 50% { opacity: 0; } }
+.cb-typing { display: inline-flex; align-items: center; gap: 12px; color: var(--cb-muted); font-size: 14px; }
+.cb-dots { display: inline-flex; gap: 4px; }
+.cb-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--cb-primary); animation: cb-bounce 1.2s infinite ease-in-out; }
+.cb-dots i:nth-child(2) { animation-delay: 0.15s; }
+.cb-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes cb-bounce { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+.cb-error { display: flex; gap: 8px; align-items: flex-start; color: var(--cb-err); font-size: 14px; font-weight: 600; }
+.cb-error svg { flex-shrink: 0; margin-top: 2px; }
+.cb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cb-actions button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--cb-line); border-radius: 8px;
+  background: #fff; color: var(--cb-muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+}
+.cb-actions button:hover { color: var(--cb-primary); border-color: #b9cbe6; }
+
+.cb-suggest { display: grid; gap: 8px; padding-left: 40px; }
+.cb-suggest button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 14px;
+  border: 1px solid var(--cb-line); border-radius: 10px; background: #fff; color: var(--cb-ink);
+  font-size: 14px; font-weight: 500; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.cb-suggest button svg { flex-shrink: 0; color: var(--cb-muted); transition: color 0.15s, transform 0.15s; }
+.cb-suggest button:hover { border-color: var(--cb-primary); color: var(--cb-primary); }
+.cb-suggest button:hover svg { color: var(--cb-primary); transform: translateX(2px); }
+.cb-more {
+  align-self: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--cb-muted); font-size: 13px; cursor: pointer;
+}
+.cb-more b { color: var(--cb-primary); font-weight: 600; }
+.cb-more:hover { background: var(--cb-tint); }
+
+/* ---------- Yozish maydoni ---------- */
+.cb-compose { display: flex; align-items: flex-end; gap: 8px; padding: 12px 12px 8px; border-top: 1px solid var(--cb-line); background: #fff; }
+.cb-compose textarea {
+  flex: 1; min-height: 44px; max-height: 140px; padding: 11px 14px; border: 1px solid var(--cb-field); border-radius: 12px; outline: 0; resize: none;
+  background: #fff; color: var(--cb-ink); font: 400 14px/1.45 var(--font); transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cb-compose textarea::placeholder { color: #7a8497; }
+.cb-compose textarea:focus { border-color: var(--cb-primary); box-shadow: var(--cb-ring); }
+.cb-sendbtn {
+  display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 12px;
+  background: var(--cb-primary); color: #fff; cursor: pointer; transition: background 0.15s, opacity 0.15s;
+}
+.cb-sendbtn:hover:not(:disabled) { background: var(--cb-primary-hover); }
+.cb-sendbtn:disabled { background: #c3cddb; cursor: not-allowed; }
+.cb-sendbtn--stop { background: var(--cb-ink); }
+.cb-note { margin: 0; padding: 0 16px 12px; background: #fff; color: var(--cb-muted); font-size: 12px; line-height: 1.4; text-align: center; }
+
+/* ---------- Adminga yozish ---------- */
+.cb-list--form { padding: 16px; background: #fff; }
+.cb-form { display: grid; gap: 12px; }
+.cb-form__intro { display: flex; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--cb-tint); color: #12386e; font-size: 14px; line-height: 1.5; }
+.cb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cb-field { display: grid; gap: 6px; }
+.cb-field > span { color: var(--cb-ink); font-size: 13px; font-weight: 600; }
+.cb-field input, .cb-field textarea {
+  width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--cb-field); border-radius: 10px; background: #fff; outline: 0;
+  color: var(--cb-ink); font: 400 14px/1.45 var(--font); resize: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cb-field textarea { min-height: 96px; }
+.cb-field input:not(:focus), .cb-field textarea:not(:focus) { background: var(--cb-soft); }
+.cb-field input::placeholder, .cb-field textarea::placeholder { color: #7a8497; }
+.cb-field input:focus, .cb-field textarea:focus { border-color: var(--cb-primary); box-shadow: var(--cb-ring); }
+.cb-field.is-err input, .cb-field.is-err textarea { border-color: var(--cb-err); }
+.cb-field small { color: var(--cb-err); font-size: 13px; font-weight: 500; }
+.cb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.cb-form__err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 10px; background: #fdf3f2; color: var(--cb-err); font-size: 14px; font-weight: 600; }
+.cb-form__note { margin: -4px 0 0; color: var(--cb-muted); font-size: 12px; line-height: 1.45; text-align: center; }
+.cb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px;
+  background: var(--cb-primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s, opacity 0.15s;
+}
+.cb-btn:hover:not(:disabled) { background: var(--cb-primary-hover); }
+.cb-btn:disabled { opacity: 0.7; cursor: progress; }
+.cb-btn--wide { width: 100%; }
+.cb-btn--ghost { background: #fff; color: var(--cb-primary); border: 1px solid var(--cb-field); }
+.cb-btn--ghost:hover:not(:disabled) { background: var(--cb-tint); }
+.cb-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.45); border-top-color: #fff; animation: cb-rot 0.8s linear infinite; }
+@keyframes cb-rot { to { transform: rotate(360deg); } }
+.cb-sent { display: grid; justify-items: center; gap: 8px; margin: auto 0; padding: 24px 8px; text-align: center; }
+.cb-sent__ic { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 8px; border-radius: 50%; background: #e3f4ea; color: var(--cb-ok); }
+.cb-sent h3 { margin: 0; color: var(--cb-ink); font-size: 18px; font-weight: 700; }
+.cb-sent p { margin: 0; max-width: 300px; color: var(--cb-muted); font-size: 14px; line-height: 1.5; }
+.cb-sent__btns { display: grid; gap: 8px; width: 100%; max-width: 280px; margin-top: 16px; }
+
+/* ---------- Kichik ekran ---------- */
+@media (max-height: 700px) and (min-width: 561px) {
+  .cb-panel { height: calc(100vh - 120px); min-height: 0; }
+}
+@media (max-width: 560px) {
+  .cb { right: 16px; bottom: 16px; }
+  .to-top { right: 18px; bottom: 88px; }
+  .cb.is-open { z-index: 1200; } /* maxsus imkoniyatlar tugmasi panel ustiga chiqmasin */
+  .cb-panel {
+    position: fixed; inset: 0; width: auto; height: 100%; height: 100dvh; min-height: 0; border: 0; border-radius: 0;
+    transform: translateY(24px);
+  }
+  .cb.is-open .cb-fab { visibility: hidden; }
+  .cb-head { padding-top: max(12px, env(safe-area-inset-top)); }
+  .cb-note { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .cb-compose textarea, .cb-field input, .cb-field textarea { font-size: 16px; } /* iOS kattalashtirmasin */
+  .cb-row { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb *, .cb *::before, .cb *::after { animation: none !important; transition: none !important; }
+}
+html[data-a11y-color='contrast'] .cb-msg--bot .cb-bubble,
+html[data-a11y-color='contrast'] .cb-field input,
+html[data-a11y-color='contrast'] .cb-field textarea { border: 2px solid #000; }

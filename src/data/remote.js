@@ -5,6 +5,7 @@ import { ALL_NEWS, NEWS, newsId } from './news';
 import { PRESS_LISTS } from './press';
 import { PAGES } from './pages';
 import { ALBUMS, AUDIOS, VIDEOS, buildAlbums } from './media';
+import { localizeData } from '../i18n';
 
 const TIMEOUT = 15000; // Sekin internetda ham kontent yetib kelsin: boshqa manba yo'q
 
@@ -40,7 +41,9 @@ function fill(target, source) {
   }
 }
 
-function apply(data) {
+function apply(raw) {
+  // Bazadagi matnlar tanlangan tilga (yozuvga) keltiriladi; havola va identifikatorlar o'zgarmaydi
+  const data = localizeData(raw);
   Object.entries(SETTINGS).forEach(([key, target]) => fill(target, data.settings?.[key]));
   fill(ALL_NEWS, data.news);
   fill(NEWS, ALL_NEWS.filter((n) => n.type === 'yangilik'));

@@ -39,7 +39,21 @@ const elonSearch = (title, fields, sections) => foldSearch([
 const ftsQuery = (terms) => terms.map((t) => `"${t}"*`).join(' ');
 const ELON_FROM = 'elonlar e JOIN elonlar_fts ON elonlar_fts.rowid = e.id';
 
-const elonCard = (r) => ({
+/* ---------- Ko'rishlar (views jadvali, kind = 'himoya') ---------- */
+// Toshkent vaqti bo'yicha sana (lib/views.js dagi tashkentDay bilan bir xil; skriptlar uchun u import qilinmaydi)
+const tashkentDayAgo = (days) => new Date(Date.now() + 5 * 3600000 - days * 86400000).toISOString().slice(0, 10);
+// Har bir e'lonning jami ko'rishi: views asosiy kaliti (kind, ref, day) bo'yicha indeksdan yig'iladi
+const ELON_VIEWS_JOIN = "LEFT JOIN (SELECT CAST(ref AS INTEGER) id, SUM(n) c FROM views WHERE kind = 'himoya' GROUP BY ref) ev ON ev.id = e.id";
+
+/** E'lonlarning jami ko'rishlari: { [id]: n }. Ko'rilmaganlari ro'yxatda bo'lmaydi */
+export function elonViews(ids, { since } = {}) {
+  if (!ids.length) return {};
+  const rows = getDb().prepare(`SELECT ref, SUM(n) c FROM views WHERE kind = 'himoya' AND ref IN (${ids.map(() => '?').join(',')})
+    ${since ? 'AND day >= ?' : ''} GROUP BY ref`).all(...ids.map(String), ...(since ? [since] : []));
+  return Object.fromEntries(rows.map((r) => [r.ref, r.c]));
+}
+
+const elonCard = (r, views = 0) => ({
   id: String(r.id),
   list: r.list,
   date: isoToDot(r.date),
@@ -47,6 +61,7 @@ const elonCard = (r) => ({
   person: r.person,
   degree: r.degree,
   href: `/himoya-elonlari/${r.id}`,
+  views,
   fields: parse(r.card_fields, null) ?? parse(r.fields, []),
 });
 
@@ -74,7 +89,8 @@ export function elonListPage(list, page, { q = '', degree = '' } = {}) {
   const ids = db.prepare(`SELECT e.id FROM ${from} WHERE ${clause}${degree ? ' AND e.degree = ?' : ''}
     ORDER BY e.date DESC, e.id DESC LIMIT ? OFFSET ?`).pluck().all(...args, ...(degree ? [degree] : []), ELON_PAGE_SIZE, (current - 1) * ELON_PAGE_SIZE);
   const row = db.prepare('SELECT * FROM elonlar WHERE id = ?');
-  return { list, page: current, lastPage, total, counts, items: ids.map((id) => elonCard(row.get(id))) };
+  const views = elonViews(ids);
+  return { list, page: current, lastPage, total, counts, items: ids.map((id) => elonCard(row.get(id), views[id] ?? 0)) };
 }
 
 export function elonDetail(id) {
@@ -88,6 +104,7 @@ export function elonDetail(id) {
     date: isoToDot(r.date),
     person: r.person,
     degree: r.degree,
+    views: elonViews([r.id])[r.id] ?? 0,
     generalTitle: r.general_title || 'Умумий маълумотлар',
     fields: fields.length ? fields : parse(r.card_fields, []),
     sections: parse(r.sections, []),
@@ -137,20 +154,81 @@ export function importElon(detail, attachments = []) {
 }
 
 /** Admin ro'yxati */
-export function elonAdminList({ list, q, status, limit, offset }) {
+/** Birinchi maydondan dissertatsiya mavzusi va ixtisoslik shifri: admin ro'yxatida e'lonni tez tanish uchun */
+function topicOf(fields) {
+  const f = fields.find((x) => /мавзус/i.test(x.label ?? '')) ?? fields[0];
+  const value = (f?.value ?? '').trim();
+  if (!value) return { topic: '', code: '' };
+  // Mavzu ichida ham qo'shtirnoq bo'lishi mumkin: shifrgacha olinadi, faqat tashqi qo'shtirnoqlar olib tashlanadi
+  const head = value.split(/[,;]?\s*\d{2}\.\d{2}\.\d{2}/)[0].trim().replace(/[,;.\s]+$/, '');
+  return {
+    topic: head.replace(/^[“"«„]\s*/, '').replace(/\s*[”"»“]$/, '').trim().slice(0, 400),
+    code: value.match(/\b\d{2}\.\d{2}\.\d{2}\b/)?.[0] ?? '',
+  };
+}
+
+export function elonAdminList({ list, q, status, degree, sort, limit, offset }) {
   const terms = searchTerms(q);
   if (q?.trim() && !terms.length) return { total: 0, items: [] };
   const where = ['e.list = ?'];
   const args = [list];
   if (status) { where.push('e.status = ?'); args.push(status); }
+  if (degree === 'other') where.push("COALESCE(e.degree, '') = ''");
+  else if (degree) { where.push('e.degree = ?'); args.push(degree); }
   if (terms.length) { where.push('elonlar_fts MATCH ?'); args.push(ftsQuery(terms)); }
   const clause = where.join(' AND ');
   const from = terms.length ? ELON_FROM : 'elonlar e';
   const db = getDb();
+  // Avval faqat raqamlar saralanadi (indeksdan), keyin shu sahifaning qatorlari o'qiladi:
+  // katta matnli ustunlar bilan saralash 30 ming qatorda soniyalab vaqt oladi
+  const ids = sort === 'views'
+    ? db.prepare(`SELECT e.id FROM ${from} ${ELON_VIEWS_JOIN} WHERE ${clause} ORDER BY COALESCE(ev.c, 0) DESC, e.date DESC, e.id DESC LIMIT ? OFFSET ?`).pluck().all(...args, limit, offset)
+    : db.prepare(`SELECT e.id FROM ${from} WHERE ${clause} ORDER BY e.date DESC, e.id DESC LIMIT ? OFFSET ?`).pluck().all(...args, limit, offset);
+  const byId = new Map(ids.length ? db.prepare(`SELECT id, list, status, date, title, person, degree, edited_at, fields, card_fields FROM elonlar
+    WHERE id IN (${ids.map(() => '?').join(',')})`).all(...ids).map((r) => [r.id, r]) : []);
+  const rows = ids.map((id) => byId.get(id)).filter(Boolean);
+  const views = elonViews(ids);
+  const recent = elonViews(ids, { since: tashkentDayAgo(6) });
   return {
     total: db.prepare(`SELECT COUNT(*) c FROM ${from} WHERE ${clause}`).get(...args).c,
-    items: db.prepare(`SELECT e.id, e.list, e.status, e.date, e.title, e.person, e.degree, e.edited_at FROM ${from} WHERE ${clause}
-      ORDER BY e.date DESC, e.id DESC LIMIT ? OFFSET ?`).all(...args, limit, offset),
+    items: rows.map(({ fields, card_fields: card, ...r }) => {
+      const list2 = parse(fields, []);
+      return { ...r, views: views[r.id] ?? 0, viewsWeek: recent[r.id] ?? 0, ...topicOf(list2.length ? list2 : parse(card, [])) };
+    }),
+  };
+}
+
+/** Admin ko'rsatkichlari: ro'yxat bo'yicha, filtrlarsiz */
+export function elonAdminStats(list) {
+  const db = getDb();
+  const degree = { PhD: 0, DSc: 0, other: 0 };
+  const status = { published: 0, draft: 0 };
+  let total = 0;
+  for (const r of db.prepare('SELECT degree d, status s, COUNT(*) c FROM elonlar WHERE list = ? GROUP BY degree, status').all(list)) {
+    total += r.c;
+    degree[r.d === 'PhD' || r.d === 'DSc' ? r.d : 'other'] += r.c;
+    status[r.s === 'draft' ? 'draft' : 'published'] += r.c;
+  }
+  const latest = db.prepare('SELECT MAX(date) d FROM elonlar WHERE list = ?').get(list).d;
+  // Oxirgi 12 oy: eng so'nggi e'lon oyidan orqaga
+  const end = latest ? new Date(`${latest.slice(0, 7)}-01T00:00:00Z`) : new Date();
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - 11 + i, 1));
+    return d.toISOString().slice(0, 7);
+  });
+  const byMonth = Object.fromEntries(db.prepare(`SELECT substr(date, 1, 7) m, COUNT(*) c FROM elonlar WHERE list = ? AND date >= ? GROUP BY m`)
+    .all(list, `${months[0]}-01`).map((r) => [r.m, r.c]));
+  const seen = db.prepare(`SELECT COALESCE(SUM(v.n), 0) total, COALESCE(SUM(CASE WHEN v.day >= ? THEN v.n END), 0) recent
+    FROM views v JOIN elonlar e ON e.id = CAST(v.ref AS INTEGER) WHERE v.kind = 'himoya' AND e.list = ?`).get(tashkentDayAgo(29), list);
+  return {
+    total,
+    degree,
+    status,
+    views: { total: seen.total, recent: seen.recent },
+    edited: db.prepare('SELECT COUNT(*) c FROM elonlar WHERE list = ? AND edited_at IS NOT NULL').get(list).c,
+    latest,
+    recent: latest ? db.prepare("SELECT COUNT(*) c FROM elonlar WHERE list = ? AND date >= date(?, '-29 days')").get(list, latest).c : 0,
+    months: months.map((m) => ({ m, c: byMonth[m] ?? 0 })),
   };
 }
 
@@ -167,6 +245,8 @@ export function elonAdminGet(id) {
     generalTitle: r.general_title,
     fields: fields.length ? fields : parse(r.card_fields, []),
     sections: parse(r.sections, []),
+    views: elonViews([r.id])[r.id] ?? 0,
+    viewsWeek: elonViews([r.id], { since: tashkentDayAgo(6) })[r.id] ?? 0,
   };
 }
 
@@ -216,20 +296,20 @@ const NOT_ARCHIVE_LISTS = new Set([5, 6, ...ELON_LISTS]);
 const OTHER_LIST = 0; // Eski saytda bo'limga kirmagan materiallar
 const MATERIAL_LIST_NAMES = {
   ...Object.fromEntries(PRESS_LISTS.map((l) => [l.value, l.label])),
-  7: 'Ro‘yxatdan o‘tkazilgan mavzular',
+  7: 'Röyxatdan ötkazilgan mavzular',
   10: 'Normativ-huquqiy hujjatlar',
   11: 'Правила ВАК',
   12: 'Me’yoriy-texnik hujjatlar',
-  13: 'Kuchini yo‘qotgan me’yoriy hujjatlar',
+  13: 'Kuçini yöqotgan me’yoriy hujjatlar',
   15: 'Hujjat loyihalari',
   22: 'Ma’lumotlar',
-  24: 'Ixtisosliklar ro‘yxati',
-  25: 'Ilmiy kengashlar',
-  28: 'Korrupsiyaga qarshi kurashish bo‘yicha normativ-huquqiy hujjatlar',
+  24: 'Ixtisosliklar röyxati',
+  25: 'Ilmiy kengaşlar',
+  28: 'Korrupsiyaga qarşi kuraşiş böyiça normativ-huquqiy hujjatlar',
   29: 'Jurnallar',
-  [OTHER_LIST]: 'Boshqa hujjatlar',
+  [OTHER_LIST]: 'Boşqa hujjatlar',
 };
-const materialListName = (list) => MATERIAL_LIST_NAMES[list] ?? `Bo‘lim ${list}`;
+const materialListName = (list) => MATERIAL_LIST_NAMES[list] ?? `Bölim ${list}`;
 
 export function materialCatalog() {
   return getDb().prepare("SELECT COALESCE(list, 0) list, COUNT(*) count FROM materials WHERE status = 'published' GROUP BY COALESCE(list, 0)").all()
@@ -275,13 +355,36 @@ export function importMaterial(item) {
   return row ? 'updated' : 'created';
 }
 
-export function materialAdminList({ q, limit, offset }) {
+const ADMIN_LIST_NAMES = { 5: 'E’lonlar (eski sayt)', 6: 'Yangiliklar (eski sayt)' };
+
+/** Admin ro'yxati: bo'lim, holat va yil bo'yicha filtr. facets — filtrsiz umumiy hisob (jadval kichik) */
+export function materialAdminList({ q, list = '', status = '', year = '', limit, offset }) {
   const db = getDb();
-  const where = q ? "WHERE title LIKE ? ESCAPE '\\'" : '';
-  const args = q ? [`%${String(q).replace(/[\\%_]/g, '\\$&')}%`] : [];
+  const cond = [];
+  const args = [];
+  if (q) { cond.push("title LIKE ? ESCAPE '\\'"); args.push(`%${String(q).replace(/[\\%_]/g, '\\$&')}%`); }
+  if (list !== '' && /^\d+$/.test(list)) {
+    if (Number(list) === OTHER_LIST) cond.push('list IS NULL');
+    else { cond.push('list = ?'); args.push(Number(list)); }
+  }
+  if (status === 'draft' || status === 'published') { cond.push('status = ?'); args.push(status); }
+  if (status === 'edited') cond.push('edited_at IS NOT NULL');
+  if (/^\d{4}$/.test(year)) { cond.push('substr(date, 1, 4) = ?'); args.push(year); }
+  const where = cond.length ? `WHERE ${cond.join(' AND ')}` : '';
+  const sum = db.prepare("SELECT COUNT(*) total, SUM(status = 'published') published, SUM(status = 'draft') draft, SUM(edited_at IS NOT NULL) edited FROM materials").get();
   return {
     total: db.prepare(`SELECT COUNT(*) c FROM materials ${where}`).get(...args).c,
-    items: db.prepare(`SELECT id, list, status, date, title, edited_at FROM materials ${where} ORDER BY date DESC, id DESC LIMIT ? OFFSET ?`).all(...args, limit, offset),
+    items: db.prepare(`SELECT id, list, status, date, title, edited_at FROM materials ${where} ORDER BY date DESC, id DESC LIMIT ? OFFSET ?`).all(...args, limit, offset)
+      .map((r) => ({ ...r, list_name: ADMIN_LIST_NAMES[r.list] ?? materialListName(r.list ?? OTHER_LIST) })),
+    facets: {
+      total: sum.total,
+      published: sum.published ?? 0,
+      draft: sum.draft ?? 0,
+      edited: sum.edited ?? 0,
+      lists: db.prepare('SELECT COALESCE(list, 0) list, COUNT(*) count FROM materials GROUP BY COALESCE(list, 0) ORDER BY count DESC').all()
+        .map((r) => ({ ...r, title: ADMIN_LIST_NAMES[r.list] ?? materialListName(r.list) })),
+      years: db.prepare("SELECT substr(date, 1, 4) year, COUNT(*) count FROM materials WHERE date != '' GROUP BY 1 ORDER BY 1 DESC").all(),
+    },
   };
 }
 
@@ -320,15 +423,21 @@ export const registerColumns = (kind, n) => {
   return r ? parse(r.columns, []) : null;
 };
 
-export function registerPage(kind, n, { q = '', page = 1, withIds = false, size = REGISTER_PAGE_SIZE } = {}) {
+export function registerPage(kind, n, { q = '', page = 1, withIds = false, size = REGISTER_PAGE_SIZE, cols = {} } = {}) {
   const columns = registerColumns(kind, n);
   if (!columns) return null;
   const db = getDb();
   const needle = q.trim().slice(0, 100);
   const terms = searchTerms(needle);
   // Jadvallar kichik: LIKE yetarli. Terms faqat harf va raqam, faqat bitta belgi yozilsa hech narsa topilmaydi
-  const filter = needle ? terms.map(() => ' AND search LIKE ?').join('') || ' AND 0' : '';
+  let filter = needle ? terms.map(() => ' AND search LIKE ?').join('') || ' AND 0' : '';
   const args = [kind, n, ...terms.map((t) => `%${t}%`)];
+  // Ustun bo'yicha aniq qiymat (admin filtrlari): { 2: 'DSc', 3: 'Tibbiyot fanlari' }
+  for (const [i, v] of Object.entries(cols)) {
+    if (!/^\d$/.test(i) || Number(i) >= columns.length || typeof v !== 'string') continue;
+    filter += ` AND json_extract(cells, '$[${Number(i)}]') = ?`;
+    args.push(v);
+  }
   const total = db.prepare(`SELECT COUNT(*) c FROM register_rows WHERE kind = ? AND n = ?${filter}`).get(...args).c;
   const lastPage = Math.max(1, Math.ceil(total / size));
   const current = Math.min(lastPage, Math.max(1, Math.floor(page) || 1));
@@ -341,6 +450,29 @@ export function registerPage(kind, n, { q = '', page = 1, withIds = false, size 
     all: needle ? db.prepare('SELECT COUNT(*) c FROM register_rows WHERE kind = ? AND n = ?').get(kind, n).c : total,
     page: current,
     lastPage,
+  };
+}
+
+/** Admin uchun reestr tahlili: ustun qiymatlari bo'yicha sonlar va eng so'nggi sana (dd.mm.yyyy) */
+export function registerStats(kind, n) {
+  const columns = registerColumns(kind, n);
+  if (!columns) return null;
+  const db = getDb();
+  const group = (i, limit) => db.prepare(`SELECT json_extract(cells, '$[${i}]') v, COUNT(*) c FROM register_rows WHERE kind = ? AND n = ?
+    GROUP BY v ORDER BY c DESC, v LIMIT ?`).all(kind, n, limit).filter((r) => r.v !== null && String(r.v).trim() !== '');
+  const dateCol = columns.length - 1;
+  let latest = null;
+  for (const r of group(dateCol, 100000)) {
+    const m = String(r.v).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    const iso = m && `${m[3]}-${m[2]}-${m[1]}`;
+    if (iso && (!latest || iso > latest.iso)) latest = { iso, date: r.v, count: r.c };
+  }
+  return {
+    total: db.prepare('SELECT COUNT(*) c FROM register_rows WHERE kind = ? AND n = ?').get(kind, n).c,
+    edited: db.prepare('SELECT COUNT(*) c FROM register_rows WHERE kind = ? AND n = ? AND edited_at IS NOT NULL').get(kind, n).c,
+    types: columns.length > 2 ? group(2, 12) : [],
+    fields: columns.length > 3 ? group(3, 40) : [],
+    latest,
   };
 }
 

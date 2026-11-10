@@ -56,12 +56,12 @@ export default function NewsEditPage({ params }) {
       if (isNew) {
         const { id: newId } = await api('/news', { method: 'POST', body });
         setDirty(false);
-        toast('Yozuv qo‘shildi');
+        toast('Yozuv qöşildi');
         router.replace(`/admin/yangiliklar/${newId}`);
       } else {
         await api(`/news/${id}`, { method: 'PUT', body });
         setDirty(false);
-        toast('O‘zgarishlar saqlandi');
+        toast('Özgarişlar saqlandi');
       }
     } catch (err) {
       setErrors(err.fields ?? {});
@@ -72,17 +72,17 @@ export default function NewsEditPage({ params }) {
   };
 
   const remove = async () => {
-    const ok = await confirm({ title: 'Yozuvni o‘chirish', text: 'Yozuv butunlay o‘chiriladi va saytdan yo‘qoladi.', action: 'O‘chirish', danger: true });
+    const ok = await confirm({ title: 'Yozuvni öçiriş', text: 'Yozuv butunlay öçiriladi va saytdan yöqoladi.', action: 'Öçiriş', danger: true });
     if (!ok) return;
     try {
       await api(`/news/${id}`, { method: 'DELETE' });
       setDirty(false);
-      toast('Yozuv o‘chirildi');
+      toast('Yozuv öçirildi');
       router.replace(listHref);
     } catch (err) { toast(err.message, 'err'); }
   };
 
-  const back = { href: listHref, label: 'Yangiliklar ro‘yxati' };
+  const back = { href: listHref, label: 'Yangiliklar röyxati' };
   if (!form) {
     return (
       <>
@@ -94,20 +94,20 @@ export default function NewsEditPage({ params }) {
 
   return (
     <form onSubmit={save} noValidate>
-      <PageHead title={isNew ? 'Yangi yozuv' : 'Yozuvni tahrirlash'} back={back} />
+      <PageHead title={isNew ? 'Yangi yozuv' : 'Yozuvni tahrirlaş'} back={back} />
       <div className="a-editor">
         <div className="a-stack">
           <section className="a-card a-section a-stack">
             <Field label="Sarlavha" required error={errors.title}>
               <textarea rows={2} value={form.title} onChange={set('title')} />
             </Field>
-            <Field label="Qisqa mazmun" required error={errors.excerpt} hint="Ro‘yxat kartalarida ko‘rinadi">
+            <Field label="Qisqa mazmun" required error={errors.excerpt} hint="Röyxat kartalarida körinadi">
               <textarea rows={3} value={form.excerpt} onChange={set('excerpt')} />
             </Field>
             <Field
-              label="To‘liq matn"
+              label="Töliq matn"
               error={errors.body}
-              hint="Xatboshilarni bo‘sh qator bilan ajrating. **qalin** va [matn](https://havola) belgilashlari ishlaydi."
+              hint="Xatboşilarni böş qator bilan ajrating. **qalin** va [matn](https://havola) belgilaşlari işlaydi."
             >
               <textarea rows={14} value={form.bodyText} onChange={set('bodyText')} />
             </Field>
@@ -123,7 +123,7 @@ export default function NewsEditPage({ params }) {
             <Field label="Holat">
               <select value={form.status} onChange={set('status')}>
                 <option value="published">E’lon qilingan</option>
-                <option value="draft">Qoralama (saytda ko‘rinmaydi)</option>
+                <option value="draft">Qoralama (saytda körinmaydi)</option>
               </select>
             </Field>
             <Field label="Turi">
@@ -139,19 +139,19 @@ export default function NewsEditPage({ params }) {
               <SaveButton saving={saving} />
               {!isNew && meta?.status === 'published' && (
                 <a href={`${siteUrl}/yangiliklar/${meta.public_id}`} target="_blank" rel="noopener noreferrer" className="a-btn a-btn--ghost">
-                  <Icon name="external" />Saytda ko‘rish
+                  <Icon name="external" />Saytda köriş
                 </a>
               )}
-              {!isNew && <button type="button" className="a-btn a-btn--dangerghost" onClick={remove}><Icon name="trash" />O‘chirish</button>}
+              {!isNew && <button type="button" className="a-btn a-btn--dangerghost" onClick={remove}><Icon name="trash" />Öçiriş</button>}
             </div>
-            {meta && <p className="a-meta">Oxirgi o‘zgarish: {fmtDateTime(meta.updated_at)}</p>}
+            {meta && <p className="a-meta">Oxirgi özgariş: {fmtDateTime(meta.updated_at)}</p>}
           </section>
           <section className="a-card a-section a-stack">
             <div className="a-field">
               <span className="a-cover__label">Asosiy rasm (cover)</span>
               <CoverField value={form.image} onChange={set('image')} />
             </div>
-            <Field label="Manba havolasi" hint="To‘liq matn bo‘lmasa, sayt shu havolani ko‘rsatadi">
+            <Field label="Manba havolasi" hint="Töliq matn bölmasa, sayt şu havolani körsatadi">
               <input value={form.source_url} onChange={set('source_url')} placeholder="https://oak.uz/pages/…" />
             </Field>
           </section>

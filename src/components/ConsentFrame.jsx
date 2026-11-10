@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../i18n';
 
 /**
  * Tashqi sayt oynasi: ochilishi bilan tashrifchi IP manzili begona serverga ketmasin, bosgandagina yuklanadi.
@@ -10,8 +11,8 @@ export default function ConsentFrame({ src, label, host, ...frame }) {
   if (allowed) return <iframe src={src} title={label} {...frame} />;
   return (
     <div className="ext-frame">
-      <p>{label}. Bu oyna tashqi manbadan ({host ?? new URL(src).hostname}) yuklanadi.</p>
-      <button type="button" onClick={() => setAllowed(true)}>Ko‘rsatish</button>
+      <p>{t('frame.notice', { label, host: host ?? new URL(src).hostname })}</p>
+      <button type="button" onClick={() => setAllowed(true)}>{t('frame.show')}</button>
     </div>
   );
 }

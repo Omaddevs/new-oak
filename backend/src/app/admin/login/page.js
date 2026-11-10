@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { demoAllowed, getCurrentUser } from '@/lib/auth';
 import LoginForm from './LoginForm';
 
-export const metadata = { title: 'Tizimga kirish' };
+export const metadata = { title: 'Tizimga kiriş' };
 
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect('/admin');

@@ -1,0 +1,62 @@
+/* "Sayt test rejimida ishlamoqda" nishoni (Header.jsx): rangi silliq almashinib turadi */
+.topbar__mid { flex: 1; display: flex; justify-content: center; min-width: 0; }
+
+.test-badge {
+  --tb: #f5b84a;
+  position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  padding: 7px 16px 7px 12px; border-radius: 10px; white-space: nowrap; overflow: hidden;
+  font-size: 15px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--tb); border: 1.5px solid color-mix(in srgb, var(--tb) 55%, transparent);
+  background: color-mix(in srgb, var(--tb) 10%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tb) 22%, transparent);
+  animation: test-badge-hue 9s ease-in-out infinite;
+}
+.test-badge svg { flex: none; width: 19px; height: 19px; animation: test-badge-blink 2.4s ease-in-out infinite; }
+/* Ustidan sekin o'tadigan yorug'lik */
+.test-badge::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: translateX(-120%); animation: test-badge-sheen 4.5s ease-in-out infinite;
+}
+
+/* Rang o'zgaruvchisi silliq o'tishi uchun ro'yxatdan o'tkaziladi (aks holda sakrab o'zgaradi) */
+@property --tb { syntax: '<color>'; inherits: true; initial-value: #f5b84a; }
+@keyframes test-badge-hue {
+  0%, 100% { --tb: #f5b84a; }  /* sariq */
+  25% { --tb: #ff8a6b; }       /* marjon */
+  50% { --tb: #6cc7ff; }       /* havorang */
+  75% { --tb: #4fdca0; }       /* yalpiz */
+}
+@keyframes test-badge-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes test-badge-sheen { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+
+/* Oq fonli header (ichki sahifalar): to'qroq ranglar */
+.header--solid .test-badge { animation-name: test-badge-hue-dark; box-shadow: none; }
+.header--solid .test-badge::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent); }
+@keyframes test-badge-hue-dark {
+  0%, 100% { --tb: #b7790f; }
+  25% { --tb: #d2552f; }
+  50% { --tb: #1e6fd9; }
+  75% { --tb: #14905c; }
+}
+
+.test-badge__short, .test-badge__tiny { display: none; }
+@media (max-width: 1500px) { .test-badge { font-size: 14px; padding: 6px 12px 6px 10px; } }
+/* Header'ning keng qismi torayganda: qisqa matn. 1080px dan torda o'ng qism yashiriladi — joy yana yetadi */
+@media (max-width: 1180px) and (min-width: 1081px) {
+  .test-badge__full { display: none; }
+  .test-badge__short { display: inline; }
+}
+/* Telefon: ikonka va bitta so'z */
+@media (max-width: 520px) {
+  .topbar__mid { justify-content: flex-end; }
+  .test-badge { gap: 5px; padding: 5px 9px 5px 7px; font-size: 12.5px; border-radius: 8px; }
+  .test-badge svg { width: 15px; height: 15px; }
+  .test-badge__full { display: none; }
+  .test-badge__tiny { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-badge, .test-badge svg, .test-badge::after { animation: none; }
+}
+html.a11y-no-motion .test-badge, html.a11y-no-motion .test-badge svg, html.a11y-no-motion .test-badge::after { animation: none !important; }

@@ -38,13 +38,13 @@ const COMMON = ['password', 'parol', 'qwerty', '123456', '111111', 'admin123'];
 /** Parol talablari. Muammo bo'lsa — foydalanuvchiga xabar, aks holda null */
 export function passwordProblem(password, phone = '') {
   const p = String(password ?? '');
-  if (p.length < MIN_LENGTH) return `Parol kamida ${MIN_LENGTH} belgidan iborat bo‘lsin`;
-  if (p.length > MAX_LENGTH) return `Parol ${MAX_LENGTH} belgidan oshmasin`;
-  if (!/\p{L}/u.test(p) || !/\d/.test(p)) return 'Parolda harf ham, raqam ham bo‘lsin';
+  if (p.length < MIN_LENGTH) return `Parol kamida ${MIN_LENGTH} belgidan iborat bölsin`;
+  if (p.length > MAX_LENGTH) return `Parol ${MAX_LENGTH} belgidan oşmasin`;
+  if (!/\p{L}/u.test(p) || !/\d/.test(p)) return 'Parolda harf ham, raqam ham bölsin';
   const low = p.toLowerCase();
-  if (COMMON.some((c) => low.includes(c))) return 'Bu parolni taxmin qilish oson, boshqasini tanlang';
+  if (COMMON.some((c) => low.includes(c))) return 'Bu parolni taxmin qiliş oson, boşqasini tanlang';
   const digits = normalizePhone(phone);
-  if (digits.length >= 7 && p.replace(/\D/g, '').includes(digits.slice(-7))) return 'Parolda telefon raqam bo‘lmasin';
+  if (digits.length >= 7 && p.replace(/\D/g, '').includes(digits.slice(-7))) return 'Parolda telefon raqam bölmasin';
   return null;
 }
 

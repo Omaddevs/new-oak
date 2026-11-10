@@ -1,6 +1,7 @@
 import { limited, readLimit } from '@/lib/http';
 import { MAX_TEXT, VOICES, cyrToLatin, getAudio, hasAudio, ttsEnabled } from '@/lib/tts';
 import { TtsBusyError } from '@/lib/tts-gate';
+import { toOldLatin } from '@/lib/alifbo';
 
 const HOUR = 60 * 60 * 1000;
 const MAX_FRESH_PER_HOUR = 5000; // Butun sayt bo'yicha: server bepul tashqi xizmatga proksi bo'lib qolmasin
@@ -17,7 +18,8 @@ export async function GET(req) {
   const lang = Object.hasOwn(VOICES, sp.get('lang') ?? '') ? sp.get('lang') : 'uz';
   const gender = sp.get('voice') === 'male' ? 'male' : 'female';
   let text = (sp.get('text') || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
-  if (lang === 'uz') text = cyrToLatin(text);
+  // Ovoz eski lotin yozuvini (oʻ, gʻ, sh, ch) tushunadi: yangi harflar unga qaytariladi
+  if (lang === 'uz') text = toOldLatin(cyrToLatin(text));
   if (!text) return new Response('text required', { status: 400 });
   if (!hasAudio(text, lang, gender) && limited('tts-global', MAX_FRESH_PER_HOUR, HOUR)) return unavailable();
   try {

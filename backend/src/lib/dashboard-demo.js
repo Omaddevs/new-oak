@@ -40,13 +40,13 @@ const QUERIES = [
   { query: 'oak uz', clicks: 5000, impressions: 5750, ctr: 0.87, position: 1.1 },
   { query: 'oliy attestatsiya komissiyasi', clicks: 3200, impressions: 5000, ctr: 0.64, position: 1.4 },
   { query: 'phd himoya e’lonlari', clicks: 1700, impressions: 8095, ctr: 0.21, position: 3.6 },
-  { query: 'ilmiy daraja berish', clicks: 1000, impressions: 6250, ctr: 0.16, position: 4.8 },
+  { query: 'ilmiy daraja beriş', clicks: 1000, impressions: 6250, ctr: 0.16, position: 4.8 },
 ];
 const TAIL_QUERIES = [
-  'dsc himoya e’lonlari', 'ilmiy kengashlar ro‘yxati', 'dissertatsiya talablari', 'oak nomzodlik minimumi', 'oak yangiliklar',
-  'dissertatsiya avtoreferati', 'ilmiy unvon berish tartibi', 'phd dissertatsiya himoyasi', 'ilmiy jurnallar ro‘yxati oak', 'doktorlik diplomi tekshirish',
+  'dsc himoya e’lonlari', 'ilmiy kengaşlar röyxati', 'dissertatsiya talablari', 'oak nomzodlik minimumi', 'oak yangiliklar',
+  'dissertatsiya avtoreferati', 'ilmiy unvon beriş tartibi', 'phd dissertatsiya himoyasi', 'ilmiy jurnallar röyxati oak', 'doktorlik diplomi tekşiriş',
   'oak diplom', 'oak murojaat', 'professor unvoni talablari', 'dotsent unvoni hujjatlar', 'ilmiy daraja nostrifikatsiya',
-  'oak bosh sahifa', 'oak nizomi', 'oak rahbariyati', 'himoya e’lonlari 2026', 'oak bo‘sh ish o‘rinlari',
+  'oak boş sahifa', 'oak nizomi', 'oak rahbariyati', 'himoya e’lonlari 2026', 'oak böş iş örinlari',
   'ilmiy maqola talablari', 'ixtisoslik pasporti', 'ilmiy daraja reyestri', 'oak telefon raqami',
 ];
 const PAGES = [
@@ -250,6 +250,35 @@ export function demoAppealsDetail({ from, to, prevFrom, prevTo, months }) {
   };
 }
 
+/** Auditoriya (7 kun): sahifalar, davlatlar, manbalar. Har ro'yxat jami kartadagi haftalik ko'rishlarga teng */
+const AUD_PAGES = [
+  ['/', 'Boş sahifa', 0.27], ['/himoya-elonlari', null, 0.16], ['/yangiliklar', 'Yangiliklar', 0.12],
+  ['/hujjatlar-arxivi', null, 0.08], ['/ochiq-malumotlar', null, 0.05], ['/mediateka/video', null, 0.04],
+  ['/boglanish', null, 0.03], ['/korrupsiyaga-qarshi-murojaat', null, 0.02],
+];
+const AUD_COUNTRIES = [
+  ['UZ', 'Özbekiston', 0.842], ['RU', 'Rossiya', 0.046], ['KZ', 'Qozoğiston', 0.024], ['US', 'AQŞ', 0.018],
+  ['TJ', 'Tojikiston', 0.012], ['KG', 'Qirğiziston', 0.011], ['TR', 'Turkiya', 0.009], ['DE', 'Germaniya', 0.007],
+  ['KR', 'Janubiy Koreya', 0.006], ['GB', 'Buyuk Britaniya', 0.004],
+];
+const AUD_SOURCES = [
+  ['direct', 'Töğridan-töğri kirganlar', 0.46], ['search', 'Qidiruv tizimlari', 0.36],
+  ['social', 'Ijtimoiy tarmoqlar', 0.13], ['referral', 'Boşqa saytlar', 0.05],
+];
+const AUD_REFERRERS = [['google.com', 0.31], ['t.me', 0.09], ['yandex.ru', 0.05], ['facebook.com', 0.025], ['edu.uz', 0.018], ['instagram.com', 0.012]];
+
+export function demoAudience(total) {
+  const pages = fit(AUD_PAGES.map((p) => p[2]), Math.round(total * 0.77));
+  const countries = fit(AUD_COUNTRIES.map((c) => c[2]), Math.round(total * 0.979));
+  const sources = fit(AUD_SOURCES.map((s) => s[2]), total);
+  return {
+    pages: AUD_PAGES.map(([path, label], i) => ({ key: path, label: label ?? path, value: pages[i] })),
+    countries: AUD_COUNTRIES.map(([code, label], i) => ({ key: code, code, label, value: countries[i] })),
+    sources: AUD_SOURCES.map(([key, label], i) => ({ key, label, value: sources[i] })),
+    referrers: AUD_REFERRERS.map(([host, s]) => ({ key: host, label: host, value: Math.round(total * s) })),
+  };
+}
+
 /** Oylar bo'yicha rad etilgan murojaatlar ulushi: 0 — joriy oy */
 const REJECT_SHARE = [0.09, 0.07, 0.1, 0.08, 0.06, 0.09, 0.14, 0.12, 0.15, 0.11, 0.13, 0.16];
 
@@ -308,5 +337,6 @@ export function demoStats({ today, monthKeys, monthLabel, monthTitle, latestNews
       queries: QUERIES,
     },
     searchError: null,
+    audience: demoAudience(sum(WEEK)),
   };
 }

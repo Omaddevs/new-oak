@@ -4,21 +4,22 @@ import ConsentFrame from '../components/ConsentFrame';
 import ContactForm from '../components/ContactForm';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { ORG } from '../data/content';
+import { t } from '../i18n';
 
-const TITLE = 'Bog‘lanish';
+const TITLE = t('contact.title');
 
 // Manba: https://oak.uz/contact
 const DIRECT = [
-  { icon: 'phone', title: 'Telefon', text: ORG.phone, href: ORG.phoneHref },
-  { icon: 'shield', title: 'Ishonch telefoni', text: ORG.trustPhone, href: ORG.trustPhoneHref },
-  { icon: 'file', title: 'Fax', text: ORG.fax },
-  { icon: 'mail', title: 'E-mail', text: ORG.email, href: `mailto:${ORG.email}` },
+  { icon: 'phone', title: t('contact.phone'), text: ORG.phone, href: ORG.phoneHref },
+  { icon: 'shield', title: t('contact.trust'), text: ORG.trustPhone, href: ORG.trustPhoneHref },
+  { icon: 'file', title: t('contact.fax'), text: ORG.fax },
+  { icon: 'mail', title: t('contact.email'), text: ORG.email, href: `mailto:${ORG.email}` },
 ];
 
 const VISIT = [
-  { icon: 'map', title: 'Manzil', text: ORG.address },
-  { icon: 'clock', title: 'Ish kunlari', text: ORG.workHours },
-  { icon: 'users', title: 'Transport', text: ORG.transport },
+  { icon: 'map', title: t('contact.address'), text: ORG.address },
+  { icon: 'clock', title: t('contact.workDays'), text: ORG.workHours },
+  { icon: 'users', title: t('contact.transport'), text: ORG.transport },
 ];
 
 function ContactCard({ item }) {
@@ -35,7 +36,7 @@ function ContactCard({ item }) {
 
 /** /boglanish — aloqa ma'lumotlari, murojaat formasi va xarita */
 export default function ContactPage() {
-  useDocumentTitle(TITLE, `${ORG.fullName} bilan bog‘lanish: telefon, e-mail, manzil, ish kunlari, transport va murojaat formasi.`);
+  useDocumentTitle(TITLE, t('contact.desc', { org: ORG.fullName }));
 
   return (
     <>
@@ -46,7 +47,7 @@ export default function ContactPage() {
           <div>
             <h2 className="ipage__h2">
               <span className="ipage__h2-ic"><Icon name="phone" /></span>
-              Aloqa ma’lumotlari
+              {t('contact.info')}
             </h2>
             <ul className="ccards ccards--4">
               {DIRECT.map((it) => <ContactCard key={it.title} item={it} />)}
@@ -59,14 +60,14 @@ export default function ContactPage() {
           <div>
             <h2 className="ipage__h2">
               <span className="ipage__h2-ic"><Icon name="forum" /></span>
-              Biz bilan bog‘laning
+              {t('feedback.title')}
             </h2>
             <div className="cpage__grid">
               <ContactForm />
               <div className="cmap">
                 <ConsentFrame
                   src={ORG.mapEmbed}
-                  label={`Xarita: ${ORG.address}`}
+                  label={t('frame.map', { v: ORG.address })}
                   host="Google Maps"
                   loading="lazy"
                   referrerPolicy="no-referrer"
