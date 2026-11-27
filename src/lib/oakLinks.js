@@ -10,7 +10,7 @@ const OAK_LIST = new RegExp(`${OAK}\\/+page\\/(\\d{1,4})\\/?$`, 'i');
 const OAK_FILE = new RegExp(`${OAK}\\/+((?:userfiles|images)\\/.+)$`, 'i');
 const OAK_HOME = new RegExp(`${OAK}\\/*$`, 'i');
 const OAK_OTHER = new RegExp(`${OAK}\\/+(contact|map|corruption|media\\/video|media\\/audio|media\\/img)\\/?$`, 'i');
-const OTHER_ROUTES = { contact: '/boglanish', map: '/sayt-xaritasi', corruption: '/korrupsiyaga-qarshi-murojaat', 'media/video': '/mediateka/video', 'media/audio': '/mediateka/audio', 'media/img': '/mediateka/foto' };
+const OTHER_ROUTES = { contact: '/boglanish', map: '/sayt-xaritasi', corruption: '/korrupsiya-haqida-xabar', 'media/video': '/mediateka/video', 'media/audio': '/mediateka/audio', 'media/img': '/mediateka/foto' };
 
 /** oak.uz sahifa raqami → saytdagi manzil: statik sahifa, yangilik yoki material */
 export function oakTarget(id) {

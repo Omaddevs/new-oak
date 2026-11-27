@@ -12,8 +12,8 @@ export default function PageBanner({ title, crumbs = [] }) {
           <Link to="/" className="crumbs__home" aria-label={t('home')}>
             <Icon name="home" />
           </Link>
-          {crumbs.map((c) => (
-            <span key={c.title} className="crumbs__item">
+          {crumbs.map((c, i) => (
+            <span key={i} className="crumbs__item">
               <Icon name="chevronR" size="sm" />
               {c.href ? <Link to={c.href}>{c.title}</Link> : <span>{c.title}</span>}
             </span>

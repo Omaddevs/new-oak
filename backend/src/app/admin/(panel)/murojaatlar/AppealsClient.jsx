@@ -13,11 +13,10 @@ const SIZE = 20;
 const KINDS = [
   { value: '', label: 'Barça murojaatlar', desc: 'Formalar va chatdan kelganlar', icon: 'appeals' },
   { value: 'contact', label: 'Onlayn murojaat', desc: '“Boğlaniş” formasi', icon: 'forum' },
-  { value: 'corruption', label: 'Korrupsiya böyiça', desc: 'Korrupsiyaga qarşi forma', icon: 'shield' },
   { value: 'chat', label: 'Chat orqali', desc: 'Sayt chat-botidagi “Adminga yoziş”', icon: 'send' },
 ];
-const KIND_LABEL = { contact: 'Onlayn murojaat', corruption: 'Korrupsiya böyiça', chat: 'Chat orqali' };
-const KIND_ICON = { contact: 'forum', corruption: 'shield', chat: 'send' };
+const KIND_LABEL = { contact: 'Onlayn murojaat', chat: 'Chat orqali' };
+const KIND_ICON = { contact: 'forum', chat: 'send' };
 const PERSON = { jismoniy: 'Jismoniy şaxs', yuridik: 'Yuridik şaxs' };
 const STATUSES = [
   { value: 'new', label: 'Yangi', hint: 'javob kutmoqda', icon: 'dot' },
@@ -332,7 +331,7 @@ export default function AppealsClient() {
 
   return (
     <div className="ap">
-      <PageHead title="Murojaatlar" desc="Saytdagi “Onlayn murojaat”, korrupsiya böyiça forma va chat-botdan kelgan murojaatlar">
+      <PageHead title="Murojaatlar" desc="Saytdagi “Onlayn murojaat” formasi va chat-botdan kelgan murojaatlar. Korrupsiya haqidagi xabarlar alohida, himoyalangan bölimda">
         <a className="a-btn a-btn--ghost" href={`/api/admin/appeals/export?${params}`}><Icon name="download" />CSV yuklab oliş</a>
       </PageHead>
 

@@ -17,6 +17,9 @@ import DefensePage from './pages/DefensePage';
 import MaterialPage from './pages/MaterialPage';
 import OpenDataPage from './pages/OpenDataPage';
 import SubscriptionPage from './pages/SubscriptionPage';
+import CorruptionPage from './pages/CorruptionPage';
+import ExpertPage from './pages/ExpertPage';
+import CorruptionPopup from './components/corruption/CorruptionPopup';
 import { PAGES, pageHref } from './data/pages';
 import { oakTarget } from './lib/oakLinks';
 import { initAnalytics, trackPageView } from './lib/analytics';
@@ -80,9 +83,11 @@ export default function App() {
           <Route path="/muhokamalar-forumi" element={<ProposalsPage />} />
           <Route path="/boglanish" element={<ContactPage />} />
           <Route path="/obuna" element={<SubscriptionPage />} />
+          <Route path="/korrupsiya-haqida-xabar" element={<CorruptionPage />} />
+          <Route path="/ekspert-bolish-uchun-ariza" element={<ExpertPage />} />
           <Route path="/contact" element={<Navigate to="/boglanish" replace />} />
           <Route path="/map" element={<Navigate to="/sayt-xaritasi" replace />} />
-          <Route path="/corruption" element={<Navigate to="/korrupsiyaga-qarshi-murojaat" replace />} />
+          <Route path="/corruption" element={<Navigate to="/korrupsiya-haqida-xabar" replace />} />
           <Route path="/pages/:id" element={<LegacyPageRedirect />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -90,6 +95,7 @@ export default function App() {
       <Footer />
       <ToTop />
       <ChatBot />
+      <CorruptionPopup />
       <AnalyticsTracker />
       <A11yWidget />
     </A11yProvider>

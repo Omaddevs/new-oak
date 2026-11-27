@@ -3,12 +3,21 @@ import { currentToken, deleteUserSessions } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { adminRoute, fail, readJson, str } from '@/lib/http';
 import { hashPassword, normalizePhone, passwordProblem } from '@/lib/password';
-import { ROLES } from '@/lib/roles';
+import { ADMIN_ROLES, ROLES, canManageRole } from '@/lib/roles';
 
 const find = (id) => getDb().prepare('SELECT * FROM users WHERE id = ?').get(id) ?? fail(404, 'Foydalanuvçi topilmadi');
 
-const otherActiveAdmins = (id) => getDb()
-  .prepare("SELECT COUNT(*) c FROM users WHERE role = 'admin' AND active = 1 AND id != ?").get(id).c;
+const otherActive = (id, roles) => getDb()
+  .prepare(`SELECT COUNT(*) c FROM users WHERE role IN (${roles.map(() => '?').join(',')}) AND active = 1 AND id != ?`).get(...roles, id).c;
+const otherActiveAdmins = (id) => otherActive(id, ADMIN_ROLES);
+const otherActiveSuper = (id) => otherActive(id, ['superadmin']);
+
+/** Super administratorni (va unga ko'tarishni) faqat Super administrator boshqaradi: oddiy administrator korrupsiya bo'limiga yo'l ochib ololmasin */
+function guardSuper(user, row, nextRole) {
+  if (!canManageRole(user, row.role) || (nextRole && !canManageRole(user, nextRole))) {
+    fail(403, 'Super administrator huquqlarini faqat Super administrator özgartira oladi');
+  }
+}
 
 export const PUT = adminRoute('users', async ({ req, user, params }) => {
   const row = find(params.id);
@@ -21,6 +30,7 @@ export const PUT = adminRoute('users', async ({ req, user, params }) => {
   if (phone.length < 9 || phone.length > 15) errors.phone = true;
   if (name.length < 2) errors.name = true;
   if (!ROLES[role]) errors.role = true;
+  guardSuper(user, row, ROLES[role] ? role : null);
   const problem = body.password ? passwordProblem(body.password, phone) : null;
   if (problem) errors.password = true;
   if (Object.keys(errors).length) {
@@ -30,8 +40,11 @@ export const PUT = adminRoute('users', async ({ req, user, params }) => {
   const db = getDb();
   if (db.prepare('SELECT 1 FROM users WHERE phone = ? AND id != ?').get(phone, row.id)) fail(409, 'Bu raqam boşqa foydalanuvçida bor', { phone: true });
   // Tizim administratorsiz qolmasin, o'zini ham bloklab bo'lmaydi
-  const losesAdmin = row.role === 'admin' && row.active && (role !== 'admin' || !active);
+  const losesAdmin = ADMIN_ROLES.includes(row.role) && row.active && (!ADMIN_ROLES.includes(role) || !active);
   if (losesAdmin && !otherActiveAdmins(row.id)) fail(400, 'Kamida bitta faol administrator qolişi kerak');
+  // Korrupsiya xabarlari egasiz qolmasin: ularni faqat Super administrator o'qiy oladi
+  const losesSuper = row.role === 'superadmin' && row.active && (role !== 'superadmin' || !active);
+  if (losesSuper && !otherActiveSuper(row.id)) fail(400, 'Kamida bitta faol Super administrator qolişi kerak: korrupsiya xabarlarini faqat u köra oladi');
   if (row.id === user.id && !active) fail(400, 'Özingizni bloklay olmaysiz');
 
   db.prepare("UPDATE users SET phone = ?, name = ?, role = ?, active = ?, updated_at = datetime('now') WHERE id = ?")
@@ -48,7 +61,9 @@ export const PUT = adminRoute('users', async ({ req, user, params }) => {
 export const DELETE = adminRoute('users', async ({ user, params }) => {
   const row = find(params.id);
   if (row.id === user.id) fail(400, 'Özingizni öçira olmaysiz');
-  if (row.role === 'admin' && row.active && !otherActiveAdmins(row.id)) fail(400, 'Kamida bitta faol administrator qolişi kerak');
+  guardSuper(user, row);
+  if (ADMIN_ROLES.includes(row.role) && row.active && !otherActiveAdmins(row.id)) fail(400, 'Kamida bitta faol administrator qolişi kerak');
+  if (row.role === 'superadmin' && row.active && !otherActiveSuper(row.id)) fail(400, 'Kamida bitta faol Super administrator qolişi kerak');
   getDb().prepare('DELETE FROM users WHERE id = ?').run(row.id);
   audit(user, 'delete', 'user', row.id, row.name);
   return { ok: true };

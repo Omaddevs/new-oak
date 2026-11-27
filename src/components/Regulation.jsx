@@ -20,7 +20,7 @@ function Part({ part }) {
     return (
       <ol className="reg__steps">
         {part.steps.map((t, i) => (
-          <li key={t.slice(0, 40)}>
+          <li key={i}>
             <span className="reg__step-n" aria-hidden="true">{i + 1}</span>
             <span>{t}</span>
           </li>
@@ -31,8 +31,8 @@ function Part({ part }) {
   const icon = part.tone === 'ok' ? 'check' : part.tone === 'warn' ? 'alert' : null;
   return (
     <ul className={`reg__list${part.tone ? ` reg__list--${part.tone}` : ''}`}>
-      {part.ul.map((t) => (
-        <li key={t.slice(0, 40)}>
+      {part.ul.map((t, i) => (
+        <li key={i}>
           {icon ? <Icon name={icon} size="sm" /> : <span className="reg__dot" aria-hidden="true" />}
           <span>{t}</span>
         </li>

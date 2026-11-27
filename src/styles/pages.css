@@ -35,7 +35,7 @@
 /* =========================================================
    YANGILIKLAR SAHIFASI
    ========================================================= */
-.npage { padding: 60px 0 110px; background: var(--bg) var(--pattern); background-size: 120px; position: relative; }
+.npage { padding: 60px 0 110px; background: var(--bg); position: relative; }
 .npage::before { content: ''; position: absolute; inset: 0; background: rgba(244, 246, 250, 0.88); pointer-events: none; }
 .npage__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 28px; align-items: start; }
 
@@ -1301,47 +1301,6 @@ button.ncard__media { width: 100%; padding: 0; border: 0; background: none; curs
   .ccards--4 { grid-template-columns: minmax(0, 1fr); }
   .ccard { padding: 16px; }
   .cmap, .cmap iframe { min-height: 320px; }
-}
-
-/* =========================================================
-   KORRUPSIYAGA QARSHI MUROJAAT FORMASI
-   ========================================================= */
-.cform { display: grid; gap: 18px; }
-.cform__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.cform__field { display: grid; gap: 7px; min-width: 0; }
-.cform__field > span, .cform__types legend { font-size: 15px; font-weight: 600; color: var(--ink); }
-.cform em { font-style: normal; color: #c62828; }
-.cform__field input, .cform__field textarea {
-  width: 100%; padding: 12px 14px; border: 1px solid #c5cfdd; border-radius: 10px; background: #fff;
-  font: inherit; font-size: 16px; color: var(--ink); outline: 0; transition: border-color 0.2s, box-shadow 0.2s;
-}
-.cform__field input { height: 50px; }
-.cform__field textarea { min-height: 170px; resize: vertical; line-height: 1.55; }
-.cform__field input::placeholder { color: #6b7486; }
-.cform__field input:focus, .cform__field textarea:focus { border-color: #7fb0f0; box-shadow: 0 0 0 3px rgba(30, 111, 217, 0.12); }
-.cform__field [aria-invalid='true'] { border-color: #c62828; box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.12); }
-.cform__types { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; }
-.cform__types legend { margin-bottom: 7px; padding: 0; }
-.cform__types label {
-  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1px solid #c5cfdd;
-  border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s;
-}
-.cform__types label.is-active { border-color: var(--primary-light); background: rgba(30, 111, 217, 0.08); color: var(--primary); }
-.cform__types input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.cform__types label:focus-within { box-shadow: 0 0 0 3px rgba(30, 111, 217, 0.25); }
-.cform__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.cform__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.cform__submit { margin: 0; min-height: 48px; padding: 0 26px; color: #fff; }
-.cform__submit:disabled { opacity: 0.65; cursor: wait; }
-.cform__status-wrap { flex: 1 1 260px; }
-.cform__status { font-size: 15px; font-weight: 600; line-height: 1.45; }
-.cform__status.is-ok { color: #1b7a3d; }
-.cform__status.is-err { color: #c62828; }
-.cform__status a { text-decoration: underline; white-space: nowrap; }
-
-@media (max-width: 640px) {
-  .cform__row { grid-template-columns: minmax(0, 1fr); }
-  .cform__submit { width: 100%; }
 }
 
 /* ---------- Jadval bloki (table) ---------- */

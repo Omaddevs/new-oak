@@ -6,6 +6,7 @@ import { PRESS_LISTS } from './press';
 import { PAGES } from './pages';
 import { ALBUMS, AUDIOS, VIDEOS, buildAlbums } from './media';
 import { localizeData } from '../i18n';
+import { applyCorruptionPage } from './corruption';
 
 const TIMEOUT = 15000; // Sekin internetda ham kontent yetib kelsin: boshqa manba yo'q
 
@@ -42,6 +43,8 @@ function fill(target, source) {
 }
 
 function apply(raw) {
+  // Korrupsiya portali matnlari xom holda: til bo'yicha tanlov va kirillga o'girish i18n'da
+  applyCorruptionPage(raw.settings?.corruption_page);
   // Bazadagi matnlar tanlangan tilga (yozuvga) keltiriladi; havola va identifikatorlar o'zgarmaydi
   const data = localizeData(raw);
   Object.entries(SETTINGS).forEach(([key, target]) => fill(target, data.settings?.[key]));

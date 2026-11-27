@@ -10,7 +10,7 @@ import DefenseList from '../components/DefenseList';
 import PressList from '../components/PressList';
 import Regulation from '../components/Regulation';
 import { Contacts, Hotlines, Schedule, Stats } from '../components/Appeals';
-import CorruptionForm from '../components/CorruptionForm';
+import CorruptionCta from '../components/corruption/CorruptionCta';
 import DataTable from '../components/DataTable';
 import StateSymbol from '../components/StateSymbol';
 import SiteMap from '../components/SiteMap';
@@ -35,8 +35,8 @@ function Checks({ block }) {
     <section className="ipage__block">
       <BlockTitle icon={block.icon}>{block.title}</BlockTitle>
       <ul className="icheck">
-        {block.items.map((t) => (
-          <li key={t.slice(0, 48)} className="icheck__item">
+        {block.items.map((t, i) => (
+          <li key={i} className="icheck__item">
             <span className="icheck__box" aria-hidden="true">
               <Icon name="check" />
             </span>
@@ -54,7 +54,7 @@ function Numbered({ block }) {
       <BlockTitle icon={block.icon}>{block.title}</BlockTitle>
       <ol className="inum">
         {block.items.map((t, i) => (
-          <li key={t.slice(0, 48)} className="inum__item">
+          <li key={i} className="inum__item">
             <span className="inum__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <p>{t}</p>
           </li>
@@ -63,7 +63,7 @@ function Numbered({ block }) {
       {block.note?.length > 0 && (
         <div className="inote">
           <Icon name="alert" />
-          <div>{block.note.map((p) => <p key={p.slice(0, 48)}>{p}</p>)}</div>
+          <div>{block.note.map((p, i) => <p key={i}>{p}</p>)}</div>
         </div>
       )}
     </section>
@@ -83,7 +83,7 @@ function Topics({ block }) {
                 {t.title}
                 {t.metric && <span className="itopic__metric">{t.metric}</span>}
               </h3>
-              {[].concat(t.text).map((p) => <p key={p.slice(0, 48)}>{p}</p>)}
+              {[].concat(t.text).map((p, i) => <p key={i}>{p}</p>)}
               {t.link && (
                 <SmartLink
                   href={t.link.href}
@@ -267,15 +267,15 @@ function Leader({ p }) {
           {p.bio?.length > 0 && (
             <div className="leader__bio">
               <h4>{t('info.bioShort')}</h4>
-              {p.bio.map((t) => <p key={t.slice(0, 48)}>{t}</p>)}
+              {p.bio.map((t, i) => <p key={i}>{t}</p>)}
             </div>
           )}
           {p.duties?.length > 0 && (
             <div className="leader__duties">
               <h4>{p.dutiesTitle}</h4>
               <ul>
-                {p.duties.map((t) => (
-                  <li key={t.slice(0, 48)}>
+                {p.duties.map((t, i) => (
+                  <li key={i}>
                     <span className="icheck__box" aria-hidden="true">
                       <Icon name="check" />
                     </span>
@@ -503,12 +503,12 @@ function FaqAnswer({ parts }) {
       <div key={i} className="ifaq__list">
         {p.title && <h4>{p.title}</h4>}
         <Tag className={p.ol ? 'ifaq__ol' : 'ifaq__ul'} start={p.start}>
-          {items.map((it) => (typeof it === 'string' ? (
-            <li key={it.slice(0, 48)}>{it}</li>
+          {items.map((it, k) => (typeof it === 'string' ? (
+            <li key={k}>{it}</li>
           ) : (
-            <li key={it.text.slice(0, 48)}>
+            <li key={k}>
               {it.text}
-              <ul className="ifaq__ul">{it.ul.map((s) => <li key={s.slice(0, 48)}>{s}</li>)}</ul>
+              <ul className="ifaq__ul">{it.ul.map((s, i) => <li key={i}>{s}</li>)}</ul>
             </li>
           )))}
         </Tag>
@@ -662,10 +662,10 @@ function Docs({ block }) {
         </p>
       )}
       <ol className="idocs">
-        {block.items.map((d) => {
+        {block.items.map((d, i) => {
           const rich = Boolean(d.links || d.notes);
           return (
-            <li key={`${d.href ?? ''}|${d.title}`} className={`idoc${rich ? ' idoc--rich' : ''}`}>
+            <li key={i} className={`idoc${rich ? ' idoc--rich' : ''}`}>
               <span className="idoc__ic"><Icon name={d.icon ?? (d.pdf ? 'file' : 'book')} /></span>
               <div className="idoc__body">
                 <span className="idoc__meta">
@@ -675,8 +675,8 @@ function Docs({ block }) {
                 <p className="idoc__title">{d.title}</p>
                 {d.notes && (
                   <dl className="idoc__notes">
-                    {d.notes.map((n) => (
-                      <div key={n.label} className="idoc__note">
+                    {d.notes.map((n, k) => (
+                      <div key={k} className="idoc__note">
                         <dt>{n.label}</dt>
                         <dd>{n.text}</dd>
                       </div>
@@ -685,7 +685,7 @@ function Docs({ block }) {
                 )}
                 {d.links && (
                   <div className="idoc__links">
-                    {d.links.map((l) => <DocLink key={l.href} link={l} ghost={!l.pdf && !l.format} />)}
+                    {d.links.map((l, k) => <DocLink key={k} link={l} ghost={!l.pdf && !l.format} />)}
                   </div>
                 )}
               </div>
@@ -705,7 +705,7 @@ const RENDER = {
   checks: Checks, numbered: Numbered, topics: Topics, orgchart: OrgChart, note: Note, figure: Figure, covers: Covers,
   leaders: Leaders, unitnav: UnitNav, unit: Unit, status: Status, reqs: Reqs, apply: Apply, faq: Faq, docs: Docs,
   defense: DefenseList, councils: Councils, press: PressList, regulation: Regulation,
-  hotlines: Hotlines, schedule: Schedule, stats: Stats, contacts: Contacts, corruption: CorruptionForm,
+  hotlines: Hotlines, schedule: Schedule, stats: Stats, contacts: Contacts, corruption: CorruptionCta,
   table: DataTable, symbol: StateSymbol, sitemap: SiteMap,
 };
 
@@ -743,7 +743,7 @@ export default function InfoPage({ slug }) {
 
             {page.intro?.length > 0 && (
               <div className="ipage__text">
-                {page.intro.map((p) => <p key={p.slice(0, 48)}>{p}</p>)}
+                {page.intro.map((p, i) => <p key={i}>{p}</p>)}
               </div>
             )}
 

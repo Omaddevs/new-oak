@@ -13,13 +13,14 @@ export const useAdmin = () => useContext(AdminCtx);
 const COLLAPSED_KEY = 'oak-admin-menu-collapsed';
 
 const NAV = [
-  { group: 'Asosiy', icon: 'home', items: [{ href: '/admin', icon: 'home', label: 'Boşqaruv paneli' }] },
+  { group: 'Asosiy', icon: 'home', items: [{ href: '/admin', icon: 'home', label: 'Boşqaruv paneli', perm: 'dashboard' }] },
   {
     group: 'Kontent',
     icon: 'pages',
     items: [
       { href: '/admin/yangiliklar', icon: 'news', label: 'Yangiliklar va e’lonlar', perm: 'content' },
       { href: '/admin/sahifalar', icon: 'pages', label: 'Sahifalar', perm: 'content' },
+      { href: '/admin/korrupsiya-sahifasi', icon: 'shield', label: 'Korrupsiya sahifasi', perm: 'content' },
       { href: '/admin/tarkibiy-tuzilma', icon: 'org', label: 'Tarkibiy tuzilma', perm: 'content' },
       { href: '/admin/himoya', icon: 'shield', label: 'Himoya e’lonlari', perm: 'content' },
       { href: '/admin/reestrlar', icon: 'registry', label: 'Reestrlar', perm: 'content' },
@@ -30,6 +31,10 @@ const NAV = [
     ],
   },
   { group: 'Aloqa', icon: 'appeals', items: [{ href: '/admin/murojaatlar', icon: 'appeals', label: 'Murojaatlar', perm: 'appeals', badge: 'newAppeals' }] },
+  // Administrator va Super administrator: Ilmiy ekspertlar reyestriga arizalar
+  { group: 'Ekspertlar', icon: 'award', items: [{ href: '/admin/ekspertlar', icon: 'award', label: 'Ekspertlik arizalari', perm: 'experts', badge: 'newExperts' }] },
+  // Faqat Super administrator: korrupsiya haqidagi xabarlar
+  { group: 'Antikorrupsiya', icon: 'shield', items: [{ href: '/admin/korrupsiya', icon: 'shield', label: 'Korrupsiya xabarlari', perm: 'corruption', badge: 'newCorruption' }] },
   {
     group: 'Tizim',
     icon: 'settings',
@@ -40,6 +45,16 @@ const NAV = [
     ],
   },
 ];
+
+// Sahifa → kerakli ruxsat. Ruxsatsiz sahifa ochilsa qobiq ichida "Ruxsat yo'q" chiqadi (ma'lumotni API baribir bermaydi)
+const ROUTE_PERMS = [
+  ['/admin/statistika/murojaatlar', 'appeals'], ['/admin/statistika', 'content'],
+  ['/admin/korrupsiya-sahifasi', 'content'], ['/admin/yangiliklar', 'content'], ['/admin/sahifalar', 'content'], ['/admin/tarkibiy-tuzilma', 'content'], ['/admin/himoya', 'content'],
+  ['/admin/reestrlar', 'content'], ['/admin/matbuot', 'content'], ['/admin/arxiv', 'content'], ['/admin/mediateka', 'content'],
+  ['/admin/fayllar', 'files'], ['/admin/murojaatlar', 'appeals'], ['/admin/sozlamalar', 'settings'], ['/admin/foydalanuvchilar', 'users'],
+  ['/admin/jurnal', 'audit'], ['/admin/korrupsiya', 'corruption'], ['/admin/ekspertlar', 'experts'],
+];
+const routePerm = (path) => (path === '/admin' ? 'dashboard' : ROUTE_PERMS.find(([p]) => path === p || path.startsWith(`${p}/`))?.[1]);
 
 const isActive = (href, path) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`));
 const groupId = (group) => `a-nav-${group.toLowerCase()}`;
@@ -53,7 +68,7 @@ const ADD_HREF = '/admin/yangiliklar/yangi';
  * - faol bo'lim chap chiziq bilan belgilanadi, har tugmada yorliq (tooltip) chiqadi;
  * - chiqishdan oldin tasdiq so'raladi.
  */
-function Rail({ groups, path, collapsed, canContent, canAppeals, newAppeals }) {
+function Rail({ groups, path, collapsed, canContent, badges }) {
   const { confirm } = useFeedback();
   const [fly, setFly] = useState(null); // { group, top }
   const [leaving, setLeaving] = useState(false);
@@ -138,8 +153,9 @@ function Rail({ groups, path, collapsed, canContent, canAppeals, newAppeals }) {
       <ul className="a-rail__groups">
         {groups.map((g) => {
           const here = g.items.some((i) => isActive(i.href, path));
-          const dot = g.group === 'Aloqa' && canAppeals && newAppeals > 0;
-          const tip = dot ? `${g.group} · ${newAppeals} ta yangi` : g.group;
+          const count = g.items.reduce((s, i) => s + (i.badge ? badges[i.badge] ?? 0 : 0), 0);
+          const dot = count > 0;
+          const tip = dot ? `${g.group} · ${count} ta yangi` : g.group;
           const cls = `a-rail__btn${here ? ' is-active' : ''}${fly?.group === g.group ? ' is-open' : ''}`;
           const inner = <><Icon name={g.icon} />{dot && <i className="a-rail__dot" aria-hidden="true" />}</>;
           // Bitta sahifali guruh: to'g'ridan-to'g'ri havola
@@ -147,7 +163,7 @@ function Rail({ groups, path, collapsed, canContent, canAppeals, newAppeals }) {
             const only = g.items[0];
             return (
               <li key={g.group}>
-                <Link href={only.href} className={cls} data-tip={tip} aria-label={dot ? `${only.label}: ${newAppeals} ta yangi` : only.label} aria-current={isActive(only.href, path) ? 'page' : undefined}>{inner}</Link>
+                <Link href={only.href} className={cls} data-tip={tip} aria-label={dot ? `${only.label}: ${count} ta yangi` : only.label} aria-current={isActive(only.href, path) ? 'page' : undefined}>{inner}</Link>
               </li>
             );
           }
@@ -188,7 +204,7 @@ function Rail({ groups, path, collapsed, canContent, canAppeals, newAppeals }) {
   );
 }
 
-export default function AdminShell({ user, siteUrl, newAppeals, children }) {
+export default function AdminShell({ user, siteUrl, newAppeals, newCorruption = 0, newExperts = 0, children }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -196,6 +212,9 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i.perm)) })).filter((g) => g.items.length);
   const canContent = allowed('content');
   const canAppeals = allowed('appeals');
+  // Parol yoki 2FA sozlanayotganda layout o'z ekranini ko'rsatadi: uni yashirmaymiz
+  const blocked = !user.mustChangePassword && !user.mustSetupTwoFactor && Boolean(routePerm(path)) && !can(user, routePerm(path));
+  const badges = { newAppeals: canAppeals ? newAppeals : 0, newCorruption: allowed('corruption') ? newCorruption : 0, newExperts: allowed('experts') ? newExperts : 0 };
 
   useEffect(() => { setOpen(false); }, [path]);
   // Server HTML'i bilan farq qilmasligi uchun tanlov brauzerda ochilgandan keyin o'qiladi
@@ -216,7 +235,7 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
         <a href="#content" className="a-skip">Asosiy mazmunga ötiş</a>
         <div className={`a-shell${open ? ' is-open' : ''}${collapsed ? ' is-collapsed' : ''}`}>
           <aside className="a-side" aria-label="Asosiy menyu">
-            <Rail groups={groups} path={path} collapsed={collapsed} canContent={canContent} canAppeals={canAppeals} newAppeals={newAppeals} />
+            <Rail groups={groups} path={path} collapsed={collapsed} canContent={canContent} badges={badges} />
 
             <div className="a-menu">
               <Link href="/admin" className="a-brand"><b>OAK</b><small>Boşqaruv paneli</small></Link>
@@ -229,7 +248,7 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
                         <li key={i.href}>
                           <Link href={i.href} className={isActive(i.href, path) ? 'is-active' : ''} aria-current={isActive(i.href, path) ? 'page' : undefined}>
                             <Icon name={i.icon} /><span>{i.label}</span>
-                            {i.badge === 'newAppeals' && newAppeals > 0 && <em aria-label={`${newAppeals} ta yangi`}>{newAppeals}</em>}
+                            {i.badge && badges[i.badge] > 0 && <em aria-label={`${badges[i.badge]} ta yangi`}>{badges[i.badge]}</em>}
                           </Link>
                         </li>
                       ))}
@@ -281,7 +300,15 @@ export default function AdminShell({ user, siteUrl, newAppeals, children }) {
               </div>
             )}
 
-            <main id="content" className="a-content" tabIndex={-1}>{children}</main>
+            <main id="content" className="a-content" tabIndex={-1}>
+              {!blocked ? children : (
+                <div className="a-empty a-empty--err" role="alert">
+                  <Icon name="lock" />
+                  <p>Bu bölim sizning rolingiz uçun yopiq.</p>
+                  {groups[0]?.items[0] && <Link href={groups[0].items[0].href} className="a-btn">{groups[0].items[0].label}<Icon name="arrowRight" /></Link>}
+                </div>
+              )}
+            </main>
           </div>
         </div>
       </FeedbackProvider>

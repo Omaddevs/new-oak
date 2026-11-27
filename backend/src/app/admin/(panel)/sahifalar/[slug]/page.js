@@ -12,7 +12,7 @@ const BLOCK_LABELS = {
   checks: 'Belgili kartalar', numbered: 'Raqamli röyxat', topics: 'Mavzuli kartalar', orgchart: 'Taşkiliy sxema', figure: 'Rasm', note: 'Izoh',
   leaders: 'Rahbariyat kartalari', unitnav: 'Tezkor havolalar', unit: 'Tarkibiy bölinma', status: 'Holat banneri', reqs: 'Talablar', apply: 'Bosqiçlar',
   docs: 'Hujjatlar röyxati', faq: 'Savol-javoblar', councils: 'Ilmiy kengaşlar', regulation: 'Nizom matni', defense: 'Himoya e’lonlari', press: 'Matbuot röyxati',
-  table: 'Jadval', symbol: 'Davlat ramzi', sitemap: 'Sayt xaritasi', covers: 'Muqovalar', hotlines: 'Aloqa kanallari', schedule: 'Qabul jadvali', stats: 'Statistika', contacts: 'Aloqa kartalari', corruption: 'Korrupsiya formasi',
+  table: 'Jadval', symbol: 'Davlat ramzi', sitemap: 'Sayt xaritasi', covers: 'Muqovalar', hotlines: 'Aloqa kanallari', schedule: 'Qabul jadvali', stats: 'Statistika', contacts: 'Aloqa kartalari', corruption: 'Korrupsiya portali havolasi',
 };
 
 // Yangi blok qoliplari: sayt komponentlari kutgan maydonlar bilan

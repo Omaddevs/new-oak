@@ -5,6 +5,7 @@ import Services from '../components/Services';
 import Steps from '../components/Steps';
 import Feedback from '../components/Feedback';
 import Social from '../components/Social';
+import CorruptionCta from '../components/corruption/CorruptionCta';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function HomePage() {
@@ -12,10 +13,11 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <News />
       <Vision />
+      <News />
       <Services />
       <Steps />
+      <CorruptionCta variant="home" />
       <Feedback />
       <Social />
     </>

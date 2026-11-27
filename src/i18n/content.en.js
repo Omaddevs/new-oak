@@ -22,6 +22,7 @@ export default {
   'Rahbariyat': 'Leadership',
   'Tarkibiy tuzilma': 'Departments',
   'Böş iş örinlari': 'Vacancies',
+  'Ekspert böliş uçun ariza': 'Application to become an expert',
   'Faoliyat': 'Activities',
   'Tez-tez beriladigan savollarga javoblar': 'Frequently asked questions',
   'Raqamli hukumat': 'Digital government',

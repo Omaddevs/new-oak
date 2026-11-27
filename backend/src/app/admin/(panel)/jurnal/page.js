@@ -20,6 +20,9 @@ const ACTION = {
   login: { label: 'Kirdi', icon: 'arrowRight', tone: 'muted' },
   login_failed: { label: 'Kiriş xatosi', icon: 'alert', tone: 'bad' },
   password: { label: 'Parol', icon: 'lock', tone: 'warn' },
+  unlock: { label: 'Bölimni oçdi', icon: 'lock', tone: 'warn' },
+  deny: { label: 'Rad etildi', icon: 'alert', tone: 'bad' },
+  verify: { label: 'Tekşirdi', icon: 'shield', tone: 'good' },
 };
 const ENTITY = {
   news: { label: 'Yangilik', icon: 'news', href: (id) => id && `/admin/yangiliklar/${id}` },
@@ -34,12 +37,13 @@ const ENTITY = {
   file: { label: 'Fayl', icon: 'files', href: () => '/admin/fayllar' },
   user: { label: 'Foydalanuvçi', icon: 'users', href: () => '/admin/foydalanuvchilar' },
   session: { label: 'Kiriş', icon: 'lock' },
+  corruption: { label: 'Antikorrupsiya', icon: 'shield', href: () => '/admin/korrupsiya' },
 };
 const GROUPS = [
   { value: '', label: 'Hammasi', icon: 'list' },
   { value: 'create,update,delete,restore', label: 'Özgarişlar', icon: 'edit' },
   { value: 'delete', label: 'Öçirişlar', icon: 'trash' },
-  { value: 'login,login_failed,password', label: 'Kiriş va xavfsizlik', icon: 'shield' },
+  { value: 'login,login_failed,password,unlock,deny,verify', label: 'Kiriş va xavfsizlik', icon: 'shield' },
 ];
 const PERIODS = [
   { value: '', label: 'Butun davr' },

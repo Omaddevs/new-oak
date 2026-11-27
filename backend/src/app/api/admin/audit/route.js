@@ -1,7 +1,7 @@
 import { getDb } from '@/lib/db';
 import { adminRoute, likeTerm, pageParams } from '@/lib/http';
 
-const ACTIONS = new Set(['create', 'update', 'delete', 'restore', 'export', 'login', 'login_failed', 'password']);
+const ACTIONS = new Set(['create', 'update', 'delete', 'restore', 'export', 'login', 'login_failed', 'password', 'unlock', 'deny', 'verify']);
 const PERIODS = { today: 0, '7d': 6, '30d': 29 };
 // Bazada UTC, jurnal Toshkent kuni bo'yicha guruhlanadi
 const LOCAL = "datetime(created_at, '+5 hours')";

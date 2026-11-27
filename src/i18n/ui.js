@@ -1,8 +1,10 @@
 // Interfeys matnlari. uz — yangi lotin alifbosida; uzc (kirill) ko'rsatilmasa uz'dan avtomatik olinadi.
 // {nom} — o'rniga qiymat qo'yiladi (t('key', { nom: ... })).
+import CORRUPTION from './corruption';
 // Rus tilida son bilan kelishuv muammosi bo'lmasligi uchun "Topildi: 5 ta e’lon" → "Найдено объявлений: 5" shaklida.
 
 export default {
+  ...CORRUPTION,
   // ---------- Umumiy ----------
   months: {
     uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
@@ -112,7 +114,8 @@ export default {
 
   // ---------- Bosh sahifa ----------
   'hero.platforms': { uz: 'Bizning platformalar', ru: 'Наши платформы', en: 'Our platforms' },
-  'hero.contact': { uz: 'Boğlaniş', ru: 'Контакты', en: 'Contact us' },
+  'hero.quick': { uz: 'Tezkor xizmatlar', ru: 'Быстрый доступ', en: 'Quick access' },
+  'hero.contact':{ uz: 'Boğlaniş', ru: 'Контакты', en: 'Contact us' },
   'hero.resources': { uz: 'Foydali resurslar', ru: 'Полезные ресурсы', en: 'Useful resources' },
   'news.heading': { uz: 'OAK {a}', ru: '{a} ВАК', en: 'HAC {a}' },
   'news.headingAccent': { uz: 'Yangiliklari', ru: 'Новости', en: 'News' },
@@ -139,6 +142,7 @@ export default {
   'services.title': { uz: 'Interaktiv xizmatlar', ru: 'Интерактивные услуги', en: 'Interactive services' },
   'stats.title': { uz: 'Körsatkiçlar', ru: 'Показатели', en: 'Key figures' },
   'vision.photoAlt': { uz: 'Özbekiston Respublikasi Prezidenti', ru: 'Президент Республики Узбекистан', en: 'President of the Republic of Uzbekistan' },
+  'vision.eyebrow': { uz: 'Davlat strategiyasi', ru: 'Государственная стратегия', en: 'National strategy' },
   'vision.logoAlt': { uz: 'Özbekiston — 2030', ru: 'Узбекистан — 2030', en: 'Uzbekistan — 2030' },
   'partners.title': { uz: 'Foydali resurslar', ru: 'Полезные ресурсы', en: 'Useful resources' },
   'feedback.title': { uz: 'Biz bilan boğlaning', ru: 'Свяжитесь с нами', en: 'Get in touch' },
@@ -191,21 +195,6 @@ export default {
   'proposals.form': { uz: 'Taklif yuboriş', ru: 'Отправить предложение', en: 'Send a proposal' },
   'proposals.subject': { uz: 'Taklif: ', ru: 'Предложение: ', en: 'Proposal: ' },
   'proposals.ok': { uz: 'Taklifingiz qabul qilindi. Rahmat!', ru: 'Ваше предложение принято. Спасибо!', en: 'Your proposal has been received. Thank you!' },
-
-  // ---------- Korrupsiya formasi ----------
-  'cform.who': { uz: 'Şaxs turini tanlang', ru: 'Выберите тип заявителя', en: 'Select applicant type' },
-  'cform.person': { uz: 'Jismoniy şaxs', ru: 'Физическое лицо', en: 'Individual' },
-  'cform.company': { uz: 'Yuridik şaxs', ru: 'Юридическое лицо', en: 'Legal entity' },
-  'cform.companyName': { uz: 'Yuridik şaxsning nomi', ru: 'Наименование юридического лица', en: 'Name of the legal entity' },
-  'cform.personName': { uz: 'Ariza beruvçi F.I.Ş', ru: 'Ф.И.О. заявителя', en: 'Applicant’s full name' },
-  'cform.address': { uz: 'Manzilingiz', ru: 'Ваш адрес', en: 'Your address' },
-  'cform.phone': { uz: 'Telefon', ru: 'Телефон', en: 'Phone' },
-  'cform.email': { uz: 'Email', ru: 'Эл. почта', en: 'Email' },
-  'cform.message': { uz: 'Murojaat matni', ru: 'Текст обращения', en: 'Appeal text' },
-  'cform.sending': { uz: 'Jönatilmoqda…', ru: 'Отправка…', en: 'Sending…' },
-  'cform.send': { uz: 'Jönatiş', ru: 'Отправить', en: 'Submit' },
-  'cform.invalid': { uz: 'Iltimos, belgilangan maydonlarni töğri töldiring.', ru: 'Пожалуйста, правильно заполните отмеченные поля.', en: 'Please fill in the highlighted fields correctly.' },
-  'cform.failed': { uz: 'Murojaat jönatilmadi. Qayta urinib köring yoki işonç telefoniga qönğiroq qiling:', ru: 'Обращение не отправлено. Попробуйте ещё раз или позвоните по телефону доверия:', en: 'The appeal was not sent. Please try again or call the helpline:' },
 
   // ---------- Murojaatlar sahifasi bloklari ----------
   'appeals.regulation': { uz: 'Reglament', ru: 'Регламент', en: 'Regulations' },

@@ -61,7 +61,7 @@ Saytning o'ng pastki burchagida. "Yordamchi" bo'limi savollarga saytdagi ma'lumo
 
 ### Zaxira
 
-`npm run backup` bazaning izchil nusxasini `storage/backups/` ga yozadi (sayt ishlab turganda ham xavfsiz). Har kuni cron bilan ishga tushiring va shifrlab serverdan tashqariga ko'chiring, chunki disk ishdan chiqsa shu papka ham yo'qoladi. `storage/oak-files` va `storage/uploads` nusxaga kirmaydi: ularni alohida ko'chiring. Tiklash: serverni to'xtatib, nusxani `storage/oak.db` qiling (`-wal` va `-shm` fayllarini o'chiring). Tiklashni launch'dan oldin sinab ko'ring.
+`npm run backup` bazaning izchil nusxasini `storage/backups/` ga yozadi (sayt ishlab turganda ham xavfsiz). Har kuni cron bilan ishga tushiring va shifrlab serverdan tashqariga ko'chiring, chunki disk ishdan chiqsa shu papka ham yo'qoladi. `storage/oak-files`, `storage/uploads`, `storage/corruption` (korrupsiya dalillari) va `storage/experts` (ekspertlik arizalari hujjatlari) nusxaga kirmaydi: ularni alohida ko'chiring. Oxirgi ikkitasi shifrlangan: ochish uchun `CORRUPTION_KEY` (yoki `TOTP_KEY`) ham saqlangan bo'lishi kerak. Tiklash: serverni to'xtatib, nusxani `storage/oak.db` qiling (`-wal` va `-shm` fayllarini o'chiring). Tiklashni launch'dan oldin sinab ko'ring.
 
 ### Launch oldidan
 

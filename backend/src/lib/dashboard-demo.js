@@ -244,7 +244,7 @@ export function demoAppealsDetail({ from, to, prevFrom, prevTo, months }) {
     came: { ...spread(prevFrom, prevTo, before), ...spread(from, to, came) },
     closed: { ...spread(prevFrom, prevTo, closedBefore), ...spread(from, to, closedNow) },
     byStatus: { new: 2, in_progress: 4, done: finished - rejected, rejected },
-    byKind: { contact: came - corruption, corruption },
+    byKind: { contact: came - corruption, chat: corruption },
     pending,
     avgCloseHours: 31.4,
   };

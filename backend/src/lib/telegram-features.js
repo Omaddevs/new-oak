@@ -1,7 +1,7 @@
 // Telegram bot funksiyalari. Client komponentlar ham ishlatadi — server kodi import qilinmaydi.
 export const BOT_FEATURES = [
   { key: 'notify_contact', group: 'Bildirişnomalar', label: 'Onlayn murojaatlar', desc: '“Biz bilan boğlaning” / “Onlayn murojaat” formasidan kelgan har bir xabar darhol botga keladi', default: true },
-  { key: 'notify_corruption', group: 'Bildirişnomalar', label: 'Korrupsiya haqida xabarlar', desc: 'Korrupsiyaga qarşi formadan kelgan xabarlar', default: true },
+  { key: 'notify_corruption', group: 'Bildirişnomalar', label: 'Korrupsiya haqida xabarlar', desc: 'Faqat “yangi xabar keldi” degan bildiriş, mazmunsiz. Mazmun faqat paneldagi Super administratorga körinadi', default: true },
   { key: 'login_alert', group: 'Bildirişnomalar', label: 'Panelga kiriş ogohlantirişi', desc: 'Kimdir panelga kirsa yoki parol/kodni notöğri tersa xabar beradi', default: false },
   { key: 'daily_report', group: 'Bildirişnomalar', label: 'Kunlik hisobot (09:00)', desc: 'Har kuni ertalab keçagi körişlar va murojaatlar xulosasi', default: false },
   { key: 'stats', group: 'Buyruqlar', label: 'Statistika', desc: '/admin menyusidagi “Statistika” tugmasi: körişlar, eng köp öqilganlar, murojaatlar', default: true },

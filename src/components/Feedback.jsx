@@ -26,7 +26,7 @@ export default function Feedback() {
                 <div className="faq__a">
                   <div>
                     <div className="faq__body">
-                      {f.a.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+                      {f.a.map((p, i) => <p key={i}>{p}</p>)}
                     </div>
                   </div>
                 </div>

@@ -26,7 +26,10 @@ export function useInView(options = { threshold: 0.15 }) {
 }
 
 /** 0 dan target gacha sanovchi animatsiya */
-export function useCountUp(target, start, duration = 1600) {
+export function useCountUp(rawTarget, start, duration = 1600) {
+  // Paneldan matn kelishi mumkin ("7 535", "1,2"): raqam bo'lmasa 0, NaN ko'rinmasin
+  const parsed = typeof rawTarget === 'number' ? rawTarget : Number(String(rawTarget ?? '').replace(/[\s ]/g, '').replace(',', '.'));
+  const target = Number.isFinite(parsed) ? parsed : 0;
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (!start) return;

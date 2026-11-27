@@ -4,6 +4,7 @@
 .us { --us-shadow: 0 1px 2px rgba(15, 40, 90, .05), 0 10px 28px rgba(15, 40, 90, .07); --us-radius: 16px; }
 
 /* Rol ranglari: forma body'ga chiqariladi, shuning uchun .us ga bog'lanmaydi */
+.us-av--super, .us-dot--super, .us-role--super, .us-roleopt--super, .us-card__band--super { --tone: #7a3e00; --tone-2: #4a2400; --tone-bg: #fdf1e1; }
 .us-av--admin, .us-dot--admin, .us-role--admin, .us-roleopt--admin, .us-card__band--admin { --tone: #0b4ea2; --tone-2: #062a6e; --tone-bg: #e8f0fb; }
 .us-av--editor, .us-dot--editor, .us-role--editor, .us-roleopt--editor, .us-card__band--editor { --tone: #6a3fc0; --tone-2: #4a2596; --tone-bg: #efe9fb; }
 .us-av--operator, .us-dot--operator, .us-role--operator, .us-roleopt--operator, .us-card__band--operator { --tone: #0d8a6a; --tone-2: #066049; --tone-bg: #e2f5ef; }

@@ -57,6 +57,7 @@ export const NAV = [
       { title: 'Rahbariyat', href: '/rahbariyat' },
       { title: 'Tarkibiy tuzilma', href: '/tarkibiy-tuzilma' },
       { title: 'Böş iş örinlari', href: '/bosh-ish-orinlari' },
+      { title: 'Ekspert böliş uçun ariza', href: '/ekspert-bolish-uchun-ariza' },
     ],
   },
   {

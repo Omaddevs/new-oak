@@ -30,7 +30,7 @@ export function isDemoUser(user) {
   // Rasmiy saytda soxta raqam hech qachon ko'rinmasin
   if (process.env.NODE_ENV === 'production') return false;
   const env = process.env.DASHBOARD_DEMO;
-  return env === '0' ? false : env === '1' || Boolean(user.isDemo);
+  return env === '0' ? false : env === '1' || Boolean(user?.isDemo);
 }
 
 /** Davr ro'yxatdan tanlanadi, noma'lum qiymat bo'lsa standart qaytadi */

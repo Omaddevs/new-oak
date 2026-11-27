@@ -22,6 +22,7 @@ export default {
   'Rahbariyat': 'Руководство',
   'Tarkibiy tuzilma': 'Структурные подразделения',
   'Böş iş örinlari': 'Вакантные должности',
+  'Ekspert böliş uçun ariza': 'Заявка на статус эксперта',
   'Faoliyat': 'Деятельность',
   'Tez-tez beriladigan savollarga javoblar': 'Ответы на часто задаваемые вопросы',
   'Raqamli hukumat': 'Цифровое правительство',

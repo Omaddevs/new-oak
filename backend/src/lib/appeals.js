@@ -1,4 +1,4 @@
-// Saytdan keladigan murojaatlar. Murojaatchi IP manzili saqlanmaydi.
+// Saytdan keladigan murojaatlar (korrupsiya xabarlaridan tashqari). Murojaatchi IP manzili saqlanmaydi.
 import { getDb } from './db';
 import { assertSameOrigin, clientKey, durableLimited, fail, readJson, route, str } from './http';
 import { notifyAppeal } from './telegram';
@@ -13,27 +13,10 @@ function parseContact(d) {
   return ok ? a : null;
 }
 
-function parseCorruption(d) {
-  const a = {
-    person_type: str(d.type, 10),
-    name: str(d.name, 300),
-    address: str(d.address, 500),
-    phone: str(d.phone, 40),
-    email: str(d.email, 254),
-    message: str(d.message, 20000),
-  };
-  const ok = ['jismoniy', 'yuridik'].includes(a.person_type)
-    && a.name.length >= 3
-    && a.address.length >= 3
-    && a.phone.replace(/\D/g, '').length >= 7
-    && EMAIL.test(a.email)
-    && a.message.length >= 5;
-  return ok ? a : null;
-}
+// Korrupsiya xabarlari alohida, shifrlangan tizimda: lib/corruption.js
+const PARSERS = { contact: parseContact };
 
-const PARSERS = { contact: parseContact, corruption: parseCorruption };
-
-/** POST /api/contact, /api/corruption uchun umumiy handler */
+/** POST /api/contact handler */
 export const appealHandler = (kind) => route(async (req) => {
   assertSameOrigin(req);
   if (durableLimited(`appeal:${clientKey(req)}`, MAX_PER_WINDOW, WINDOW)) fail(429, 'Juda köp uriniş. Birozdan keyin qayta yuboring.');

@@ -484,6 +484,13 @@ export function notifyAppeal(id) {
   })).catch((err) => console.error('[telegram] murojaat', err));
 }
 
+/** Yangi korrupsiya xabari: mazmun, raqam va turi yuborilmaydi — ular faqat panelda, Super administratorga */
+export function notifyCorruption() {
+  broadcast('notify_corruption', () => ({
+    text: '🛡 <b>Yangi korrupsiya xabari kelib tuşdi</b>\n\nMazmuni xavfsizlik uçun Telegram orqali yuborilmaydi. Körib çiqiş: admin panel → Antikorrupsiya (faqat Super administrator).',
+  })).catch((err) => console.error('[telegram] korrupsiya', err));
+}
+
 /** Panelga kirish yoki muvaffaqiyatsiz urinish */
 export function notifyLogin({ ok, name, ip, reason }) {
   // Hujum paytida bot to'lib ketmasin: bir IP'dan xato urinish haqida 10 daqiqada bir marta
@@ -504,6 +511,7 @@ function dailyReportText() {
   const top = topViewed(db, y, y, 3);
   const came = db.prepare("SELECT kind, COUNT(*) c FROM appeals WHERE date(created_at, '+5 hours') = ? GROUP BY kind").all(y);
   const c = (k) => came.find((r) => r.kind === k)?.c ?? 0;
+  const corruption = db.prepare("SELECT COUNT(*) c FROM corruption_reports WHERE date(created_at, '+5 hours') = ?").get(y).c;
   const pending = db.prepare("SELECT COUNT(*) c FROM appeals WHERE status IN ('new','in_progress')").get().c;
   return [
     `☀️ <b>Kunlik hisobot</b> · ${ddmm(y)}.${y.slice(0, 4)}`,
@@ -511,7 +519,7 @@ function dailyReportText() {
     `👁 Körişlar: <b>${n(views)}</b>${trend(views, prev)} <i>(ötgan haftaning şu kuniga nisbatan)</i>`,
     ...(top.length ? ['', '🔥 <b>Eng köp öqilgan</b>', ...top.map((t, i) => `${i + 1}. ${esc(cut(t.title, 70))} — ${n(t.count)}`)] : []),
     '',
-    `📨 Kelgan murojaatlar: <b>${n(c('contact') + c('chat'))}</b> · Korrupsiya xabarlari: <b>${n(c('corruption'))}</b>`,
+    `📨 Kelgan murojaatlar: <b>${n(c('contact') + c('chat'))}</b> · Korrupsiya xabarlari: <b>${n(corruption)}</b>`,
     `⏳ Javob kutayotganlar: <b>${n(pending)}</b>`,
   ].join('\n');
 }

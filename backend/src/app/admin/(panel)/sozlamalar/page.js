@@ -1,4 +1,7 @@
+import { redirect } from 'next/navigation';
 import { PageHead } from '@/components/ui';
+import { getCurrentUser } from '@/lib/auth';
+import { can } from '@/lib/roles';
 import SettingsBoard from '@/components/SettingsBoard';
 import { getDb } from '@/lib/db';
 import { SETTINGS } from '@/lib/settings-meta';
@@ -54,7 +57,8 @@ function mailItem() {
   };
 }
 
-export default function SettingsListPage() {
+export default async function SettingsListPage() {
+  if (!can(await getCurrentUser(), 'settings')) redirect('/admin');
   const rows = getDb().prepare('SELECT key, value, updated_by, updated_at FROM settings').all();
   const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
 

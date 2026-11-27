@@ -6,6 +6,7 @@ import { GscState } from '@/components/StatParts';
 import ViewsFlow from '@/components/ViewsFlow';
 import { demoStats } from '@/lib/dashboard-demo';
 import { assetUrl, fmtDate } from '@/lib/format';
+import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { gscConfigured, loadSearchStats } from '@/lib/gsc';
@@ -135,6 +136,8 @@ function heatRows(days, today) {
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
+  // Super administrator: faqat Antikorrupsiya bölimi
+  if (user && !user.mustChangePassword && !user.mustSetupTwoFactor && !can(user, 'dashboard') && can(user, 'corruption')) redirect('/admin/korrupsiya');
   const db = getDb();
   const showContent = can(user, 'content');
   const showAppeals = can(user, 'appeals');

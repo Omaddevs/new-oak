@@ -1,15 +1,16 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { KeyRound, PenLine, Headset, ShieldAlert, Sparkles, UserCheck } from 'lucide-react';
+import { Crown, KeyRound, PenLine, Headset, ShieldAlert, Sparkles, UserCheck } from 'lucide-react';
 import { useAdmin } from '@/components/AdminShell';
 import { Field, Icon, LoadState, Modal, PageHead, SaveButton, api, useFeedback, useLoad } from '@/components/ui';
 import { fmtDateTime } from '@/lib/format';
 import { formatPhone } from '@/lib/password-format';
-import { ROLES } from '@/lib/roles';
+import { ROLES, canManageRole } from '@/lib/roles';
 import './users.css';
 
 const ROLE_META = {
+  superadmin: { Glyph: Crown, tone: 'super' },
   admin: { Glyph: ShieldAlert, tone: 'admin' },
   editor: { Glyph: PenLine, tone: 'editor' },
   operator: { Glyph: Headset, tone: 'operator' },
@@ -69,6 +70,7 @@ function RoleTag({ role }) {
 
 function UserForm({ item, onClose, onSaved }) {
   const { toast } = useFeedback();
+  const { user: me } = useAdmin();
   const [form, setForm] = useState({
     name: item?.name ?? '',
     phone: item ? formatPhone(item.phone) : '',
@@ -125,7 +127,7 @@ function UserForm({ item, onClose, onSaved }) {
 
         <fieldset className="us-roles">
           <legend>Rol <span className="us-req">*</span></legend>
-          {Object.entries(ROLES).map(([k, r]) => {
+          {Object.entries(ROLES).filter(([k]) => canManageRole(me, k)).map(([k, r]) => {
             const { Glyph, tone } = ROLE_META[k];
             return (
               <label key={k} className={`us-roleopt us-roleopt--${tone}${form.role === k ? ' is-on' : ''}`}>
@@ -193,7 +195,7 @@ export default function UsersPage() {
 
   const items = data?.items ?? [];
   const stats = useMemo(() => {
-    const by = { admin: 0, editor: 0, operator: 0 };
+    const by = { superadmin: 0, admin: 0, editor: 0, operator: 0 };
     let active = 0; let tfa = 0; let risky = 0;
     for (const u of items) {
       by[u.role] = (by[u.role] ?? 0) + 1;
@@ -310,12 +312,12 @@ export default function UsersPage() {
                       {u.active && isRecent(u.last_login_at) && <span className="us-online" title="Sönggi 24 soatda kirgan" />}
                     </div>
                     <div className="us-card__actions">
-                      {u.totp_enabled === 1 && !self && <button type="button" className="a-iconbtn" onClick={() => resetTwoFactor(u)} aria-label="Ikki bosqiçli tasdiqni tiklaş" title="2FA ni tiklaş"><Icon name="restore" /></button>}
-                      <button type="button" className="a-iconbtn" onClick={() => setEditing(u)} aria-label="Tahrirlaş" title="Tahrirlaş"><Icon name="edit" /></button>
-                      {!self && <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => remove(u)} aria-label="Öçiriş" title="Öçiriş"><Icon name="trash" /></button>}
+                      {canManageRole(me, u.role) && u.totp_enabled === 1 && !self && <button type="button" className="a-iconbtn" onClick={() => resetTwoFactor(u)} aria-label="Ikki bosqiçli tasdiqni tiklaş" title="2FA ni tiklaş"><Icon name="restore" /></button>}
+                      {canManageRole(me, u.role) && <button type="button" className="a-iconbtn" onClick={() => setEditing(u)} aria-label="Tahrirlaş" title="Tahrirlaş"><Icon name="edit" /></button>}
+                      {!self && canManageRole(me, u.role) && <button type="button" className="a-iconbtn a-iconbtn--danger" onClick={() => remove(u)} aria-label="Öçiriş" title="Öçiriş"><Icon name="trash" /></button>}
                     </div>
                   </div>
-                  <button type="button" className="us-card__name" onClick={() => setEditing(u)}>
+                  <button type="button" className="us-card__name" onClick={() => canManageRole(me, u.role) && setEditing(u)}>
                     {u.name}{self && <span className="us-me">Siz</span>}
                   </button>
                   <a className="us-card__phone" href={`tel:+${u.phone}`}><Icon name="phone" />{formatPhone(u.phone)}</a>

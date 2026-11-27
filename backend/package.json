@@ -12,7 +12,8 @@
     "import:news": "node scripts/import-oak-news.mjs",
     "mirror": "node scripts/mirror-oak.mjs",
     "backup": "node scripts/backup.mjs",
-    "reset-2fa": "node scripts/reset-2fa.mjs"
+    "reset-2fa": "node scripts/reset-2fa.mjs",
+    "superadmin": "node scripts/superadmin.mjs"
   },
   "engines": {
     "node": ">=20"

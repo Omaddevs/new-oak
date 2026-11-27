@@ -61,15 +61,35 @@ const pick = (entry) => {
   if (typeof entry !== 'object' || Array.isArray(entry)) return entry;
   if (LANG in entry) return entry[LANG];
   if (LANG === 'uzc') {
-    const uz = entry.uz;
-    return Array.isArray(uz) ? uz.map((s) => latinToCyrillic(s)) : latinToCyrillic(uz);
+    // Ichma-ich ro'yxatlar ham (masalan [savol, javob] juftliklari)
+    const deep = (v) => (Array.isArray(v) ? v.map(deep) : latinToCyrillic(v));
+    return deep(entry.uz);
   }
   return entry.uz;
 };
 
 const cache = new Map();
+
+// Admin panelda o'zgartirilgan matnlar ({ kalit: { uz, ru, en } }). Joriy tilda bo'sh bo'lsa — standart matn
+let overrides = {};
+const isEmpty = (v) => v == null || v === '' || (Array.isArray(v) && !v.length);
+function pickOverride(entry) {
+  if (!entry || typeof entry !== 'object') return undefined;
+  const v = entry[LANG === 'uzc' ? 'uz' : LANG];
+  if (isEmpty(v)) return undefined;
+  if (LANG !== 'uzc') return v;
+  const deep = (x) => (Array.isArray(x) ? x.map(deep) : latinToCyrillic(x));
+  return deep(v);
+}
+
+/** Bazadan kelgan matnlar (remote.js). Kesh tozalanadi: keyingi t() yangi matnni oladi */
+export function setTextOverrides(map) {
+  overrides = map && typeof map === 'object' ? map : {};
+  cache.clear();
+}
+
 const lookup = (key) => {
-  if (!cache.has(key)) cache.set(key, pick(UI[key]));
+  if (!cache.has(key)) cache.set(key, pickOverride(overrides[key]) ?? pick(UI[key]));
   return cache.get(key);
 };
 

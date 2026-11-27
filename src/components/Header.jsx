@@ -267,6 +267,10 @@ export default function Header({ solid = false }) {
                   <path d="M15.8 15.8 21 21" />
                 </svg>
               </button>
+              {/* Doimiy havola: korrupsiya haqida anonim xabar */}
+              <SmartLink href="/korrupsiya-haqida-xabar" className="navbar__corr" title={t('kp.nav')} aria-label={t('kp.nav')}>
+                <Icon name="shield" />
+              </SmartLink>
               <SmartLink href="/#feedback" className="navbar__cta" title={t('header.appeal')}>
                 <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="currentColor" d="M6.5 2h11A4.5 4.5 0 0 1 22 6.5v7a4.5 4.5 0 0 1-4.5 4.5h-3.7L12 21.2 10.2 18H6.5A4.5 4.5 0 0 1 2 13.5v-7A4.5 4.5 0 0 1 6.5 2z" />
@@ -317,6 +321,7 @@ export default function Header({ solid = false }) {
             ))}
           </nav>
           <div className="drawer__contacts">
+            <SmartLink className="drawer__corr" href="/korrupsiya-haqida-xabar" onClick={() => setDrawer(false)}><Icon name="shield" />{t('kp.nav')}</SmartLink>
             <a href={ORG.trustPhoneHref}><Icon name="phone" />{t('header.trust')}: {ORG.trustPhone}</a>
             <a href={`mailto:${ORG.email}`}><Icon name="mail" />{ORG.email}</a>
             <div className="drawer__langs" role="group" aria-label={t('header.lang', { v: current.label })}>

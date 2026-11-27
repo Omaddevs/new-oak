@@ -30,7 +30,7 @@ const STATUSES = [
 ];
 const KINDS = [
   { id: 'contact', label: 'Onlayn murojaat', tone: 'blue' },
-  { id: 'corruption', label: 'Korrupsiya böyiça', tone: 'pink' },
+  { id: 'chat', label: 'Chat orqali', tone: 'pink' },
 ];
 const SERIES = [{ label: 'Kelgan', tone: 'blue' }, { label: 'Yopilgan', tone: 'midgray' }];
 

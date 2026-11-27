@@ -1,5 +1,5 @@
 // Bazaning izchil nusxasi: `npm run backup`. Sayt ishlab turganda ham xavfsiz.
-// Oxirgi BACKUP_KEEP (standart 14) ta nusxa saqlanadi. Fayllar (oak-files, uploads) bu nusxaga kirmaydi:
+// Oxirgi BACKUP_KEEP (standart 14) ta nusxa saqlanadi. Fayllar (oak-files, uploads, corruption va experts — shifrlangan dalillar va ariza hujjatlari) bu nusxaga kirmaydi:
 // ularni serverdan tashqariga alohida ko'chiring. Batafsil: README.md, "Zaxira".
 import './load-env.mjs';
 import fs from 'node:fs';

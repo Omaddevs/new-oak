@@ -1,0 +1,227 @@
+// "Korrupsiya haqida xabar beriş" portali matnlari. uz — yangi lotin alifbosida, uzc avtomatik.
+// Kalitlar (cat.*, subj.*, st.*) backend/src/lib/corruption-meta.js bilan bir xil.
+import { DEFAULTS } from '../../backend/src/lib/corruption-page-defaults.js';
+
+export default {
+  // Admin panelda tahrirlanadigan matnlarning standart qiymatlari (yagona manba)
+  ...DEFAULTS,
+  'kp.section': { uz: 'Antikorrupsiya', ru: 'Антикоррупция', en: 'Anti-corruption' },
+  'kp.description': {
+    uz: 'OAK va ilmiy attestatsiya jarayonlari bilan boğliq korrupsion holatlar haqida anonim va maxfiy xabar beriş portali.',
+    ru: 'Портал для анонимных и конфиденциальных сообщений о коррупции, связанной с ВАК и процессами научной аттестации.',
+    en: 'A portal for anonymous, confidential reports of corruption related to the HAC and academic attestation.',
+  },
+  'kp.badge.anon': { uz: 'Anonim', ru: 'Анонимно', en: 'Anonymous' },
+  'kp.badge.encrypted': { uz: 'Şifrlangan', ru: 'Зашифровано', en: 'Encrypted' },
+  'kp.badge.track': { uz: 'Holatni kuzatiş', ru: 'Отслеживание статуса', en: 'Status tracking' },
+  'kp.tab.send': { uz: 'Xabar yuboriş', ru: 'Отправить сообщение', en: 'Submit a report' },
+  'kp.tab.check': { uz: 'Holatni tekşiriş', ru: 'Проверить статус', en: 'Check status' },
+
+  // ---------- Qadamlar ----------
+  'kp.step': { uz: '{n}-qadam', ru: 'Шаг {n}', en: 'Step {n}' },
+  'kp.stepOf': { uz: '{n}-QADAM / 4', ru: 'ШАГ {n} ИЗ 4', en: 'STEP {n} OF 4' },
+  'kp.s1': { uz: 'Murojaat şakli', ru: 'Форма обращения', en: 'Report type' },
+  'kp.s2': { uz: 'Holat turi', ru: 'Тип нарушения', en: 'What happened' },
+  'kp.s3': { uz: 'Tafsilotlar', ru: 'Подробности', en: 'Details' },
+  'kp.s4': { uz: 'Dalillar va yuboriş', ru: 'Доказательства и отправка', en: 'Evidence and submit' },
+  'kp.next': { uz: 'Davom etiş', ru: 'Продолжить', en: 'Continue' },
+  'kp.back': { uz: 'Orqaga', ru: 'Назад', en: 'Back' },
+  'kp.submit': { uz: 'Xabarni maxfiy yuboriş', ru: 'Отправить конфиденциально', en: 'Submit confidentially' },
+  'kp.sending': { uz: 'Şifrlanmoqda va yuborilmoqda…', ru: 'Шифруется и отправляется…', en: 'Encrypting and sending…' },
+  'kp.nodraft': { uz: 'Maxfiylik uçun qoralama brauzerda saqlanmaydi', ru: 'Черновик не сохраняется в браузере ради конфиденциальности', en: 'For privacy, no draft is stored in your browser' },
+  'kp.optional': { uz: 'ixtiyoriy', ru: 'необязательно', en: 'optional' },
+
+  // ---------- 1-qadam ----------
+  'kp.mode.anon.title': { uz: 'Anonim xabar beriş', ru: 'Анонимное сообщение', en: 'Report anonymously' },
+  'kp.mode.anon.tag': { uz: 'Tavsiya etiladi', ru: 'Рекомендуется', en: 'Recommended' },
+  'kp.mode.anon.text': {
+    uz: 'Ism, telefon va e-poçta söralmaydi. Javobni xabar raqami va maxfiy kod orqali körasiz.',
+    ru: 'Имя, телефон и e-mail не запрашиваются. Ответ вы увидите по номеру сообщения и секретному коду.',
+    en: 'No name, phone or email is asked. You will see the response using the report number and secret code.',
+  },
+  'kp.mode.id.title': { uz: 'Şaxsiy ma’lumotlarim bilan', ru: 'С моими персональными данными', en: 'With my contact details' },
+  'kp.mode.id.text': {
+    uz: 'Mas’ul xodim siz bilan boğlanib, aniqlik kiritişi mumkin. Ma’lumotlaringiz maxfiy saqlanadi.',
+    ru: 'Ответственный сотрудник сможет связаться с вами для уточнений. Ваши данные хранятся конфиденциально.',
+    en: 'The responsible officer can contact you for clarification. Your details are kept confidential.',
+  },
+  'kp.name': { uz: 'F.I.Ş.', ru: 'Ф.И.О.', en: 'Full name' },
+  'kp.phone': { uz: 'Telefon', ru: 'Телефон', en: 'Phone' },
+  'kp.email': { uz: 'E-poçta', ru: 'Эл. почта', en: 'Email' },
+  'kp.contactHint': { uz: 'Telefon yoki e-poçtadan kamida bittasi', ru: 'Укажите телефон или e-mail', en: 'At least a phone number or an email' },
+
+  // ---------- 2-qadam ----------
+  'kp.what': { uz: 'Nima sodir böldi?', ru: 'Что произошло?', en: 'What happened?' },
+  'kp.who': { uz: 'Kim tomonidan?', ru: 'Кем?', en: 'By whom?' },
+  'kp.leadQ': { uz: 'Xabar OAK rahbariyatiga taalluqlimi?', ru: 'Касается ли сообщение руководства ВАК?', en: 'Does the report concern HAC leadership?' },
+  'kp.lead.no': { uz: 'Yöq', ru: 'Нет', en: 'No' },
+  'kp.lead.no.text': { uz: 'Xabar vakolatli antikorrupsiya mas’uliga körinadi.', ru: 'Сообщение увидит уполномоченный антикоррупционный сотрудник.', en: 'The report is seen by the authorised anti-corruption officer.' },
+  'kp.lead.leadership': { uz: 'OAK rahbariyatiga', ru: 'Руководства ВАК', en: 'HAC leadership' },
+  'kp.lead.leadership.text': {
+    uz: 'Rais örinbosarlari, boşqarma va bölim boşliqlari. Xabar administratorlarga körinmaydi — faqat mustaqil antikorrupsiya mas’uli köradi.',
+    ru: 'Заместители председателя, начальники управлений и отделов. Администраторы сообщение не видят — только независимый антикоррупционный сотрудник.',
+    en: 'Deputy chairs, heads of departments and units. Administrators cannot see it — only the independent anti-corruption officer.',
+  },
+  'kp.lead.chair': { uz: 'OAK raisining öziga', ru: 'Самого председателя ВАК', en: 'The HAC Chair' },
+  'kp.lead.chair.text': {
+    uz: 'Xabarni rais ham, administratorlar ham körmaydi — faqat mustaqil antikorrupsiya mas’uli. Korrupsiyaga qarşi kuraşiş agentligiga ham murojaat qilişingiz mumkin.',
+    ru: 'Ни председатель, ни администраторы сообщение не видят — только независимый антикоррупционный сотрудник. Вы также можете обратиться в Агентство по противодействию коррупции.',
+    en: 'Neither the Chair nor administrators can see it — only the independent anti-corruption officer. You may also contact the Anti-Corruption Agency.',
+  },
+
+  'cat.announcement': { uz: 'E’lonni joylaştiriş uçun pul talab qiliş', ru: 'Требование денег за размещение объявления', en: 'Money demanded to publish an announcement' },
+  'cat.speedup': { uz: 'Hujjatlarni tezlaştiriş uçun pul talab qiliş', ru: 'Требование денег за ускорение документов', en: 'Money demanded to speed up documents' },
+  'cat.defense': { uz: 'Himoya yoki ilmiy daraja uçun noqonuniy tölov', ru: 'Незаконная оплата за защиту или учёную степень', en: 'Illegal payment for a defence or degree' },
+  'cat.title': { uz: 'Ilmiy unvon uçun noqonuniy tölov', ru: 'Незаконная оплата за учёное звание', en: 'Illegal payment for an academic title' },
+  'cat.review': { uz: 'Ijobiy xulosa yoki taqriz evaziga manfaat', ru: 'Выгода за положительное заключение или отзыв', en: 'Benefit for a positive opinion or review' },
+  'cat.broker': { uz: 'Noqonuniy vositaçilik', ru: 'Незаконное посредничество', en: 'Illegal brokering' },
+  'cat.abuse': { uz: 'Bosim yoki mansabni suiiste’mol qiliş', ru: 'Давление или злоупотребление должностью', en: 'Pressure or abuse of office' },
+  'cat.conflict': { uz: 'Manfaatlar töqnaşuvi', ru: 'Конфликт интересов', en: 'Conflict of interest' },
+  'cat.other': { uz: 'Boşqa korrupsion holat', ru: 'Другое коррупционное нарушение', en: 'Other corruption' },
+
+  'subj.oak_staff': { uz: 'OAK xodimi', ru: 'Сотрудник ВАК', en: 'HAC staff' },
+  'subj.council_member': { uz: 'Ilmiy kengaş a’zosi', ru: 'Член учёного совета', en: 'Council member' },
+  'subj.secretary': { uz: 'Ilmiy kotib', ru: 'Учёный секретарь', en: 'Academic secretary' },
+  'subj.supervisor': { uz: 'Ilmiy rahbar', ru: 'Научный руководитель', en: 'Supervisor' },
+  'subj.expert': { uz: 'Ekspert', ru: 'Эксперт', en: 'Expert' },
+  'subj.opponent': { uz: 'Rasmiy opponent', ru: 'Официальный оппонент', en: 'Official opponent' },
+  'subj.broker': { uz: 'Vositaçi', ru: 'Посредник', en: 'Broker' },
+  'subj.unknown': { uz: 'Noma’lum / boşqa', ru: 'Неизвестно / другое', en: 'Unknown / other' },
+
+  // ---------- 3-qadam ----------
+  'kp.org': { uz: 'Taşkilot yoki ilmiy kengaş', ru: 'Организация или учёный совет', en: 'Organisation or academic council' },
+  'kp.orgPh': { uz: 'Taşkilot nomi, ilmiy kengaş raqami', ru: 'Название организации, номер учёного совета', en: 'Organisation name, council number' },
+  'kp.person': { uz: 'Aloqador şaxs', ru: 'Причастное лицо', en: 'Person involved' },
+  'kp.personPh': { uz: 'F.I.Ş., lavozimi (agar ma’lum bölsa)', ru: 'Ф.И.О., должность (если известно)', en: 'Name, position (if known)' },
+  'kp.date': { uz: 'Holat sodir bölgan sana', ru: 'Дата события', en: 'Date of the incident' },
+  'kp.amount': { uz: 'Talab qilingan yoki berilgan mablağ', ru: 'Требуемая или переданная сумма', en: 'Amount demanded or paid' },
+  'kp.amountPh': { uz: 'Miqdori', ru: 'Сумма', en: 'Amount' },
+  'kp.currency': { uz: 'Valyuta', ru: 'Валюта', en: 'Currency' },
+  'kp.tips': { uz: 'Yaxşi xabar 5 savolga javob beradi:', ru: 'Хорошее сообщение отвечает на 5 вопросов:', en: 'A good report answers 5 questions:' },
+  'kp.tipList': { uz: ['Kim?', 'Qaçon?', 'Qayerda?', 'Qança?', 'Qanday?'], ru: ['Кто?', 'Когда?', 'Где?', 'Сколько?', 'Как?'], en: ['Who?', 'When?', 'Where?', 'How much?', 'How?'] },
+  'kp.desc': { uz: 'Holatning batafsil bayoni', ru: 'Подробное описание', en: 'Detailed description' },
+  'kp.descPh': {
+    uz: 'Kim, qaçon, qanday maqsadda pul talab qilgani yoki boşqa holatlarni bayon qiling…',
+    ru: 'Опишите, кто, когда и с какой целью требовал деньги, или другие обстоятельства…',
+    en: 'Describe who demanded money, when and for what purpose, or other circumstances…',
+  },
+  'kp.chars': { uz: '{n} / {max} belgi', ru: '{n} / {max} знаков', en: '{n} / {max} characters' },
+
+  // ---------- 4-qadam ----------
+  'kp.drop.title': { uz: 'Fayllarni şu yerga taşlang yoki tanlang', ru: 'Перетащите файлы сюда или выберите', en: 'Drop files here or browse' },
+  'kp.drop.text': {
+    uz: 'Hujjat, skrinşot, audio, video, yozişma va tölov ma’lumotlari · {n} tagaça, har biri {mb} MB gaça',
+    ru: 'Документы, скриншоты, аудио, видео, переписка и платёжные данные · до {n} файлов, каждый до {mb} МБ',
+    en: 'Documents, screenshots, audio, video, chats and payment records · up to {n} files, {mb} MB each',
+  },
+  'kp.drop.types': { uz: 'PDF, Word, Excel, JPG, PNG, WEBP, HEIC, MP3, M4A, OGG, WAV, MP4, MOV', ru: 'PDF, Word, Excel, JPG, PNG, WEBP, HEIC, MP3, M4A, OGG, WAV, MP4, MOV', en: 'PDF, Word, Excel, JPG, PNG, WEBP, HEIC, MP3, M4A, OGG, WAV, MP4, MOV' },
+  'kp.drop.btn': { uz: 'Tasdiqlovçi materiallar', ru: 'Подтверждающие материалы', en: 'Supporting evidence' },
+  'kp.drop.meta': {
+    uz: 'Rasmlardagi (JPG, PNG, WEBP) joylaşuv va qurilma ma’lumotlari avtomatik olib taşlanadi. Word, PDF va videoda muallif ismi qolişi mumkin — kerak bölsa, yuborişdan oldin tekşiring.',
+    ru: 'Геолокация и данные устройства в фото (JPG, PNG, WEBP) удаляются автоматически. В Word, PDF и видео может остаться имя автора — при необходимости проверьте перед отправкой.',
+    en: 'Location and device data are removed from photos (JPG, PNG, WEBP) automatically. Word, PDF and video files may still contain the author’s name — check before sending if needed.',
+  },
+  'kp.file.remove': { uz: 'Olib taşlaş', ru: 'Убрать', en: 'Remove' },
+  'kp.files.total': { uz: 'Jami: {size} / {max}', ru: 'Всего: {size} / {max}', en: 'Total: {size} / {max}' },
+  'kp.privacy.title': { uz: 'Maxfiylik kafolati', ru: 'Гарантия конфиденциальности', en: 'Confidentiality guarantee' },
+  'kp.review': { uz: 'Tekşiring', ru: 'Проверьте', en: 'Review' },
+  'kp.review.files': { uz: 'Fayllar', ru: 'Файлы', en: 'Files' },
+  'kp.review.none': { uz: 'körsatilmagan', ru: 'не указано', en: 'not specified' },
+
+  // ---------- Xatolar ----------
+  'kp.err.pick': { uz: 'Variantlardan birini tanlang', ru: 'Выберите один из вариантов', en: 'Choose one of the options' },
+  'kp.err.desc': { uz: 'Holatni batafsilroq yozing (kamida {n} belgi)', ru: 'Опишите подробнее (не менее {n} знаков)', en: 'Please describe in more detail (at least {n} characters)' },
+  'kp.err.name': { uz: 'F.I.Ş. ni kiriting', ru: 'Введите Ф.И.О.', en: 'Enter your full name' },
+  'kp.err.contact': { uz: 'Telefon yoki e-poçtani kiriting', ru: 'Укажите телефон или e-mail', en: 'Enter a phone number or email' },
+  'kp.err.email': { uz: 'E-poçta notöğri', ru: 'Неверный e-mail', en: 'Invalid email' },
+  'kp.err.date': { uz: 'Sana notöğri yoki kelajakda', ru: 'Неверная дата или дата в будущем', en: 'Invalid or future date' },
+  'kp.err.currency': { uz: 'Valyutani tanlang', ru: 'Выберите валюту', en: 'Choose a currency' },
+  'kp.err.confirm': { uz: 'Tasdiqlaş belgisini qöying', ru: 'Поставьте отметку подтверждения', en: 'Please tick the confirmation' },
+  'kp.err.fileType': { uz: '“{name}”: bu turdagi fayl qabul qilinmaydi', ru: '«{name}»: этот тип файла не принимается', en: '“{name}”: this file type is not accepted' },
+  'kp.err.fileSize': { uz: '“{name}”: fayl {mb} MB dan katta', ru: '«{name}»: файл больше {mb} МБ', en: '“{name}”: file is larger than {mb} MB' },
+  'kp.err.fileCount': { uz: 'Köpi bilan {n} ta fayl biriktiriş mumkin', ru: 'Можно прикрепить не более {n} файлов', en: 'You can attach at most {n} files' },
+  'kp.err.total': { uz: 'Fayllar jami hajmi {mb} MB dan oşmasligi kerak', ru: 'Общий размер файлов не должен превышать {mb} МБ', en: 'Total file size must not exceed {mb} MB' },
+  'kp.err.server.type': { uz: 'Fayllardan biri qabul qilinmadi: turi aniqlanmadi yoki ruxsat etilmagan', ru: 'Один из файлов не принят: тип не определён или запрещён', en: 'One of the files was rejected: unknown or disallowed type' },
+  'kp.err.fix': { uz: 'Belgilangan maydonlarni tekşiring', ru: 'Проверьте отмеченные поля', en: 'Please check the highlighted fields' },
+  'kp.err.rate': { uz: 'Juda köp uriniş. Birozdan keyin qayta urinib köring.', ru: 'Слишком много попыток. Попробуйте позже.', en: 'Too many attempts. Please try again later.' },
+  'kp.err.large': { uz: 'Fayllar hajmi juda katta', ru: 'Слишком большой объём файлов', en: 'Files are too large' },
+  'kp.err.failed': {
+    uz: 'Xabar yuborilmadi. Internet aloqasini tekşirib, qayta urinib köring yoki işonç telefoniga qönğiroq qiling:',
+    ru: 'Сообщение не отправлено. Проверьте подключение и попробуйте снова или позвоните по телефону доверия:',
+    en: 'The report was not sent. Check your connection and try again, or call the helpline:',
+  },
+
+  // ---------- Qabul qilindi ----------
+  'kp.ok.title': { uz: 'Xabaringiz qabul qilindi', ru: 'Ваше сообщение принято', en: 'Your report has been received' },
+  'kp.ok.text': {
+    uz: 'Raqam va maxfiy kodni hozir saqlab qöying. Kod faqat bir marta körsatiladi — uni tiklab bölmaydi, OAK xodimlari ham bilmaydi.',
+    ru: 'Сохраните номер и секретный код прямо сейчас. Код показывается только один раз — его нельзя восстановить, сотрудники ВАК его тоже не знают.',
+    en: 'Save the number and secret code now. The code is shown only once — it cannot be recovered and HAC staff do not know it.',
+  },
+  'kp.ok.ref': { uz: 'Xabar raqami', ru: 'Номер сообщения', en: 'Report number' },
+  'kp.ok.code': { uz: 'Maxfiy kuzatuv kodi', ru: 'Секретный код отслеживания', en: 'Secret tracking code' },
+  'kp.copy': { uz: 'Nusxalaş', ru: 'Копировать', en: 'Copy' },
+  'kp.copied': { uz: 'Nusxa olindi', ru: 'Скопировано', en: 'Copied' },
+  'kp.save': { uz: 'Faylga saqlaş', ru: 'Сохранить в файл', en: 'Save to file' },
+  'kp.ok.next': { uz: 'Keyin nima böladi?', ru: 'Что будет дальше?', en: 'What happens next?' },
+  'kp.ok.new': { uz: 'Yangi xabar', ru: 'Новое сообщение', en: 'New report' },
+  'kp.ok.saved': { uz: 'Kodni saqladim', ru: 'Я сохранил(а) код', en: 'I have saved the code' },
+  'kp.ok.leave': { uz: 'Kodni saqlamadingiz. Sahifadan çiqsangiz, uni qayta körib bölmaydi.', ru: 'Вы не сохранили код. Если уйдёте со страницы, его нельзя будет увидеть снова.', en: 'You have not saved the code. If you leave, it cannot be shown again.' },
+  'kp.file.text': {
+    uz: 'OAK — korrupsiya haqida xabar\r\n\r\nXabar raqami: {ref}\r\nMaxfiy kuzatuv kodi: {code}\r\nYuborilgan: {date}\r\nHolatni tekşiriş: {url}\r\n\r\nKodni heç kimga bermang va xavfsiz joyda saqlang.\r\n',
+    ru: 'ВАК — сообщение о коррупции\r\n\r\nНомер сообщения: {ref}\r\nСекретный код: {code}\r\nОтправлено: {date}\r\nПроверить статус: {url}\r\n\r\nНикому не сообщайте код и храните его в надёжном месте.\r\n',
+    en: 'HAC — corruption report\r\n\r\nReport number: {ref}\r\nSecret tracking code: {code}\r\nSubmitted: {date}\r\nCheck status: {url}\r\n\r\nDo not share the code; keep it somewhere safe.\r\n',
+  },
+
+  // ---------- Yon panel ----------
+  'kp.hotline': { uz: 'Işonç telefoni', ru: 'Телефон доверия', en: 'Helpline' },
+
+  // ---------- Holatni tekshirish ----------
+  'kp.check.title': { uz: 'Xabaringiz holatini tekşiring', ru: 'Проверьте статус сообщения', en: 'Check your report status' },
+  'kp.check.text': { uz: 'Xabar yuborilganda berilgan raqam va maxfiy kodni kiriting.', ru: 'Введите номер и секретный код, полученные при отправке.', en: 'Enter the number and secret code you received when submitting.' },
+  'kp.check.btn': { uz: 'Tekşiriş', ru: 'Проверить', en: 'Check' },
+  'kp.check.notFound': { uz: 'Raqam yoki kod notöğri. Ularni xabar yuborilganda berilganidek kiriting.', ru: 'Неверный номер или код. Введите их так, как они были выданы.', en: 'Wrong number or code. Enter them exactly as given.' },
+  'kp.check.status': { uz: 'Joriy holat', ru: 'Текущий статус', en: 'Current status' },
+  'kp.check.created': { uz: 'Yuborilgan', ru: 'Отправлено', en: 'Submitted' },
+  'kp.check.updated': { uz: 'Oxirgi özgariş', ru: 'Последнее изменение', en: 'Last update' },
+  'kp.check.history': { uz: 'Jarayon', ru: 'Ход рассмотрения', en: 'Progress' },
+  'kp.check.add': { uz: 'Qöşimça ma’lumot yuboriş', ru: 'Отправить дополнительные сведения', en: 'Send additional information' },
+  'kp.check.addPh': { uz: 'Yangi dalillar, aniqliklar yoki mas’ul xodim savoliga javob…', ru: 'Новые факты, уточнения или ответ на вопрос сотрудника…', en: 'New facts, clarifications or a reply to the officer’s question…' },
+  'kp.check.send': { uz: 'Yuboriş', ru: 'Отправить', en: 'Send' },
+  'kp.check.sent': { uz: 'Qöşimça ma’lumot qabul qilindi', ru: 'Дополнительные сведения приняты', en: 'Additional information received' },
+  'kp.check.exit': { uz: 'Çiqiş', ru: 'Выйти', en: 'Exit' },
+  'kp.check.filesNote': {
+    uz: 'Qöşimça fayl yuboriş uçun yangi xabar yuboring va unda şu xabar raqamini körsating.',
+    ru: 'Чтобы отправить новые файлы, создайте новое сообщение и укажите в нём этот номер.',
+    en: 'To send more files, submit a new report and mention this report number in it.',
+  },
+  'kp.ev.created': { uz: 'Xabar qabul qilindi va röyxatga olindi', ru: 'Сообщение принято и зарегистрировано', en: 'Report received and registered' },
+  'kp.ev.status': { uz: 'Holat özgardi', ru: 'Статус изменён', en: 'Status changed' },
+  'kp.ev.reply': { uz: 'OAK mas’ul xodimi javobi', ru: 'Ответ сотрудника ВАК', en: 'HAC officer’s reply' },
+  'kp.ev.message': { uz: 'Sizning qöşimça xabaringiz', ru: 'Ваше дополнительное сообщение', en: 'Your additional message' },
+
+  'st.new': { uz: 'Qabul qilindi', ru: 'Принято', en: 'Received' },
+  'st.new.hint': { uz: 'Röyxatga olingan, körib çiqiş kutilmoqda', ru: 'Зарегистрировано, ожидает рассмотрения', en: 'Registered, awaiting review' },
+  'st.review': { uz: 'Dastlabki örganiş', ru: 'Предварительное изучение', en: 'Initial assessment' },
+  'st.review.hint': { uz: 'Dalillar dastlabki örganilmoqda', ru: 'Доказательства изучаются', en: 'Evidence is being assessed' },
+  'st.investigation': { uz: 'Xizmat tekşiruvi', ru: 'Служебная проверка', en: 'Internal inquiry' },
+  'st.investigation.hint': { uz: 'OAK vakolati doirasida xizmat tekşiruvi ötkazilmoqda', ru: 'Проводится служебная проверка', en: 'An internal inquiry is under way' },
+  'st.referred': { uz: 'Vakolatli organga yuborildi', ru: 'Передано в компетентный орган', en: 'Referred to the authorities' },
+  'st.referred.hint': { uz: 'Qonunbuzarlik alomatlari aniqlanib, vakolatli organga yuborildi', ru: 'Выявлены признаки правонарушения, материалы переданы', en: 'Signs of an offence were found and the case was referred' },
+  'st.closed': { uz: 'Yakunlandi', ru: 'Рассмотрение завершено', en: 'Closed' },
+  'st.closed.hint': { uz: 'Körib çiqiş yakunlandi, natija qayd etildi', ru: 'Рассмотрение завершено, результат зафиксирован', en: 'Review completed and the outcome recorded' },
+  'st.rejected': { uz: 'Tasdiqlanmadi', ru: 'Не подтвердилось', en: 'Not substantiated' },
+  'st.rejected.hint': { uz: 'Xabarda keltirilgan holatlar tasdiqlanmadi', ru: 'Изложенные факты не подтвердились', en: 'The reported facts were not substantiated' },
+
+  // ---------- Bosh sahifa va boshqa sahifalardagi havola ----------
+  'kp.cta.safe': { uz: 'Maxfiylik va şaxsiy ma’lumotlar himoyasi', ru: 'Конфиденциальность и защита персональных данных', en: 'Confidentiality and personal data protection' },
+  'kp.cta.btn': { uz: 'Xabar beriş', ru: 'Сообщить', en: 'Report' },
+  'kp.cta.f1': { uz: 'Anonim — ism söralmaydi', ru: 'Анонимно — без имени', en: 'Anonymous — no name needed' },
+  'kp.cta.f2': { uz: 'Şifrlangan holda saqlanadi', ru: 'Хранится в зашифрованном виде', en: 'Stored encrypted' },
+  'kp.cta.f3': { uz: 'Holatni kod bilan kuzatiş', ru: 'Статус по секретному коду', en: 'Track status with a code' },
+  'kp.nav': { uz: 'Korrupsiya haqida xabar', ru: 'Сообщить о коррупции', en: 'Report corruption' },
+
+  // ---------- Saytga kirgandagi oyna ----------
+  'kp.pop.never': { uz: 'Boşqa körsatilmasin', ru: 'Больше не показывать', en: 'Don’t show again' },
+  'kp.pop.imgAlt': { uz: 'Pora berilayotgan qöl va kişan', ru: 'Рука с взяткой и наручники', en: 'A hand passing a bribe, in handcuffs' },
+};

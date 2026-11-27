@@ -6,11 +6,11 @@ const DAYS = 14;
 
 /** Ko'rsatkichlar: turlar, holatlar (tanlangan tur bo'yicha) va oxirgi 14 kun (Toshkent vaqti) */
 function stats(db, kind) {
-  const kinds = { contact: { total: 0, new: 0 }, corruption: { total: 0, new: 0 }, chat: { total: 0, new: 0 } };
+  const kinds = { contact: { total: 0, new: 0 }, chat: { total: 0, new: 0 } };
   for (const r of db.prepare("SELECT kind, COUNT(*) total, SUM(status = 'new') new FROM appeals GROUP BY kind").all()) {
     kinds[r.kind] = { total: r.total, new: r.new ?? 0 };
   }
-  const scope = ['contact', 'corruption', 'chat'].includes(kind) ? 'WHERE kind = ?' : '';
+  const scope = ['contact', 'chat'].includes(kind) ? 'WHERE kind = ?' : '';
   const args = scope ? [kind] : [];
   const byStatus = Object.fromEntries(db.prepare(`SELECT status, COUNT(*) c FROM appeals ${scope} GROUP BY status`).all(...args).map((r) => [r.status, r.c]));
   const rows = db.prepare(`SELECT date(created_at, '+5 hours') d, COUNT(*) c FROM appeals

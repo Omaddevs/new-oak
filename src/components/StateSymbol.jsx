@@ -21,7 +21,7 @@ export default function StateSymbol({ block }) {
           </figure>
         )}
         <div className="ipage__text">
-          {block.paragraphs.map((p) => <p key={p.slice(0, 48)}><RichText text={p} /></p>)}
+          {block.paragraphs.map((p, i) => <p key={i}><RichText text={p} /></p>)}
         </div>
       </div>
 

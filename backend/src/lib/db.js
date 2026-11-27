@@ -4,9 +4,14 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { foldSearch } from './search-fold.js';
 import { toNewLatin, toNewLatinDeep } from './alifbo.js';
+import { GENESIS, chainHash, hashTrackingCode, newRef, newTrackingCode, seal } from './corruption-crypto.js';
 
 export const STORAGE_DIR = process.env.STORAGE_DIR || path.join(process.cwd(), 'storage');
 export const UPLOADS_DIR = path.join(STORAGE_DIR, 'uploads');
+// Korrupsiya xabarlariga biriktirilgan dalillar: faqat shifrlangan holda, ochiq /uploads dan alohida
+export const CORRUPTION_DIR = path.join(STORAGE_DIR, 'corruption');
+// Ekspert arizalariga biriktirilgan hujjatlar (diplom, CV, foto): shifrlangan, faqat panel orqali
+export const EXPERTS_DIR = path.join(STORAGE_DIR, 'experts');
 
 const MIGRATIONS = [
   `
@@ -488,16 +493,218 @@ const MIGRATIONS = [
   ALTER TABLE appeals_v2 RENAME TO appeals;
   CREATE INDEX appeals_kind ON appeals(kind, status, id DESC);
   `,
+
+  // Super administrator roli: korrupsiya xabarlarini faqat u ko'radi. CHECK cheklovini o'zgartirish uchun jadval qayta yaratiladi.
+  // Tashqi kalitlar vaqtincha o'chiriladi, aks holda DROP TABLE sessiyalar va 2FA kodlarini ham o'chirib yuboradi
+  {
+    foreignKeysOff: true,
+    sql: `
+    CREATE TABLE users_v2 (
+      id INTEGER PRIMARY KEY,
+      phone TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('superadmin','admin','editor','operator')),
+      active INTEGER NOT NULL DEFAULT 1,
+      is_demo INTEGER NOT NULL DEFAULT 0,
+      last_login_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      must_change_password INTEGER NOT NULL DEFAULT 0,
+      totp_secret TEXT,
+      totp_enabled INTEGER NOT NULL DEFAULT 0,
+      totp_last_step INTEGER NOT NULL DEFAULT 0
+    );
+    INSERT INTO users_v2 (id, phone, name, password_hash, role, active, is_demo, last_login_at, created_at, updated_at, must_change_password, totp_secret, totp_enabled, totp_last_step)
+      SELECT id, phone, name, password_hash, role, active, is_demo, last_login_at, created_at, updated_at, must_change_password, totp_secret, totp_enabled, totp_last_step FROM users;
+    DROP TABLE users;
+    ALTER TABLE users_v2 RENAME TO users;
+    `,
+  },
+
+  // Korrupsiya haqida xabarlar: mazmun shifrlangan (corruption-crypto.js), o'chirib bo'lmaydi, har bir amal zanjirli jurnalda.
+  // Triggerlar baza darajasida himoya qiladi: panel, API yoki qo'lda yozilgan SQL ham xabarni o'chira olmaydi
+  (db) => {
+    db.exec(`
+    CREATE TABLE corruption_reports (
+      id INTEGER PRIMARY KEY,
+      ref TEXT NOT NULL UNIQUE,
+      track_hash TEXT NOT NULL,
+      anonymous INTEGER NOT NULL,
+      category TEXT NOT NULL,
+      subject_role TEXT NOT NULL,
+      leadership TEXT NOT NULL DEFAULT 'no' CHECK (leadership IN ('no','leadership','chair')),
+      sealed TEXT NOT NULL,
+      file_count INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','review','investigation','referred','closed','rejected')),
+      source TEXT NOT NULL DEFAULT 'web',
+      unread INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX corruption_reports_list ON corruption_reports(status, id DESC);
+
+    CREATE TABLE corruption_files (
+      id INTEGER PRIMARY KEY,
+      report_id INTEGER NOT NULL REFERENCES corruption_reports(id),
+      stored TEXT NOT NULL UNIQUE,
+      sealed_name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      sha256 TEXT NOT NULL,
+      cleaned INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX corruption_files_report ON corruption_files(report_id);
+
+    CREATE TABLE corruption_events (
+      id INTEGER PRIMARY KEY,
+      report_id INTEGER NOT NULL REFERENCES corruption_reports(id),
+      kind TEXT NOT NULL,
+      actor TEXT,
+      user_id INTEGER,
+      public INTEGER NOT NULL DEFAULT 0,
+      data TEXT,
+      prev_hash TEXT NOT NULL,
+      hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX corruption_events_report ON corruption_events(report_id, id);
+
+    CREATE TRIGGER corruption_reports_no_delete BEFORE DELETE ON corruption_reports
+      BEGIN SELECT RAISE(ABORT, 'Korrupsiya xabarini öçirib bölmaydi'); END;
+    CREATE TRIGGER corruption_reports_immutable BEFORE UPDATE OF id, ref, track_hash, anonymous, category, subject_role, leadership, sealed, file_count, source, created_at ON corruption_reports
+      BEGIN SELECT RAISE(ABORT, 'Korrupsiya xabari mazmunini özgartirib bölmaydi'); END;
+    CREATE TRIGGER corruption_files_no_delete BEFORE DELETE ON corruption_files
+      BEGIN SELECT RAISE(ABORT, 'Dalil faylini öçirib bölmaydi'); END;
+    CREATE TRIGGER corruption_files_no_update BEFORE UPDATE ON corruption_files
+      BEGIN SELECT RAISE(ABORT, 'Dalil faylini özgartirib bölmaydi'); END;
+    CREATE TRIGGER corruption_events_no_delete BEFORE DELETE ON corruption_events
+      BEGIN SELECT RAISE(ABORT, 'Jurnal yozuvini öçirib bölmaydi'); END;
+    CREATE TRIGGER corruption_events_no_update BEFORE UPDATE ON corruption_events
+      BEGIN SELECT RAISE(ABORT, 'Jurnal yozuvini özgartirib bölmaydi'); END;
+
+    ALTER TABLE sessions ADD COLUMN corruption_until TEXT;
+    `);
+
+    // Eski oddiy formadan kelgan korrupsiya murojaatlari yangi himoyalangan joyga ko'chiriladi
+    // va umumiy "Murojaatlar" bo'limidan (operatorlar ko'radigan) olib tashlanadi
+    const legacy = db.prepare("SELECT * FROM appeals WHERE kind = 'corruption' ORDER BY id").all();
+    const STATUS_MAP = { new: 'new', in_progress: 'review', done: 'closed', rejected: 'rejected' };
+    const insert = db.prepare(`INSERT INTO corruption_reports (ref, track_hash, anonymous, category, subject_role, leadership, sealed, status, source, created_at, updated_at)
+      VALUES (?, ?, 0, 'other', 'unknown', 'no', ?, ?, 'legacy', ?, ?)`);
+    const event = db.prepare(`INSERT INTO corruption_events (report_id, kind, actor, user_id, public, data, prev_hash, hash, created_at)
+      VALUES (?, 'legacy', 'Tizim', NULL, 0, ?, ?, ?, ?)`);
+    for (const a of legacy) {
+      let ref = newRef(Number(String(a.created_at).slice(0, 4)) || undefined);
+      while (db.prepare('SELECT 1 FROM corruption_reports WHERE ref = ?').get(ref)) ref = newRef();
+      const body = {
+        name: a.name, phone: a.phone, email: a.email, address: a.address, personType: a.person_type,
+        description: a.message, organization: '', person: '', date: '', amount: '', currency: '',
+      };
+      // Eski formada kuzatuv kodi berilmagan: tasodifiy qiymat, uni hech kim bilmaydi
+      const { lastInsertRowid: id } = insert.run(ref, hashTrackingCode(ref, newTrackingCode()), seal(body, `report:${ref}`), STATUS_MAP[a.status] ?? 'new', a.created_at, a.updated_at);
+      const data = seal({ appealId: a.id, note: a.note || '' }, `event:${id}`);
+      const e = { report_id: Number(id), kind: 'legacy', actor: 'Tizim', user_id: null, public: 0, data, created_at: a.created_at };
+      event.run(id, data, GENESIS, chainHash(GENESIS, e), a.created_at);
+    }
+    db.prepare("DELETE FROM appeals WHERE kind = 'corruption'").run();
+  },
+
+  // Ilmiy ekspertlar milliy reyestri: "Ekspert bo'lish uchun ariza". Ro'yxat ustunlari ochiq (qidiruv va saralash uchun),
+  // butun anketa data (JSON) da, pasport ma'lumoti shifrlangan. Fayllar ochiq /uploads dan alohida, shifrlangan holda
+  (db) => {
+    db.exec(`
+    CREATE TABLE expert_applications (
+      id INTEGER PRIMARY KEY,
+      ref TEXT NOT NULL UNIQUE,
+      track_hash TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','review','revision','approved','rejected')),
+      full_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL COLLATE NOCASE,
+      field TEXT NOT NULL DEFAULT '',
+      degree TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL DEFAULT '',
+      eval_level TEXT NOT NULL DEFAULT '',
+      data TEXT NOT NULL,
+      passport_sealed TEXT,
+      search TEXT NOT NULL DEFAULT '',
+      unread INTEGER NOT NULL DEFAULT 1,
+      public_note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX expert_applications_list ON expert_applications(status, id DESC);
+    CREATE INDEX expert_applications_phone ON expert_applications(phone);
+    CREATE INDEX expert_applications_email ON expert_applications(email);
+
+    CREATE TABLE expert_files (
+      id INTEGER PRIMARY KEY,
+      application_id INTEGER NOT NULL REFERENCES expert_applications(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      slot TEXT NOT NULL DEFAULT '',
+      stored TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX expert_files_app ON expert_files(application_id);
+
+    CREATE TABLE expert_events (
+      id INTEGER PRIMARY KEY,
+      application_id INTEGER NOT NULL REFERENCES expert_applications(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      actor TEXT,
+      user_id INTEGER,
+      status TEXT,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX expert_events_app ON expert_events(application_id, id);
+    `);
+
+    // Yuqori menyu: "Oliy attestatsiya komissiyasi" guruhining oxiriga yangi sahifa (admin o'zgartirgan menyu saqlanadi)
+    const row = db.prepare("SELECT value FROM settings WHERE key = 'nav'").get();
+    if (!row) return;
+    let nav;
+    try { nav = JSON.parse(row.value); } catch { return; }
+    const item = { title: 'Ekspert böliş uçun ariza', href: '/ekspert-bolish-uchun-ariza' };
+    const group = Array.isArray(nav) && (nav.find((g) => g.children?.some((c) => c.href === '/bosh-ish-orinlari'))
+      ?? nav.find((g) => /^oliy attestatsiya komissiyasi$/i.test(String(g.title).trim())));
+    if (!group?.children || group.children.some((c) => c.href === item.href)) return;
+    group.children.push(item);
+    db.prepare("UPDATE settings SET value = ?, updated_at = datetime('now') WHERE key = 'nav'").run(JSON.stringify(nav));
+    db.prepare("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key = 'content_version'").run();
+  },
+
+  // Ekspert arizasi: e-mail tasdiqlash kodlari (kod faqat HMAC ko'rinishida, 10 daqiqa amal qiladi)
+  `CREATE TABLE expert_email_codes (
+    email TEXT PRIMARY KEY COLLATE NOCASE,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    sent_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0
+  );`,
 ];
 
 function migrate(db) {
   const version = db.pragma('user_version', { simple: true });
   for (let i = version; i < MIGRATIONS.length; i += 1) {
-    db.transaction(() => {
-      if (typeof MIGRATIONS[i] === 'function') MIGRATIONS[i](db);
-      else db.exec(MIGRATIONS[i]);
-      db.pragma(`user_version = ${i + 1}`);
-    })();
+    const m = MIGRATIONS[i];
+    // PRAGMA foreign_keys tranzaksiya ichida o'zgarmaydi: undan oldin o'chiriladi (SQLite'ning jadvalni qayta yaratish tartibi)
+    if (m.foreignKeysOff) db.pragma('foreign_keys = OFF');
+    try {
+      db.transaction(() => {
+        if (typeof m === 'function') m(db);
+        else db.exec(m.sql ?? m);
+        if (m.foreignKeysOff && db.pragma('foreign_key_check').length) throw new Error(`Migratsiya ${i + 1}: tashqi kalitlar buzildi`);
+        db.pragma(`user_version = ${i + 1}`);
+      })();
+    } finally {
+      if (m.foreignKeysOff) db.pragma('foreign_keys = ON');
+    }
   }
 }
 
@@ -505,6 +712,8 @@ export function getDb() {
   if (!globalThis.__oakDb) {
     // Bazada murojaatchilarning shaxsiy ma'lumotlari bor: faqat server foydalanuvchisi o'qiy oladi
     fs.mkdirSync(UPLOADS_DIR, { recursive: true, mode: 0o700 });
+    fs.mkdirSync(CORRUPTION_DIR, { recursive: true, mode: 0o700 });
+    fs.mkdirSync(EXPERTS_DIR, { recursive: true, mode: 0o700 });
     fs.chmodSync(STORAGE_DIR, 0o700);
     const dbFile = path.join(STORAGE_DIR, 'oak.db');
     const db = new Database(dbFile);
