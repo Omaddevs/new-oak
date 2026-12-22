@@ -1,5 +1,7 @@
 // Ilmiy kengash tafsiloti (tarkib, ko'rsatkichlar, seminar) matnlari.
 export default {
+  'sx.councils': { uz: 'Ilmiy kengaşlar', ru: 'Учёные советы', en: 'Academic councils' },
+  'sx.member': { uz: 'A’zo', ru: 'Член совета', en: 'Member' },
   'councils.search2': { uz: 'Muassasa, şifr, ixtisoslik yoki a’zo familiyasi', ru: 'Учреждение, шифр, специальность или фамилия члена', en: 'Institution, code, specialty or member surname' },
   'councils.open': { uz: 'Kengaş tarkibini oçiş', ru: 'Открыть состав совета', en: 'Open council membership' },
   'councils.members': { uz: 'A’zolar', ru: 'Члены', en: 'Members' },

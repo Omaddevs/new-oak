@@ -119,3 +119,46 @@ export const decisionDate = (c) => {
 /** Ism bosh harflari: "Курбанов Равшанбек Давлетович" → "КР" (joriy yozuvda) */
 export const initials = (name) => localizeText(name).split(/\s+/).filter(Boolean).slice(0, 2)
   .map((w) => w[0]).join('').toUpperCase();
+
+// ---------- Saytning umumiy qidiruvi uchun ----------
+const PAGE_OF = Object.fromEntries(Object.entries(DIRECTION).map(([slug, dir]) => [dir, slug]));
+/** Kengash tafsiloti manzili: /aniq-va-tabiiy-fanlar-yonalishi?kengash=<id> */
+export const councilHref = (x) => `/${PAGE_OF[x.y] ?? ''}?kengash=${x.id}`;
+
+/** Qidiruv indeksi: muassasa, shifr, ixtisosliklar va a'zolar (members bo'lmasa — a'zosiz) */
+export function councilIndex(list, members) {
+  return (list ?? []).map((x) => {
+    const org = localizeText(x.i);
+    const code = `${x.d}.${x.c}`;
+    return {
+      x, org, code,
+      _h: foldSearch(`${org} ${code} ${x.sp.join(' ')}`),
+      _c: codeKey(code),
+      names: (members?.[x.id] ?? []).map((n) => [localizeText(n), foldSearch(n)]),
+    };
+  });
+}
+
+/**
+ * Umumiy qidiruv: barcha so'zlar muassasa/shifr/ixtisoslikda yoki bitta a'zoning ismida topilishi kerak.
+ * Natija: [{ x, org, code, members: [topilgan a'zolar], score }]
+ */
+export function searchCouncils(index, query, limit = 6) {
+  const q = foldSearch(query.trim());
+  if (q.length < 2) return [];
+  const words = q.split(' ').filter(Boolean);
+  const qCode = codeKey(query);
+  const out = [];
+  for (const it of index) {
+    let score = 0;
+    let found = [];
+    if (qCode.length >= 4 && /\d/.test(qCode) && it._c.includes(qCode)) score = 100;
+    else if (words.every((w) => it._h.includes(w))) score = it._h.startsWith(q) ? 80 : 50;
+    if (q.length >= 3) {
+      found = it.names.filter(([, n]) => words.every((w) => n.includes(w))).map(([n]) => n);
+      if (!score && found.length) score = 40;
+    }
+    if (score) out.push({ x: it.x, org: it.org, code: it.code, members: found, score });
+  }
+  return out.sort((a, b) => b.score - a.score || a.org.localeCompare(b.org)).slice(0, limit);
+}

@@ -6,6 +6,8 @@ import { ALL_NEWS } from '../data/news';
 import { PAGES, pageHref } from '../data/pages';
 import Highlight from './Highlight';
 import { foldMap, foldSearch, t } from '../i18n';
+import '../styles/councils.css';
+import { LIST_URL, MEMBERS_URL, councilHref, councilIndex, fanName, searchCouncils, useJson } from './councils/councilData';
 
 /* ---------- Qidiruv indeksi ---------- */
 // Kirill va lotinda yozilgan so'rov bir xil natija beradi
@@ -146,7 +148,22 @@ export default function SearchOverlay({ open, onClose }) {
   const list = useRef(null);
   const recent = useRecent();
   const { pages, news } = useMemo(() => searchIndex(q), [q]);
-  const flat = useMemo(() => [...pages, ...news], [pages, news]);
+  // Ilmiy kengashlar: ma'lumot qidiruv birinchi ochilganda yuklanadi (keyin keshdan)
+  const { data: cList } = useJson(open ? LIST_URL : null);
+  const { data: cMembers } = useJson(open ? MEMBERS_URL : null);
+  const cIndex = useMemo(() => councilIndex(cList, cMembers), [cList, cMembers]);
+  const councils = useMemo(() => searchCouncils(cIndex, q).map(({ x, org, code, members }) => ({
+    kind: 'council',
+    href: councilHref(x),
+    title: org,
+    code,
+    tag: x.d,
+    meta: x.f.map(fanName).join(' · '),
+    snip: members.length
+      ? `${t('sx.member')}: ${members.slice(0, 3).join(', ')}${members.length > 3 ? ` +${members.length - 3}` : ''}`
+      : null,
+  })), [cIndex, q]);
+  const flat = useMemo(() => [...pages, ...councils, ...news], [pages, councils, news]);
 
   useEffect(() => {
     if (open) {
@@ -183,7 +200,7 @@ export default function SearchOverlay({ open, onClose }) {
     n += 1;
     const idx = n;
     return (
-      <li key={it.href + it.title} style={{ '--i': idx }}>
+      <li key={it.href + it.title + (it.code ?? '')} style={{ '--i': idx }}>
         <SmartLink
           href={it.href}
           className={`sr-item sr-item--${it.kind} ${idx === active ? 'is-active' : ''}`}
@@ -191,14 +208,15 @@ export default function SearchOverlay({ open, onClose }) {
           onClick={() => { recent.push(q); onClose(); }}
         >
           <span className="sr-item__thumb">
-            {it.image ? <img src={it.image} alt="" loading="lazy" /> : <Icon name={it.kind === 'news' ? 'megaphone' : 'file'} />}
+            {it.image ? <img src={it.image} alt="" loading="lazy" /> : <Icon name={it.kind === 'news' ? 'megaphone' : it.kind === 'council' ? 'building' : 'file'} />}
           </span>
           <span className="sr-item__body">
             <span className="sr-item__title"><Highlight text={it.title} q={q} words /></span>
             {it.snip && <span className="sr-item__snip"><Highlight text={it.snip} q={q} words /></span>}
             <span className="sr-item__meta">
-              {it.tag && <em>{it.tag}</em>}
-              {it.meta}
+              {it.tag && <em className={it.kind === 'council' ? `sr-deg sr-deg--${it.tag.toLowerCase()}` : undefined}>{it.tag}</em>}
+              {it.code && <code className="sr-code"><Highlight text={it.code.slice(it.tag.length + 1)} q={q} /></code>}
+              <span className="sr-item__meta-text">{it.meta}</span>
             </span>
           </span>
           <Icon name="chevronR" className="sr-item__go" />
@@ -284,6 +302,12 @@ export default function SearchOverlay({ open, onClose }) {
                 <section>
                   <p className="sx__label">{t('pages')} <b>{pages.length}</b></p>
                   <ul>{pages.map(renderItem)}</ul>
+                </section>
+              )}
+              {councils.length > 0 && (
+                <section>
+                  <p className="sx__label">{t('sx.councils')} <b>{councils.length}</b></p>
+                  <ul>{councils.map(renderItem)}</ul>
                 </section>
               )}
               {news.length > 0 && (
