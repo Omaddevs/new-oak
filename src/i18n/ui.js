@@ -1,10 +1,12 @@
 // Interfeys matnlari. uz — yangi lotin alifbosida; uzc (kirill) ko'rsatilmasa uz'dan avtomatik olinadi.
 // {nom} — o'rniga qiymat qo'yiladi (t('key', { nom: ... })).
 import CORRUPTION from './corruption';
+import COUNCILS from './councils';
 // Rus tilida son bilan kelishuv muammosi bo'lmasligi uchun "Topildi: 5 ta e’lon" → "Найдено объявлений: 5" shaklida.
 
 export default {
   ...CORRUPTION,
+  ...COUNCILS,
   // ---------- Umumiy ----------
   months: {
     uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],

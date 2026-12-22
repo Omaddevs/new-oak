@@ -951,9 +951,9 @@
 }
 
 /* ===== Ilmiy kengashlar (councils) ===== */
-.icouncils > .ifacts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; }
-.icouncils > .ifacts li { background: #fff; }
-.icouncils > .ipage__h2 { margin-top: 30px; }
+.icouncils .ifacts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; }
+.icouncils .ifacts li { background: #fff; }
+.icouncils .ipage__h2 { margin-top: 30px; }
 .icouncil-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .icouncil {
   display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px; border-radius: 14px;
@@ -976,7 +976,7 @@
   font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 @media (max-width: 640px) {
-  .icouncils > .ifacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .icouncils .ifacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .icouncil { padding: 14px; gap: 12px; }
   .icouncil__ic { width: 38px; height: 38px; }
   .icouncil__count { display: none; }
