@@ -10,6 +10,16 @@ so'rovlarini Railway'ga uzatadi. Shuning uchun cookie va admin panel bitta domen
 
 Tartib muhim: **avval Railway**, chunki Vercel'ga Railway manzili kerak.
 
+> **Hozir `vercel.json` demo rejimida (backend'siz).** Kontent `public/demo/site.json` dagi nusxadan olinadi
+> (`VITE_DEMO=1`), e'lonlar, materiallar, ochiq ma'lumotlar va `/oak-fayl` fayllari oak.uz'dan o'qiladi.
+> Formalar (murojaat, obuna, ekspert, korrupsiya, chat), so'rovnoma va admin panel demoda ishlamaydi.
+> Kontentni yangilash: backend ishlab turganda `/api/public/site` va `/api/news/stats` javobini
+> `public/demo/site.json` va `public/demo/news-stats.json` ga saqlang.
+>
+> Railway'ga o'tganda `vercel.json` da: `buildCommand` ni `npm run build` ga qaytaring, `rewrites` ni esa
+> `/api`, `/uploads`, `/admin`, `/_next`, `/site-assets`, `/oak-fayl` → `https://<railway-domen>/...` va
+> SPA fallback `/((?!assets/|data/).*)` → `/index.html` qilib qo'ying (commit `8afab19` dagi holat).
+
 ---
 
 ## 1. Railway (backend)

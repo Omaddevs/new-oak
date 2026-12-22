@@ -10,6 +10,11 @@ import { applyCorruptionPage } from './corruption';
 
 const TIMEOUT = 15000; // Sekin internetda ham kontent yetib kelsin: boshqa manba yo'q
 
+// Demo build (VITE_DEMO=1, backend'siz): kontent public/demo/ dagi JSON nusxadan olinadi
+const DEMO = import.meta.env.VITE_DEMO === '1';
+const SITE_URL = DEMO ? '/demo/site.json' : '/api/public/site';
+const STATS_URL = DEMO ? '/demo/news-stats.json' : '/api/news/stats';
+
 // Backend sozlama kaliti → content.js eksporti (backend/src/lib/settings-meta.js bilan bir xil)
 const SETTINGS = {
   org: CONTENT.ORG,
@@ -60,7 +65,7 @@ function apply(raw) {
 /** Kartalardagi ko'rishlar va layklar soni. Olinmasa kartalarda shunchaki ko'rinmaydi */
 async function fetchNewsStats(signal) {
   try {
-    const res = await fetch('/api/news/stats', { signal, headers: { Accept: 'application/json' } });
+    const res = await fetch(STATS_URL, { signal, headers: { Accept: 'application/json' } });
     if (!res.ok || !res.headers.get('content-type')?.includes('json')) return null;
     return (await res.json()).stats ?? null;
   } catch {
@@ -69,7 +74,7 @@ async function fetchNewsStats(signal) {
 }
 
 async function fetchSite(signal) {
-  const res = await fetch('/api/public/site', { signal, headers: { Accept: 'application/json' } });
+  const res = await fetch(SITE_URL, { signal, headers: { Accept: 'application/json' } });
   // Statik hostingda SPA fallback index.html qaytarishi mumkin
   if (!res.ok || !res.headers.get('content-type')?.includes('json')) return false;
   const data = await res.json();
