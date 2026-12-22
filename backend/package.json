@@ -7,6 +7,7 @@
     "dev": "next dev -p 4000",
     "build": "next build",
     "start": "next start -p 4000 -H 127.0.0.1",
+    "start:railway": "node scripts/seed.mjs && next start -H 0.0.0.0 -p ${PORT:-4000}",
     "seed": "node scripts/seed.mjs",
     "setup": "node scripts/seed.mjs",
     "import:news": "node scripts/import-oak-news.mjs",

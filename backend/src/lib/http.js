@@ -31,6 +31,10 @@ export function route(handler) {
   };
 }
 
+const siteHost = () => {
+  try { return new URL(process.env.SITE_URL ?? '').host; } catch { return null; }
+};
+
 /** Begona saytdan yuborilgan so'rovlarni to'sadi (CSRF) */
 export function assertSameOrigin(req) {
   if (req.headers.get('sec-fetch-site') === 'cross-site') fail(403, 'Ruxsat etilmagan manba');
@@ -38,7 +42,8 @@ export function assertSameOrigin(req) {
   if (!origin) return; // brauzer emas: cookie avtomatik yuborilmaydi
   let host;
   try { host = new URL(origin).host; } catch { fail(403, 'Ruxsat etilmagan manba'); }
-  const allowed = [req.headers.get('host'), req.headers.get('x-forwarded-host')].filter(Boolean);
+  // SITE_URL: sayt boshqa domenda (masalan Vercel) turib so'rovni shu backend'ga uzatganda
+  const allowed = [req.headers.get('host'), req.headers.get('x-forwarded-host'), siteHost()].filter(Boolean);
   if (!allowed.includes(host)) fail(403, 'Ruxsat etilmagan manba');
 }
 
